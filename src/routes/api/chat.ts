@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/chat")({
         const result = streamText({
           model: gateway("google/gemini-3-flash-preview"),
           system: CONCORDANCE_SYSTEM_PROMPT,
-          messages: convertToModelMessages(messages as UIMessage[]),
+          messages: await convertToModelMessages(messages as UIMessage[]),
         });
         return result.toUIMessageStreamResponse({
           originalMessages: messages as UIMessage[],
