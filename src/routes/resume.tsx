@@ -1,0 +1,262 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { generateResume, parseResume } from "@/lib/ai.functions";
+import { emptyResume, loadResume, saveResume, type ResumeData } from "@/lib/resume-store";
+import { Markdown } from "@/components/Markdown";
+import { downloadDocx, downloadTextAsPdf } from "@/lib/pdf";
+import { Download, Loader2, Plus, Trash2, Upload } from "lucide-react";
+
+export const Route = createFileRoute("/resume")({
+  head: () => ({ meta: [{ title: "Resume Builder — Concordance" }] }),
+  component: Page,
+});
+
+function Page() {
+  const parse = useServerFn(parseResume);
+  const generate = useServerFn(generateResume);
+  const [resume, setResume] = useState<ResumeData>(emptyResume());
+  const [busy, setBusy] = useState<string | null>(null);
+  const [output, setOutput] = useState<string | null>(null);
+  const [format, setFormat] = useState<"auto" | "chronological" | "functional" | "hybrid">("auto");
+  const [targetRole, setTargetRole] = useState("");
+
+  useEffect(() => {
+    const saved = loadResume();
+    if (saved) setResume(saved);
+  }, []);
+
+  function update<K extends keyof ResumeData>(k: K, v: ResumeData[K]) {
+    const next = { ...resume, [k]: v };
+    setResume(next);
+    saveResume(next);
+  }
+
+  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setBusy("parse");
+    try {
+      let payload: { text?: string; fileBase64?: string; mimeType?: string } = {};
+      if (f.type === "application/pdf" || f.name.endsWith(".pdf")) {
+        const buf = await f.arrayBuffer();
+        const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+        payload = { fileBase64: b64, mimeType: "application/pdf" };
+      } else {
+        payload = { text: await f.text() };
+      }
+      const res = await parse({ data: payload });
+      if (res.resume) {
+        const merged: ResumeData = { ...emptyResume(), ...res.resume };
+        setResume(merged);
+        saveResume(merged);
+      } else {
+        alert("Could not parse. Please fill the fields manually.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Upload failed: " + (err as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function build() {
+    setBusy("generate");
+    setOutput(null);
+    try {
+      const { resume: out } = await generate({ data: { resume, targetRole, format } });
+      setOutput(out);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-10">
+      <h1 className="text-3xl font-bold">Resume Builder</h1>
+      <p className="text-muted-foreground mt-2">Upload your existing resume or build from scratch. AI rewrites bullets using the APR method (Action + Project + Result) for ATS-friendly impact.</p>
+
+      <div className="mt-6 grid lg:grid-cols-[1fr_1.1fr] gap-6">
+        <div className="bg-card border border-border rounded-xl p-5 space-y-5">
+          <div>
+            <label className="inline-flex items-center gap-2 rounded-md border border-input px-3 py-2 cursor-pointer hover:bg-accent text-sm">
+              <Upload className="w-4 h-4" />
+              {busy === "parse" ? "Parsing…" : "Upload PDF / DOCX / TXT"}
+              <input type="file" hidden accept=".pdf,.docx,.txt" onChange={onFile} disabled={busy === "parse"} />
+            </label>
+          </div>
+
+          <FormatPicker format={format} setFormat={setFormat} />
+
+          <div>
+            <label className="text-sm font-medium block mb-1">Target role (optional)</label>
+            <input className={inp} value={targetRole} onChange={(e) => setTargetRole(e.target.value)} placeholder="e.g., Warehouse Lead" />
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-3">
+            <In label="Full Name" v={resume.name} on={(v) => update("name", v)} />
+            <In label="Email" v={resume.email} on={(v) => update("email", v)} />
+            <In label="Phone" v={resume.phone} on={(v) => update("phone", v)} />
+            <In label="Location" v={resume.location} on={(v) => update("location", v)} />
+          </div>
+
+          <Ta label="Professional Summary / Objective" v={resume.summary} on={(v) => update("summary", v)} />
+
+          <Section
+            title="Work History"
+            items={resume.workHistory || []}
+            onChange={(v) => update("workHistory", v)}
+            empty={{ title: "", employer: "", dates: "", bullets: [""] }}
+            render={(item, set) => (
+              <>
+                <In label="Job Title" v={item.title} on={(v) => set({ ...item, title: v })} />
+                <In label="Employer" v={item.employer} on={(v) => set({ ...item, employer: v })} />
+                <In label="Dates" v={item.dates} on={(v) => set({ ...item, dates: v })} />
+                <Ta label="Responsibilities (one per line)" v={(item.bullets || []).join("\n")} on={(v) => set({ ...item, bullets: v.split("\n").filter(Boolean) })} />
+              </>
+            )}
+          />
+
+          <Section
+            title="Education"
+            items={resume.education || []}
+            onChange={(v) => update("education", v)}
+            empty={{ school: "", degree: "", dates: "" }}
+            render={(item, set) => (
+              <>
+                <In label="School / Program" v={item.school} on={(v) => set({ ...item, school: v })} />
+                <In label="Degree / Credential" v={item.degree} on={(v) => set({ ...item, degree: v })} />
+                <In label="Dates" v={item.dates} on={(v) => set({ ...item, dates: v })} />
+              </>
+            )}
+          />
+
+          <Ta label="Skills (comma separated)" v={(resume.skills || []).join(", ")} on={(v) => update("skills", v.split(",").map((s) => s.trim()).filter(Boolean))} />
+          <Ta label="Certifications & Licenses (comma separated)" v={(resume.certifications || []).join(", ")} on={(v) => update("certifications", v.split(",").map((s) => s.trim()).filter(Boolean))} />
+
+          <button onClick={build} disabled={busy === "generate"} className="w-full inline-flex justify-center items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
+            {busy === "generate" && <Loader2 className="w-4 h-4 animate-spin" />}
+            {busy === "generate" ? "Writing your resume…" : "Generate AI Resume"}
+          </button>
+        </div>
+
+        <div className="bg-card border border-border rounded-xl p-5">
+          <h2 className="font-semibold">AI Resume Output</h2>
+          {!output && <p className="text-sm text-muted-foreground mt-2">Fill in the form and click Generate. Your resume will appear here, ready to download.</p>}
+          {output && (
+            <>
+              <div className="flex flex-wrap gap-2 my-4">
+                <button onClick={() => downloadTextAsPdf("resume.pdf", resume.name || "Resume", output)} className={btn}>
+                  <Download className="w-4 h-4" /> PDF
+                </button>
+                <button onClick={() => downloadDocx("resume.doc", resume.name || "Resume", output)} className={btn}>
+                  <Download className="w-4 h-4" /> Word
+                </button>
+              </div>
+              <div className="bg-background border border-border rounded-lg p-4 max-h-[70vh] overflow-y-auto">
+                <Markdown>{output}</Markdown>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      <FormatEducation />
+    </div>
+  );
+}
+
+function FormatPicker({ format, setFormat }: { format: string; setFormat: (s: any) => void }) {
+  const opts = [
+    { v: "auto", l: "AI picks best" },
+    { v: "chronological", l: "Chronological" },
+    { v: "functional", l: "Functional" },
+    { v: "hybrid", l: "Hybrid" },
+  ];
+  return (
+    <div>
+      <label className="text-sm font-medium block mb-1">Resume format</label>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {opts.map((o) => (
+          <button key={o.v} onClick={() => setFormat(o.v)} className={`text-sm rounded-md border px-3 py-2 ${format === o.v ? "border-primary bg-primary/5 text-primary" : "border-border hover:bg-accent"}`}>
+            {o.l}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FormatEducation() {
+  return (
+    <details className="mt-8 bg-card border border-border rounded-xl p-5">
+      <summary className="font-semibold cursor-pointer">Resume format guide</summary>
+      <div className="mt-4 grid md:grid-cols-3 gap-4 text-sm">
+        {[
+          { t: "Chronological", a: ["Most common, recruiters expect it", "Shows clear career growth", "Works for steady work history"], d: ["Highlights gaps", "Less ideal after long breaks"] },
+          { t: "Functional", a: ["Hides gaps", "Highlights skills & strengths", "Great after reentry or career change"], d: ["Some recruiters skeptical", "Less common for blue-collar roles"] },
+          { t: "Hybrid", a: ["Strong skills section + brief history", "Great balance for reentry", "Best for transferable skills"], d: ["Slightly longer", "Needs careful editing"] },
+        ].map((f) => (
+          <div key={f.t} className="border border-border rounded-lg p-4">
+            <div className="font-semibold text-primary">{f.t}</div>
+            <div className="mt-2 text-xs uppercase text-muted-foreground">Advantages</div>
+            <ul className="list-disc pl-5">{f.a.map((x) => <li key={x}>{x}</li>)}</ul>
+            <div className="mt-2 text-xs uppercase text-muted-foreground">Disadvantages</div>
+            <ul className="list-disc pl-5">{f.d.map((x) => <li key={x}>{x}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+function In({ label, v, on }: { label: string; v?: string; on: (v: string) => void }) {
+  return (
+    <div>
+      <label className="text-xs font-medium block mb-1">{label}</label>
+      <input className={inp} value={v || ""} onChange={(e) => on(e.target.value)} />
+    </div>
+  );
+}
+function Ta({ label, v, on }: { label: string; v?: string; on: (v: string) => void }) {
+  return (
+    <div>
+      <label className="text-xs font-medium block mb-1">{label}</label>
+      <textarea rows={3} className={inp} value={v || ""} onChange={(e) => on(e.target.value)} />
+    </div>
+  );
+}
+
+function Section<T>({ title, items, onChange, empty, render }: {
+  title: string;
+  items: T[];
+  onChange: (v: T[]) => void;
+  empty: T;
+  render: (item: T, set: (v: T) => void) => React.ReactNode;
+}) {
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-2">
+        <div className="text-sm font-medium">{title}</div>
+        <button onClick={() => onChange([...items, structuredClone(empty)])} className="text-xs text-primary inline-flex items-center gap-1">
+          <Plus className="w-3 h-3" /> Add
+        </button>
+      </div>
+      <div className="space-y-3">
+        {items.map((item, i) => (
+          <div key={i} className="border border-border rounded-md p-3 space-y-2 relative">
+            <button onClick={() => onChange(items.filter((_, j) => j !== i))} className="absolute top-2 right-2 text-muted-foreground hover:text-destructive" aria-label="Remove">
+              <Trash2 className="w-4 h-4" />
+            </button>
+            {render(item, (v) => onChange(items.map((it, j) => (j === i ? v : it))))}
+          </div>
+        ))}
+        {items.length === 0 && <p className="text-xs text-muted-foreground">None yet — click Add.</p>}
+      </div>
+    </div>
+  );
+}
+
+const inp = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
+const btn = "inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm hover:opacity-90";
