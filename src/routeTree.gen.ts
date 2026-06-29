@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as ResourcesRouteImport } from './routes/resources'
+import { Route as PromptBuilderRouteImport } from './routes/prompt-builder'
 import { Route as PathwaysRouteImport } from './routes/pathways'
 import { Route as MockInterviewRouteImport } from './routes/mock-interview'
 import { Route as JobSearchRouteImport } from './routes/job-search'
@@ -34,6 +35,11 @@ const ResumeRoute = ResumeRouteImport.update({
 const ResourcesRoute = ResourcesRouteImport.update({
   id: '/resources',
   path: '/resources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PromptBuilderRoute = PromptBuilderRouteImport.update({
+  id: '/prompt-builder',
+  path: '/prompt-builder',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PathwaysRoute = PathwaysRouteImport.update({
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/job-search': typeof JobSearchRoute
   '/mock-interview': typeof MockInterviewRoute
   '/pathways': typeof PathwaysRoute
+  '/prompt-builder': typeof PromptBuilderRoute
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/job-search': typeof JobSearchRoute
   '/mock-interview': typeof MockInterviewRoute
   '/pathways': typeof PathwaysRoute
+  '/prompt-builder': typeof PromptBuilderRoute
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/job-search': typeof JobSearchRoute
   '/mock-interview': typeof MockInterviewRoute
   '/pathways': typeof PathwaysRoute
+  '/prompt-builder': typeof PromptBuilderRoute
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/job-search'
     | '/mock-interview'
     | '/pathways'
+    | '/prompt-builder'
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/job-search'
     | '/mock-interview'
     | '/pathways'
+    | '/prompt-builder'
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/job-search'
     | '/mock-interview'
     | '/pathways'
+    | '/prompt-builder'
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
@@ -167,6 +179,7 @@ export interface RootRouteChildren {
   JobSearchRoute: typeof JobSearchRoute
   MockInterviewRoute: typeof MockInterviewRoute
   PathwaysRoute: typeof PathwaysRoute
+  PromptBuilderRoute: typeof PromptBuilderRoute
   ResourcesRoute: typeof ResourcesRoute
   ResumeRoute: typeof ResumeRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -194,6 +207,13 @@ declare module '@tanstack/react-router' {
       path: '/resources'
       fullPath: '/resources'
       preLoaderRoute: typeof ResourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prompt-builder': {
+      id: '/prompt-builder'
+      path: '/prompt-builder'
+      fullPath: '/prompt-builder'
+      preLoaderRoute: typeof PromptBuilderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pathways': {
@@ -263,6 +283,7 @@ const rootRouteChildren: RootRouteChildren = {
   JobSearchRoute: JobSearchRoute,
   MockInterviewRoute: MockInterviewRoute,
   PathwaysRoute: PathwaysRoute,
+  PromptBuilderRoute: PromptBuilderRoute,
   ResourcesRoute: ResourcesRoute,
   ResumeRoute: ResumeRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
