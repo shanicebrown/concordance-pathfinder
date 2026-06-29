@@ -317,3 +317,48 @@ Career Goals / Job Search Activities / Resume Tasks / Training / Interview Prep 
 Be concrete, realistic, and reentry-aware.`;
     return { plan: await runPrompt(prompt) };
   });
+
+// ===== Prompt Builder / Enhancer =====
+export const enhancePrompt = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      rawPrompt: z.string().min(1),
+      role: z.string().optional(),
+      context: z.string().optional(),
+      goal: z.string().optional(),
+      audience: z.string().optional(),
+      format: z.string().optional(),
+      tone: z.string().optional(),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const prompt = `You are a world-class prompt engineer who teaches beginners.
+
+The user wrote this rough request:
+"""${data.rawPrompt}"""
+
+Optional details they provided:
+- Role for the AI to act as: ${data.role || "(not specified — choose the best expert role)"}
+- Context / background: ${data.context || "(not specified)"}
+- Goal / desired outcome: ${data.goal || "(not specified)"}
+- Audience: ${data.audience || "(not specified)"}
+- Output format: ${data.format || "(not specified)"}
+- Tone: ${data.tone || "(not specified)"}
+
+Return markdown with EXACTLY these three sections:
+
+## Your Upgraded Prompt
+A single ready-to-copy prompt inside a fenced code block that follows the R-C-T-F formula:
+- Role: "Act as a [specific expert]..."
+- Context: relevant background, constraints, location, situation
+- Task: clear specific request
+- Format: how the answer should be structured (bullets, table, steps, word count)
+Fill blanks with sensible, reentry/career-aware defaults. Keep concise but complete.
+
+## Why This Prompt Works
+4–6 bullets explaining what was added and why each piece improves the result. Encouraging and teaching.
+
+## Try These Variations
+3 alternative prompts, each in its own short code block, showing how to tweak for different goals.`;
+    return { result: await runPrompt(prompt) };
+  });
