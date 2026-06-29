@@ -6,11 +6,13 @@ import { CoachPanel } from "./CoachPanel";
 const NAV = [
   { to: "/", label: "Home" },
   { to: "/assessment", label: "Assessment" },
+  { to: "/career-exploration", label: "Career Exploration" },
   { to: "/resume", label: "Resume" },
   { to: "/cover-letter", label: "Cover Letter" },
   { to: "/job-search", label: "Job Search" },
   { to: "/mock-interview", label: "Mock Interview" },
   { to: "/pathways", label: "Pathways" },
+  { to: "/prompt-builder", label: "Prompt Builder" },
   { to: "/resources", label: "Resources" },
   { to: "/action-plan", label: "Action Plan" },
 ] as const;
