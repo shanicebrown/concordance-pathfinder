@@ -1,13 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { interviewFeedback, interviewQuestion, interviewScorecard } from "@/lib/ai.functions";
+import { interviewFeedback, interviewTurn, interviewScorecard } from "@/lib/ai.functions";
 import { Markdown } from "@/components/Markdown";
-import { Loader2, Mic, MicOff, Square, Award } from "lucide-react";
+import { Loader2, Mic, MicOff, Award } from "lucide-react";
 import { downloadTextAsPdf } from "@/lib/pdf";
+import { StepFooter } from "@/components/StepFooter";
 
 export const Route = createFileRoute("/mock-interview")({
-  head: () => ({ meta: [{ title: "Mock Interview — Concordance" }] }),
+  head: () => ({
+    meta: [
+      { title: "Mock Interview Practice — Concordance Career Navigator" },
+      { name: "description", content: "Practice a real back-and-forth interview out loud. Choose your interviewer, answer one question at a time, and get honest coaching." },
+      { property: "og:title", content: "Mock Interview Practice — Concordance" },
+      { property: "og:description", content: "A realistic one-question-at-a-time interview with reactive follow-ups and a final scorecard." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Page,
 });
 
@@ -18,8 +28,15 @@ const STYLES = [
   "Construction", "Manufacturing", "Office", "Leadership",
 ];
 
+const PERSONAS = [
+  { name: "Warm HR Generalist", who: "Denise", desc: "Encouraging and conversational. Great for your first practice run." },
+  { name: "Busy Hiring Manager", who: "Ray", desc: "Direct and brisk. Wants specifics and pushes back on vague answers." },
+  { name: "Skeptical Supervisor", who: "Tanya", desc: "Professional but probing on reliability and follow-through." },
+  { name: "Friendly Panel Lead", who: "Marcus", desc: "Relaxed. Builds on your earlier answers like a real conversation." },
+];
+
 function Page() {
-  const askFn = useServerFn(interviewQuestion);
+  const turnFn = useServerFn(interviewTurn);
   const fbFn = useServerFn(interviewFeedback);
   const scoreFn = useServerFn(interviewScorecard);
 
@@ -27,28 +44,32 @@ function Page() {
   const [industry, setIndustry] = useState("");
   const [level, setLevel] = useState("Entry-level");
   const [style, setStyle] = useState("Behavioral");
+  const [persona, setPersona] = useState(PERSONAS[0]!.name);
   const [started, setStarted] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [currentQ, setCurrentQ] = useState("");
   const [answer, setAnswer] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [scorecard, setScorecard] = useState<string | null>(null);
+  const [showFeedback, setShowFeedback] = useState(false);
 
-  // Voice
   const [listening, setListening] = useState(false);
-  const recRef = useRef<any>(null);
+  const recRef = useRef<{ stop: () => void } | null>(null);
+
+  const personaMeta = PERSONAS.find((p) => p.name === persona)!;
 
   function speak(text: string) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.rate = 1; u.pitch = 1;
+    u.rate = 1;
     window.speechSynthesis.speak(u);
   }
 
   function startListen() {
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) { alert("Voice input not supported in this browser. Use Chrome, Edge, or Safari."); return; }
+    const w = window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any };
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SR) { alert("Voice input isn't supported in this browser. Try Chrome, Edge, or Safari — or just type your answer."); return; }
     const r = new SR();
     r.continuous = true; r.interimResults = true; r.lang = "en-US";
     r.onresult = (e: any) => {
@@ -66,16 +87,17 @@ function Page() {
     setListening(false);
   }
 
-  async function nextQ() {
+  async function askNext(history: Turn[]) {
     setBusy("q");
     setAnswer("");
+    setCurrentQ("");
     try {
-      const { question } = await askFn({ data: {
-        jobTitle, industry, experienceLevel: level, style,
-        askedSoFar: turns.map((t) => t.q),
+      const { message } = await turnFn({ data: {
+        jobTitle, industry, experienceLevel: level, style, persona,
+        history: history.map((t) => ({ q: t.q, a: t.a })),
       }});
-      setCurrentQ(question);
-      speak(question);
+      setCurrentQ(message);
+      speak(message);
     } finally { setBusy(null); }
   }
 
@@ -83,18 +105,20 @@ function Page() {
     if (!jobTitle.trim()) return;
     setStarted(true);
     setTurns([]); setScorecard(null);
-    await nextQ();
+    await askNext([]);
   }
 
   async function submitAnswer() {
     if (!answer.trim()) return;
     stopListen();
     setBusy("fb");
+    const asked = currentQ;
+    const given = answer;
     try {
-      const { feedback } = await fbFn({ data: { question: currentQ, answer, jobTitle } });
-      const newTurns = [...turns, { q: currentQ, a: answer, feedback }];
+      const { feedback } = await fbFn({ data: { question: asked, answer: given, jobTitle } });
+      const newTurns = [...turns, { q: asked, a: given, feedback }];
       setTurns(newTurns);
-      setAnswer("");
+      await askNext(newTurns);
     } finally { setBusy(null); }
   }
 
@@ -110,12 +134,14 @@ function Page() {
   useEffect(() => () => { window.speechSynthesis?.cancel(); recRef.current?.stop?.(); }, []);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10">
-      <h1 className="text-3xl font-bold">Voice Mock Interview</h1>
-      <p className="text-muted-foreground mt-2">Practice realistic interview questions with voice. Get instant coaching feedback and a final scorecard.</p>
+    <div className="max-w-4xl mx-auto px-4 py-10">
+      <h1 className="text-3xl font-bold">Mock Interview Practice</h1>
+      <p className="text-muted-foreground mt-2">
+        A real back-and-forth. Your interviewer asks one question at a time, listens to your answer, and follows up on what you actually said.
+      </p>
 
       {!started && (
-        <div className="mt-6 bg-card border border-border rounded-xl p-6 space-y-4">
+        <div className="mt-6 bg-card border border-border rounded-xl p-6 space-y-5">
           <div className="grid sm:grid-cols-2 gap-4">
             <Field label="Job Title"><input className={inp} value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="e.g., Warehouse Associate" /></Field>
             <Field label="Industry"><input className={inp} value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="e.g., Logistics" /></Field>
@@ -130,47 +156,84 @@ function Page() {
               </select>
             </Field>
           </div>
+
+          <div>
+            <label className="text-sm font-medium block mb-2">Who's interviewing you?</label>
+            <div className="grid sm:grid-cols-2 gap-2">
+              {PERSONAS.map((p) => (
+                <button
+                  key={p.name}
+                  onClick={() => setPersona(p.name)}
+                  className={`text-left rounded-lg border p-3 transition ${persona === p.name ? "border-primary bg-primary/5" : "border-border hover:bg-accent"}`}
+                >
+                  <div className="font-medium text-sm">{p.who} — {p.name}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{p.desc}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <button onClick={start} disabled={!jobTitle.trim()} className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
-            Start Mock Interview
+            Start Interview with {personaMeta.who}
           </button>
         </div>
       )}
 
       {started && !scorecard && (
         <div className="mt-6 space-y-4">
+          {turns.length > 0 && (
+            <div className="space-y-3">
+              {turns.map((t, i) => (
+                <div key={i} className="space-y-2">
+                  <Bubble side="left" name={personaMeta.who}>{t.q}</Bubble>
+                  <Bubble side="right" name="You">{t.a}</Bubble>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="bg-card border border-border rounded-xl p-5">
-            <div className="text-xs uppercase text-muted-foreground">Question {turns.length + 1}</div>
-            <div className="text-lg font-medium mt-1 min-h-[3em]">{busy === "q" ? "Generating question…" : currentQ}</div>
+            <div className="text-xs uppercase text-muted-foreground">{personaMeta.who} asks</div>
+            <div className="text-lg font-medium mt-1 min-h-[3em]">
+              {busy === "q" ? <span className="text-muted-foreground animate-pulse">{personaMeta.who} is thinking…</span> : currentQ}
+            </div>
             <div className="mt-4">
               <label className="text-sm font-medium block mb-1">Your answer</label>
-              <textarea rows={6} className={inp} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Type or use the mic to speak your answer…" />
+              <textarea rows={5} className={inp} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Speak or type your answer…" />
               <div className="mt-3 flex flex-wrap gap-2">
                 {!listening ? (
                   <button onClick={startListen} className={btnAlt}><Mic className="w-4 h-4" /> Speak Answer</button>
                 ) : (
                   <button onClick={stopListen} className={btnAlt}><MicOff className="w-4 h-4" /> Stop</button>
                 )}
-                <button onClick={() => speak(currentQ)} className={btnAlt}>Replay Question</button>
-                <button onClick={submitAnswer} disabled={busy === "fb" || !answer.trim()} className={btn}>
-                  {busy === "fb" && <Loader2 className="w-4 h-4 animate-spin" />} Submit Answer
+                <button onClick={() => speak(currentQ)} className={btnAlt}>Repeat That</button>
+                <button onClick={submitAnswer} disabled={!!busy || !answer.trim()} className={btn}>
+                  {busy === "fb" && <Loader2 className="w-4 h-4 animate-spin" />} Answer
                 </button>
-                <button onClick={nextQ} disabled={busy === "q"} className={btnAlt}>Skip / Next Question</button>
-                {turns.length >= 3 && <button onClick={finish} disabled={busy === "score"} className={btn}><Award className="w-4 h-4" /> Finish & Get Scorecard</button>}
+                {turns.length >= 3 && (
+                  <button onClick={finish} disabled={busy === "score"} className={btn}>
+                    {busy === "score" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Award className="w-4 h-4" />} Finish & Get Scorecard
+                  </button>
+                )}
               </div>
             </div>
           </div>
 
           {turns.length > 0 && (
-            <div className="space-y-3">
-              <h2 className="font-semibold">Coaching feedback so far</h2>
-              {turns.map((t, i) => (
-                <div key={i} className="bg-card border border-border rounded-xl p-4">
-                  <div className="text-xs text-muted-foreground">Q{i + 1}</div>
-                  <div className="font-medium">{t.q}</div>
-                  <div className="mt-2 text-sm text-muted-foreground italic">"{t.a}"</div>
-                  {t.feedback && <div className="mt-3 border-t border-border pt-3"><Markdown>{t.feedback}</Markdown></div>}
+            <div>
+              <button onClick={() => setShowFeedback(!showFeedback)} className="text-sm text-primary hover:underline">
+                {showFeedback ? "Hide" : "Show"} coaching feedback ({turns.length})
+              </button>
+              {showFeedback && (
+                <div className="mt-3 space-y-3">
+                  {turns.map((t, i) => t.feedback && (
+                    <div key={i} className="bg-card border border-border rounded-xl p-4">
+                      <div className="text-xs text-muted-foreground">On your answer to: "{t.q.slice(0, 80)}…"</div>
+                      <div className="mt-2"><Markdown>{t.feedback}</Markdown></div>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
           )}
         </div>
@@ -185,6 +248,19 @@ function Page() {
           <Markdown>{scorecard}</Markdown>
         </div>
       )}
+
+      <StepFooter step={6} done={!!scorecard} />
+    </div>
+  );
+}
+
+function Bubble({ side, name, children }: { side: "left" | "right"; name: string; children: React.ReactNode }) {
+  return (
+    <div className={`flex ${side === "right" ? "justify-end" : "justify-start"}`}>
+      <div className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${side === "right" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+        <div className="text-[10px] uppercase tracking-wider opacity-70">{name}</div>
+        <div className="whitespace-pre-wrap">{children}</div>
+      </div>
     </div>
   );
 }
