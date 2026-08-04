@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth-context";
 import { JOURNEY } from "@/lib/journey";
 import { fetchProgress, type ProgressRow } from "@/lib/progress";
 import { deleteMyAccount } from "@/lib/account.functions";
-import { CheckCircle2, Circle, Loader2, LogOut, ShieldCheck, Trash2 } from "lucide-react";
+import { CheckCircle2, Circle, Loader2, LogOut, ShieldCheck, Trash2, Users } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -30,10 +30,18 @@ function Page() {
   const [loading, setLoading] = useState(true);
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
+  const [isCoach, setIsCoach] = useState(false);
 
   useEffect(() => {
     if (!user) return;
     void fetchProgress(user.id).then((r) => { setRows(r); setLoading(false); });
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    void supabase
+      .rpc("has_role", { _user_id: user.id, _role: "admin" })
+      .then(({ data }) => setIsCoach(Boolean(data)));
   }, [user]);
 
   const done = new Set(rows.filter((r) => r.status === "complete").map((r) => r.step_number));
@@ -68,9 +76,16 @@ function Page() {
             {done.size} of {JOURNEY.length} steps complete{category ? ` · Pathway: ${category}` : ""}
           </p>
         </div>
-        <button onClick={signOut} className="inline-flex items-center gap-2 rounded-md border border-input px-3 py-2 text-sm hover:bg-accent">
-          <LogOut className="w-4 h-4" /> Sign out
-        </button>
+        <div className="flex items-center gap-2">
+          {isCoach && (
+            <Link to="/coach" className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm font-medium hover:opacity-90">
+              <Users className="w-4 h-4" /> Coach dashboard
+            </Link>
+          )}
+          <button onClick={signOut} className="inline-flex items-center gap-2 rounded-md border border-input px-3 py-2 text-sm hover:bg-accent">
+            <LogOut className="w-4 h-4" /> Sign out
+          </button>
+        </div>
       </div>
 
       <div className="mt-6 rounded-xl bg-brand-grad p-6 text-primary-foreground">
