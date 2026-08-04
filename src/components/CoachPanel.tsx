@@ -4,6 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { Send, X, Sparkles } from "lucide-react";
 import { Markdown } from "./Markdown";
 
+const QUICK_REPLIES: string[] = [
+  "Give me an example",
+  "Break that into steps",
+  "What should I say instead?",
+  "What do I do today?",
+  "Explain that more simply",
+];
+
 export function CoachPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
