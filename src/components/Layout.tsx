@@ -9,7 +9,7 @@ const NAV = [
   { to: "/career-exploration", label: "Career Exploration" },
   { to: "/resume", label: "Resume" },
   { to: "/cover-letter", label: "Cover Letter" },
-  { to: "/job-search", label: "Job Search" },
+  { to: "/job-match", label: "Job Match" },
   { to: "/mock-interview", label: "Mock Interview" },
   { to: "/pathways", label: "Pathways" },
   { to: "/prompt-builder", label: "Prompt Builder" },

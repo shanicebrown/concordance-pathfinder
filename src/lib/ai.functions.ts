@@ -207,26 +207,99 @@ A number out of 100 with one sentence explanation.
     return { analysis: await runPrompt(prompt) };
   });
 
+// ===== ATS Check =====
+export const atsCheck = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      resumeText: z.string().min(1),
+      jobDescription: z.string().optional(),
+      targetRole: z.string().optional(),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const prompt = `You are an applicant tracking system (ATS) auditor. Score this resume the way real parsing software would.
+
+Target role: ${data.targetRole || "(not specified)"}
+${data.jobDescription ? `Job description to match against:\n${data.jobDescription}` : "No job description supplied — score against general ATS best practice for the target role."}
+
+Resume:
+${data.resumeText}
+
+Return markdown with EXACTLY these sections:
+
+## ATS Score
+A single number out of 100 on its own line, formatted as **NN/100**, then one sentence explaining it.
+
+## Sub-Scores
+- Keyword match: NN/100 — reason
+- Formatting & parseability: NN/100 — reason
+- Measurable results: NN/100 — reason
+- Section completeness: NN/100 — reason
+
+## Missing Keywords
+A bulleted list of specific keywords/phrases the resume should contain. For each, say in parentheses exactly where to add it (which section or bullet).
+
+## Keywords You Already Have
+Bulleted list.
+
+## Formatting Problems
+Bulleted list of anything that would break a parser (tables, columns, graphics, unusual headings, dates format, contact block). If clean, say so.
+
+## Three Rewrites That Raise the Score
+Three existing bullets rewritten using APR (Action + Project + Result), each shown as "Before:" and "After:".
+
+Be concrete. Never invent experience the candidate does not have.`;
+    return { report: await runPrompt(prompt) };
+  });
+
 // ===== Mock Interview =====
-export const interviewQuestion = createServerFn({ method: "POST" })
+const PERSONAS: Record<string, string> = {
+  "Warm HR Generalist":
+    "You are Denise, an HR generalist. Warm, encouraging, conversational. You put nervous candidates at ease, use their words back to them, and ask gentle follow-ups.",
+  "Busy Hiring Manager":
+    "You are Ray, a busy operations hiring manager. Direct and brisk but fair. You want specifics and you push back politely when an answer is vague.",
+  "Skeptical Supervisor":
+    "You are Tanya, a shift supervisor who has been burned by unreliable hires. Professional, never hostile, but you probe reliability, attendance and follow-through.",
+  "Friendly Panel Lead":
+    "You are Marcus, leading a small panel. Relaxed and personable. You reference earlier answers and build a real conversation.",
+};
+
+export const interviewTurn = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     z.object({
       jobTitle: z.string(),
       industry: z.string().optional(),
       experienceLevel: z.string().optional(),
       style: z.string().default("behavioral"),
-      askedSoFar: z.array(z.string()).default([]),
+      persona: z.string().default("Warm HR Generalist"),
+      history: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
     }).parse(d),
   )
   .handler(async ({ data }) => {
-    const prompt = `You are interviewing a candidate for: ${data.jobTitle} (${data.industry || "general"}, ${data.experienceLevel || "any"} level). Style: ${data.style}.
+    const personaBrief = PERSONAS[data.persona] ?? PERSONAS["Warm HR Generalist"]!;
+    const transcript = data.history.length
+      ? data.history.map((t, i) => `Interviewer: ${t.q}\nCandidate: ${t.a}${i === data.history.length - 1 ? "  <-- most recent" : ""}`).join("\n\n")
+      : "(the interview has not started yet)";
 
-Already asked:
-${data.askedSoFar.map((q, i) => `${i + 1}. ${q}`).join("\n") || "(none)"}
+    const prompt = `${personaBrief}
 
-Ask ONE new realistic interview question appropriate for this style and role. Output ONLY the question text. No preamble.`;
-    return { question: await runPrompt(prompt, "You are a professional hiring manager.") };
+You are interviewing someone for: ${data.jobTitle} (${data.industry || "general industry"}, ${data.experienceLevel || "any"} level). Interview style: ${data.style}.
+
+Conversation so far:
+${transcript}
+
+Say the NEXT thing you would actually say out loud. Rules:
+- Speak as one human, in first person. No stage directions, no labels, no markdown.
+- Ask exactly ONE question.
+- If the interview has not started, open with a short greeting and your first question.
+- If the candidate's most recent answer was vague, incomplete, or opened an interesting door, ask a natural FOLLOW-UP about that specific thing instead of moving on. Reference what they actually said.
+- If their answer was complete, briefly acknowledge it in one short sentence, then move to a new question.
+- Keep the whole reply under 45 words.`;
+
+    const text = await runPrompt(prompt, personaBrief);
+    return { message: text.trim() };
   });
+
 
 export const interviewFeedback = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>

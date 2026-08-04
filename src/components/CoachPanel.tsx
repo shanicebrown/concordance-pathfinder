@@ -4,6 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { Send, X, Sparkles } from "lucide-react";
 import { Markdown } from "./Markdown";
 
+const QUICK_REPLIES: string[] = [
+  "Give me an example",
+  "Break that into steps",
+  "What should I say instead?",
+  "What do I do today?",
+  "Explain that more simply",
+];
+
 export function CoachPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -97,7 +105,21 @@ export function CoachPanel({ open, onClose }: { open: boolean; onClose: () => vo
           {busy && (
             <div className="text-xs text-muted-foreground animate-pulse">Coach is thinking…</div>
           )}
+          {!busy && messages.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {QUICK_REPLIES.map((q) => (
+                <button
+                  key={q}
+                  onClick={() => sendMessage({ text: q })}
+                  className="rounded-full border border-border bg-background px-3 py-1.5 text-xs hover:bg-accent hover:border-primary transition"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
+
 
         <div className="border-t border-border p-3">
           <div className="flex items-end gap-2">

@@ -15,13 +15,17 @@ import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as PromptBuilderRouteImport } from './routes/prompt-builder'
 import { Route as PathwaysRouteImport } from './routes/pathways'
 import { Route as MockInterviewRouteImport } from './routes/mock-interview'
-import { Route as JobSearchRouteImport } from './routes/job-search'
+import { Route as JobMatchRouteImport } from './routes/job-match'
 import { Route as CoverLetterRouteImport } from './routes/cover-letter'
 import { Route as CareerExplorationRouteImport } from './routes/career-exploration'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as ActionPlanRouteImport } from './routes/action-plan'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedAdminPurgeRouteImport } from './routes/_authenticated/admin/purge'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -53,9 +57,9 @@ const MockInterviewRoute = MockInterviewRouteImport.update({
   path: '/mock-interview',
   getParentRoute: () => rootRouteImport,
 } as any)
-const JobSearchRoute = JobSearchRouteImport.update({
-  id: '/job-search',
-  path: '/job-search',
+const JobMatchRoute = JobMatchRouteImport.update({
+  id: '/job-match',
+  path: '/job-match',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CoverLetterRoute = CoverLetterRouteImport.update({
@@ -68,6 +72,11 @@ const CareerExplorationRoute = CareerExplorationRouteImport.update({
   path: '/career-exploration',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssessmentRoute = AssessmentRouteImport.update({
   id: '/assessment',
   path: '/assessment',
@@ -76,6 +85,10 @@ const AssessmentRoute = AssessmentRouteImport.update({
 const ActionPlanRoute = ActionPlanRouteImport.update({
   id: '/action-plan',
   path: '/action-plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -88,52 +101,72 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminPurgeRoute = AuthenticatedAdminPurgeRouteImport.update({
+  id: '/admin/purge',
+  path: '/admin/purge',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/action-plan': typeof ActionPlanRoute
   '/assessment': typeof AssessmentRoute
+  '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/cover-letter': typeof CoverLetterRoute
-  '/job-search': typeof JobSearchRoute
+  '/job-match': typeof JobMatchRoute
   '/mock-interview': typeof MockInterviewRoute
   '/pathways': typeof PathwaysRoute
   '/prompt-builder': typeof PromptBuilderRoute
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
   '/api/chat': typeof ApiChatRoute
+  '/admin/purge': typeof AuthenticatedAdminPurgeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/action-plan': typeof ActionPlanRoute
   '/assessment': typeof AssessmentRoute
+  '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/cover-letter': typeof CoverLetterRoute
-  '/job-search': typeof JobSearchRoute
+  '/job-match': typeof JobMatchRoute
   '/mock-interview': typeof MockInterviewRoute
   '/pathways': typeof PathwaysRoute
   '/prompt-builder': typeof PromptBuilderRoute
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
   '/api/chat': typeof ApiChatRoute
+  '/admin/purge': typeof AuthenticatedAdminPurgeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/action-plan': typeof ActionPlanRoute
   '/assessment': typeof AssessmentRoute
+  '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/cover-letter': typeof CoverLetterRoute
-  '/job-search': typeof JobSearchRoute
+  '/job-match': typeof JobMatchRoute
   '/mock-interview': typeof MockInterviewRoute
   '/pathways': typeof PathwaysRoute
   '/prompt-builder': typeof PromptBuilderRoute
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/api/chat': typeof ApiChatRoute
+  '/_authenticated/admin/purge': typeof AuthenticatedAdminPurgeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,55 +174,67 @@ export interface FileRouteTypes {
     | '/'
     | '/action-plan'
     | '/assessment'
+    | '/auth'
     | '/career-exploration'
     | '/cover-letter'
-    | '/job-search'
+    | '/job-match'
     | '/mock-interview'
     | '/pathways'
     | '/prompt-builder'
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
+    | '/dashboard'
     | '/api/chat'
+    | '/admin/purge'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/action-plan'
     | '/assessment'
+    | '/auth'
     | '/career-exploration'
     | '/cover-letter'
-    | '/job-search'
+    | '/job-match'
     | '/mock-interview'
     | '/pathways'
     | '/prompt-builder'
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
+    | '/dashboard'
     | '/api/chat'
+    | '/admin/purge'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/action-plan'
     | '/assessment'
+    | '/auth'
     | '/career-exploration'
     | '/cover-letter'
-    | '/job-search'
+    | '/job-match'
     | '/mock-interview'
     | '/pathways'
     | '/prompt-builder'
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
+    | '/_authenticated/dashboard'
     | '/api/chat'
+    | '/_authenticated/admin/purge'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   ActionPlanRoute: typeof ActionPlanRoute
   AssessmentRoute: typeof AssessmentRoute
+  AuthRoute: typeof AuthRoute
   CareerExplorationRoute: typeof CareerExplorationRoute
   CoverLetterRoute: typeof CoverLetterRoute
-  JobSearchRoute: typeof JobSearchRoute
+  JobMatchRoute: typeof JobMatchRoute
   MockInterviewRoute: typeof MockInterviewRoute
   PathwaysRoute: typeof PathwaysRoute
   PromptBuilderRoute: typeof PromptBuilderRoute
@@ -243,11 +288,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MockInterviewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/job-search': {
-      id: '/job-search'
-      path: '/job-search'
-      fullPath: '/job-search'
-      preLoaderRoute: typeof JobSearchRouteImport
+    '/job-match': {
+      id: '/job-match'
+      path: '/job-match'
+      fullPath: '/job-match'
+      preLoaderRoute: typeof JobMatchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cover-letter': {
@@ -264,6 +309,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CareerExplorationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/assessment': {
       id: '/assessment'
       path: '/assessment'
@@ -276,6 +328,13 @@ declare module '@tanstack/react-router' {
       path: '/action-plan'
       fullPath: '/action-plan'
       preLoaderRoute: typeof ActionPlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -292,16 +351,45 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/purge': {
+      id: '/_authenticated/admin/purge'
+      path: '/admin/purge'
+      fullPath: '/admin/purge'
+      preLoaderRoute: typeof AuthenticatedAdminPurgeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedAdminPurgeRoute: typeof AuthenticatedAdminPurgeRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedAdminPurgeRoute: AuthenticatedAdminPurgeRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   ActionPlanRoute: ActionPlanRoute,
   AssessmentRoute: AssessmentRoute,
+  AuthRoute: AuthRoute,
   CareerExplorationRoute: CareerExplorationRoute,
   CoverLetterRoute: CoverLetterRoute,
-  JobSearchRoute: JobSearchRoute,
+  JobMatchRoute: JobMatchRoute,
   MockInterviewRoute: MockInterviewRoute,
   PathwaysRoute: PathwaysRoute,
   PromptBuilderRoute: PromptBuilderRoute,
@@ -313,13 +401,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
