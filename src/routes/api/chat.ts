@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
-import { CONCORDANCE_SYSTEM_PROMPT, createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
+import { COACH_CHAT_PROMPT, createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
 
 type Body = { messages?: unknown };
 
