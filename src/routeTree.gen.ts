@@ -18,6 +18,7 @@ import { Route as MockInterviewRouteImport } from './routes/mock-interview'
 import { Route as JobSearchRouteImport } from './routes/job-search'
 import { Route as CoverLetterRouteImport } from './routes/cover-letter'
 import { Route as CareerExplorationRouteImport } from './routes/career-exploration'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as ActionPlanRouteImport } from './routes/action-plan'
 import { Route as IndexRouteImport } from './routes/index'
@@ -68,6 +69,11 @@ const CareerExplorationRoute = CareerExplorationRouteImport.update({
   path: '/career-exploration',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssessmentRoute = AssessmentRouteImport.update({
   id: '/assessment',
   path: '/assessment',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/action-plan': typeof ActionPlanRoute
   '/assessment': typeof AssessmentRoute
+  '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/cover-letter': typeof CoverLetterRoute
   '/job-search': typeof JobSearchRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/action-plan': typeof ActionPlanRoute
   '/assessment': typeof AssessmentRoute
+  '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/cover-letter': typeof CoverLetterRoute
   '/job-search': typeof JobSearchRoute
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/action-plan': typeof ActionPlanRoute
   '/assessment': typeof AssessmentRoute
+  '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/cover-letter': typeof CoverLetterRoute
   '/job-search': typeof JobSearchRoute
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/'
     | '/action-plan'
     | '/assessment'
+    | '/auth'
     | '/career-exploration'
     | '/cover-letter'
     | '/job-search'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
     | '/'
     | '/action-plan'
     | '/assessment'
+    | '/auth'
     | '/career-exploration'
     | '/cover-letter'
     | '/job-search'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
     | '/'
     | '/action-plan'
     | '/assessment'
+    | '/auth'
     | '/career-exploration'
     | '/cover-letter'
     | '/job-search'
@@ -187,6 +199,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActionPlanRoute: typeof ActionPlanRoute
   AssessmentRoute: typeof AssessmentRoute
+  AuthRoute: typeof AuthRoute
   CareerExplorationRoute: typeof CareerExplorationRoute
   CoverLetterRoute: typeof CoverLetterRoute
   JobSearchRoute: typeof JobSearchRoute
@@ -264,6 +277,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CareerExplorationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/assessment': {
       id: '/assessment'
       path: '/assessment'
@@ -299,6 +319,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActionPlanRoute: ActionPlanRoute,
   AssessmentRoute: AssessmentRoute,
+  AuthRoute: AuthRoute,
   CareerExplorationRoute: CareerExplorationRoute,
   CoverLetterRoute: CoverLetterRoute,
   JobSearchRoute: JobSearchRoute,
