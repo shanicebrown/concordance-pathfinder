@@ -15,7 +15,7 @@ import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as PromptBuilderRouteImport } from './routes/prompt-builder'
 import { Route as PathwaysRouteImport } from './routes/pathways'
 import { Route as MockInterviewRouteImport } from './routes/mock-interview'
-import { Route as JobSearchRouteImport } from './routes/job-search'
+import { Route as JobMatchRouteImport } from './routes/job-match'
 import { Route as CoverLetterRouteImport } from './routes/cover-letter'
 import { Route as CareerExplorationRouteImport } from './routes/career-exploration'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -57,9 +57,9 @@ const MockInterviewRoute = MockInterviewRouteImport.update({
   path: '/mock-interview',
   getParentRoute: () => rootRouteImport,
 } as any)
-const JobSearchRoute = JobSearchRouteImport.update({
-  id: '/job-search',
-  path: '/job-search',
+const JobMatchRoute = JobMatchRouteImport.update({
+  id: '/job-match',
+  path: '/job-match',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CoverLetterRoute = CoverLetterRouteImport.update({
@@ -119,7 +119,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/cover-letter': typeof CoverLetterRoute
-  '/job-search': typeof JobSearchRoute
+  '/job-match': typeof JobMatchRoute
   '/mock-interview': typeof MockInterviewRoute
   '/pathways': typeof PathwaysRoute
   '/prompt-builder': typeof PromptBuilderRoute
@@ -137,7 +137,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/cover-letter': typeof CoverLetterRoute
-  '/job-search': typeof JobSearchRoute
+  '/job-match': typeof JobMatchRoute
   '/mock-interview': typeof MockInterviewRoute
   '/pathways': typeof PathwaysRoute
   '/prompt-builder': typeof PromptBuilderRoute
@@ -157,7 +157,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/cover-letter': typeof CoverLetterRoute
-  '/job-search': typeof JobSearchRoute
+  '/job-match': typeof JobMatchRoute
   '/mock-interview': typeof MockInterviewRoute
   '/pathways': typeof PathwaysRoute
   '/prompt-builder': typeof PromptBuilderRoute
@@ -177,7 +177,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/career-exploration'
     | '/cover-letter'
-    | '/job-search'
+    | '/job-match'
     | '/mock-interview'
     | '/pathways'
     | '/prompt-builder'
@@ -195,7 +195,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/career-exploration'
     | '/cover-letter'
-    | '/job-search'
+    | '/job-match'
     | '/mock-interview'
     | '/pathways'
     | '/prompt-builder'
@@ -214,7 +214,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/career-exploration'
     | '/cover-letter'
-    | '/job-search'
+    | '/job-match'
     | '/mock-interview'
     | '/pathways'
     | '/prompt-builder'
@@ -234,7 +234,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CareerExplorationRoute: typeof CareerExplorationRoute
   CoverLetterRoute: typeof CoverLetterRoute
-  JobSearchRoute: typeof JobSearchRoute
+  JobMatchRoute: typeof JobMatchRoute
   MockInterviewRoute: typeof MockInterviewRoute
   PathwaysRoute: typeof PathwaysRoute
   PromptBuilderRoute: typeof PromptBuilderRoute
@@ -288,11 +288,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MockInterviewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/job-search': {
-      id: '/job-search'
-      path: '/job-search'
-      fullPath: '/job-search'
-      preLoaderRoute: typeof JobSearchRouteImport
+    '/job-match': {
+      id: '/job-match'
+      path: '/job-match'
+      fullPath: '/job-match'
+      preLoaderRoute: typeof JobMatchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cover-letter': {
@@ -389,7 +389,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CareerExplorationRoute: CareerExplorationRoute,
   CoverLetterRoute: CoverLetterRoute,
-  JobSearchRoute: JobSearchRoute,
+  JobMatchRoute: JobMatchRoute,
   MockInterviewRoute: MockInterviewRoute,
   PathwaysRoute: PathwaysRoute,
   PromptBuilderRoute: PromptBuilderRoute,
