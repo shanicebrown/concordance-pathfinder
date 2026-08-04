@@ -25,6 +25,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedCoachRouteImport } from './routes/_authenticated/coach'
 import { Route as AuthenticatedAdminPurgeRouteImport } from './routes/_authenticated/admin/purge'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -106,6 +107,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCoachRoute = AuthenticatedCoachRouteImport.update({
+  id: '/coach',
+  path: '/coach',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminPurgeRoute = AuthenticatedAdminPurgeRouteImport.update({
   id: '/admin/purge',
   path: '/admin/purge',
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/coach': typeof AuthenticatedCoachRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/api/chat': typeof ApiChatRoute
   '/admin/purge': typeof AuthenticatedAdminPurgeRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/coach': typeof AuthenticatedCoachRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/api/chat': typeof ApiChatRoute
   '/admin/purge': typeof AuthenticatedAdminPurgeRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/_authenticated/coach': typeof AuthenticatedCoachRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/api/chat': typeof ApiChatRoute
   '/_authenticated/admin/purge': typeof AuthenticatedAdminPurgeRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
+    | '/coach'
     | '/dashboard'
     | '/api/chat'
     | '/admin/purge'
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
+    | '/coach'
     | '/dashboard'
     | '/api/chat'
     | '/admin/purge'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
+    | '/_authenticated/coach'
     | '/_authenticated/dashboard'
     | '/api/chat'
     | '/_authenticated/admin/purge'
@@ -358,6 +370,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/coach': {
+      id: '/_authenticated/coach'
+      path: '/coach'
+      fullPath: '/coach'
+      preLoaderRoute: typeof AuthenticatedCoachRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/purge': {
       id: '/_authenticated/admin/purge'
       path: '/admin/purge'
@@ -369,11 +388,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCoachRoute: typeof AuthenticatedCoachRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedAdminPurgeRoute: typeof AuthenticatedAdminPurgeRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCoachRoute: AuthenticatedCoachRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedAdminPurgeRoute: AuthenticatedAdminPurgeRoute,
 }
@@ -401,13 +422,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
