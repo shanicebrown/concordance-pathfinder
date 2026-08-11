@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ClipboardList, FileText, Mail, Search, Mic, Map, BookOpen, Target, Sparkles, Upload } from "lucide-react";
+import { ClipboardList, FileText, Mail, Search, Mic, Map, BookOpen, Target, Sparkles, Upload, GraduationCap } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -12,6 +12,7 @@ export const Route = createFileRoute("/")({
 });
 
 const FEATURES = [
+  { to: "/ai-fundamentals", icon: GraduationCap, title: "AI Fundamentals", desc: "New to AI? Start here. What it is, what it can do, and where it gets things wrong." },
   { to: "/assessment", icon: ClipboardList, title: "Career Assessment", desc: "Discover careers that fit your strengths, interests, and goals." },
   { to: "/resume", icon: FileText, title: "Resume Builder", desc: "Upload or build a powerful, ATS-ready resume using the APR method." },
   { to: "/cover-letter", icon: Mail, title: "Cover Letter Generator", desc: "Tailored cover letters — professional, ATS, entry-level, reentry-friendly." },
