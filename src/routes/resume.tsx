@@ -38,10 +38,14 @@ function Page() {
     setBusy("parse");
     try {
       let payload: { text?: string; fileBase64?: string; mimeType?: string } = {};
-      if (f.type === "application/pdf" || f.name.endsWith(".pdf")) {
-        const buf = await f.arrayBuffer();
-        const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
-        payload = { fileBase64: b64, mimeType: "application/pdf" };
+      const lower = f.name.toLowerCase();
+      if (f.type === "application/pdf" || lower.endsWith(".pdf")) {
+        payload = { fileBase64: toBase64(await f.arrayBuffer()), mimeType: "application/pdf" };
+      } else if (lower.endsWith(".docx")) {
+        const mammoth = await import("mammoth/mammoth.browser");
+        const { value } = await (mammoth as any).extractRawText({ arrayBuffer: await f.arrayBuffer() });
+        if (!value?.trim()) throw new Error("Could not read any text from that Word file.");
+        payload = { text: value };
       } else {
         payload = { text: await f.text() };
       }
@@ -51,15 +55,26 @@ function Page() {
         setResume(merged);
         saveResume(merged);
       } else {
-        alert("Could not parse. Please fill the fields manually.");
+        alert("We couldn't read any resume details from that file. Try a PDF or DOCX export, or fill the fields in manually.");
       }
     } catch (err) {
       console.error(err);
       alert("Upload failed: " + (err as Error).message);
     } finally {
       setBusy(null);
+      e.target.value = "";
     }
   }
+
+function toBase64(buf: ArrayBuffer) {
+  const bytes = new Uint8Array(buf);
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
 
   async function build() {
     setBusy("generate");
