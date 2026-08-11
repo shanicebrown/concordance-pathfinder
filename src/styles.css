@@ -191,7 +191,10 @@
     align-items: center;
     justify-content: center;
     font-weight: 600;
+    background-color: var(--purple-600);
+    color: #FFFFFF;
   }
+  a.bg-primary:hover, button.bg-primary:hover { background-color: var(--purple-700); }
   a.bg-cta, button.bg-cta {
     background-color: var(--purple-600);
     color: #FFFFFF;
