@@ -78,7 +78,15 @@ export const parseResume = createServerFn({ method: "POST" })
         content: [
           {
             type: "text",
-            text: `Extract resume information from the document and return ONLY a JSON object with this exact shape (no markdown, no commentary):
+            text: `You are a strict document data extractor. Extract ONLY information that literally appears in the supplied resume document.
+
+Hard rules:
+- NEVER invent, guess, infer, or use example/placeholder data (no "John Doe", no sample emails, no made-up employers, dates, schools, or skills).
+- If a field is not present in the document, return an empty string "" (or an empty array []) for it.
+- Copy values verbatim from the document; do not rewrite or embellish.
+- If the document is unreadable or is not a resume, return every field empty.
+
+Return ONLY a JSON object with this exact shape (no markdown, no commentary):
 {
   "name": "",
   "email": "",
@@ -101,13 +109,17 @@ export const parseResume = createServerFn({ method: "POST" })
         ],
       },
     ];
+    if (!data.fileBase64 && !(data.text || "").trim()) {
+      return { resume: null, raw: "empty document" };
+    }
     const { text } = await generateText({
       model: gateway()(MODEL),
+      temperature: 0,
       messages,
     });
     const jsonStr = text.replace(/```json|```/g, "").trim();
     try {
-      return { resume: JSON.parse(jsonStr) };
+      return { resume: sanitizeParsedResume(JSON.parse(jsonStr)) };
     } catch {
       return { resume: null, raw: text };
     }
