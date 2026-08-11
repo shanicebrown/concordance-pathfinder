@@ -32,7 +32,7 @@ export function Layout() {
               <div className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Healing · Equity · Hope</div>
             </div>
           </Link>
-          <nav className="hidden xl:flex flex-1 flex-wrap items-center justify-center gap-x-1">
+          <nav className="hidden 2xl:flex flex-1 flex-wrap items-center justify-center gap-x-1">
             {NAV.map((n) => (
               <Link
                 key={n.to}
@@ -52,13 +52,13 @@ export function Layout() {
             >
               <MessageCircle className="w-4 h-4" /> Career Coach
             </button>
-            <button className="xl:hidden min-w-12 min-h-12 grid place-items-center" onClick={() => setOpen(!open)} aria-label="Menu">
+            <button className="2xl:hidden min-w-12 min-h-12 grid place-items-center" onClick={() => setOpen(!open)} aria-label="Menu">
               {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
         {open && (
-          <div className="xl:hidden border-t border-border bg-background">
+          <div className="2xl:hidden border-t border-border bg-background">
             <div className="max-w-[1200px] mx-auto px-6 py-4 grid grid-cols-2 gap-2">
               {NAV.map((n) => (
                 <Link
