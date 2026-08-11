@@ -5,7 +5,6 @@ import { CoachPanel } from "./CoachPanel";
 
 const NAV = [
   { to: "/", label: "Home" },
-  { to: "/ai-fundamentals", label: "AI Fundamentals" },
   { to: "/assessment", label: "Assessment" },
   { to: "/career-exploration", label: "Career Exploration" },
   { to: "/resume", label: "Resume" },

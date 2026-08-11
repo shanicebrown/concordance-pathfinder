@@ -20,7 +20,6 @@ import { Route as CoverLetterRouteImport } from './routes/cover-letter'
 import { Route as CareerExplorationRouteImport } from './routes/career-exploration'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AssessmentRouteImport } from './routes/assessment'
-import { Route as AiFundamentalsRouteImport } from './routes/ai-fundamentals'
 import { Route as ActionPlanRouteImport } from './routes/action-plan'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -84,11 +83,6 @@ const AssessmentRoute = AssessmentRouteImport.update({
   path: '/assessment',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AiFundamentalsRoute = AiFundamentalsRouteImport.update({
-  id: '/ai-fundamentals',
-  path: '/ai-fundamentals',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ActionPlanRoute = ActionPlanRouteImport.update({
   id: '/action-plan',
   path: '/action-plan',
@@ -127,7 +121,6 @@ const AuthenticatedAdminPurgeRoute = AuthenticatedAdminPurgeRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/action-plan': typeof ActionPlanRoute
-  '/ai-fundamentals': typeof AiFundamentalsRoute
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
@@ -147,7 +140,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/action-plan': typeof ActionPlanRoute
-  '/ai-fundamentals': typeof AiFundamentalsRoute
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
@@ -169,7 +161,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/action-plan': typeof ActionPlanRoute
-  '/ai-fundamentals': typeof AiFundamentalsRoute
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
@@ -191,7 +182,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/action-plan'
-    | '/ai-fundamentals'
     | '/assessment'
     | '/auth'
     | '/career-exploration'
@@ -211,7 +201,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/action-plan'
-    | '/ai-fundamentals'
     | '/assessment'
     | '/auth'
     | '/career-exploration'
@@ -232,7 +221,6 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/action-plan'
-    | '/ai-fundamentals'
     | '/assessment'
     | '/auth'
     | '/career-exploration'
@@ -254,7 +242,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   ActionPlanRoute: typeof ActionPlanRoute
-  AiFundamentalsRoute: typeof AiFundamentalsRoute
   AssessmentRoute: typeof AssessmentRoute
   AuthRoute: typeof AuthRoute
   CareerExplorationRoute: typeof CareerExplorationRoute
@@ -348,13 +335,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AssessmentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ai-fundamentals': {
-      id: '/ai-fundamentals'
-      path: '/ai-fundamentals'
-      fullPath: '/ai-fundamentals'
-      preLoaderRoute: typeof AiFundamentalsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/action-plan': {
       id: '/action-plan'
       path: '/action-plan'
@@ -426,7 +406,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   ActionPlanRoute: ActionPlanRoute,
-  AiFundamentalsRoute: AiFundamentalsRoute,
   AssessmentRoute: AssessmentRoute,
   AuthRoute: AuthRoute,
   CareerExplorationRoute: CareerExplorationRoute,
@@ -443,13 +422,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
