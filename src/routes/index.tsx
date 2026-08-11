@@ -42,10 +42,7 @@ function Home() {
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
               <Link to="/assessment" className="bg-cta">Start My Career Plan</Link>
-              <Link
-                to="/resume"
-                className="btn-secondary gap-2 border-primary-foreground text-primary-foreground hover:border-primary-foreground hover:text-primary-foreground"
-              >
+              <Link to="/resume" className="btn-secondary-invert">
                 <Upload className="w-4 h-4" /> Upload Existing Resume
               </Link>
             </div>
