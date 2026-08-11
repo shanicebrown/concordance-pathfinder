@@ -23,13 +23,13 @@ export function Layout() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="border-b border-border bg-card sticky top-0 z-30 backdrop-blur supports-[backdrop-filter]:bg-card/90">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <header className="border-b border-border bg-background sticky top-0 z-30">
+        <div className="max-w-[1200px] mx-auto px-6 py-4 flex items-center justify-between gap-6">
           <Link to="/" className="flex items-center gap-2 group">
-            <div className="w-9 h-9 rounded-lg bg-brand-grad grid place-items-center text-primary-foreground font-bold">C</div>
+            <div className="w-10 h-10 bg-brand-grad grid place-items-center text-primary-foreground font-bold">C</div>
             <div className="leading-tight">
-              <div className="font-semibold">Concordance</div>
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Healing · Equity · Hope</div>
+              <div className="font-display text-lg font-bold">Concordance</div>
+              <div className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Healing · Equity · Hope</div>
             </div>
           </Link>
           <nav className="hidden lg:flex items-center gap-1">
@@ -37,8 +37,8 @@ export function Layout() {
               <Link
                 key={n.to}
                 to={n.to}
-                className="px-3 py-2 rounded-md text-sm text-foreground/80 hover:text-foreground hover:bg-accent transition"
-                activeProps={{ className: "px-3 py-2 rounded-md text-sm bg-primary/10 text-primary font-medium" }}
+                className="px-3 py-2 text-[15px] text-foreground/80 hover:text-primary"
+                activeProps={{ className: "px-3 py-2 text-[15px] text-primary font-medium border-b-2 border-primary" }}
                 activeOptions={{ exact: true }}
               >
                 {n.label}
@@ -48,32 +48,32 @@ export function Layout() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setCoachOpen(true)}
-              className="hidden sm:inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm font-medium hover:opacity-90"
+              className="hidden sm:inline-flex items-center gap-2 bg-cta text-[15px]"
             >
               <MessageCircle className="w-4 h-4" /> Career Coach
             </button>
-            <button className="lg:hidden p-2" onClick={() => setOpen(!open)} aria-label="Menu">
+            <button className="lg:hidden min-w-12 min-h-12 grid place-items-center" onClick={() => setOpen(!open)} aria-label="Menu">
               {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
         {open && (
-          <div className="lg:hidden border-t border-border bg-card">
-            <div className="max-w-7xl mx-auto px-4 py-2 grid grid-cols-2 gap-1">
+          <div className="lg:hidden border-t border-border bg-background">
+            <div className="max-w-[1200px] mx-auto px-6 py-4 grid grid-cols-2 gap-2">
               {NAV.map((n) => (
                 <Link
                   key={n.to}
                   to={n.to}
                   onClick={() => setOpen(false)}
-                  className="px-3 py-2 rounded-md text-sm hover:bg-accent"
-                  activeProps={{ className: "px-3 py-2 rounded-md text-sm bg-primary/10 text-primary font-medium" }}
+                  className="px-3 py-3 text-[15px] min-h-12 flex items-center hover:text-primary"
+                  activeProps={{ className: "px-3 py-3 text-[15px] min-h-12 flex items-center text-primary font-medium" }}
                 >
                   {n.label}
                 </Link>
               ))}
               <button
                 onClick={() => { setCoachOpen(true); setOpen(false); }}
-                className="col-span-2 mt-1 inline-flex items-center justify-center gap-2 rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm font-medium"
+                className="col-span-2 mt-2 inline-flex items-center justify-center gap-2 bg-cta text-[15px]"
               >
                 <MessageCircle className="w-4 h-4" /> Career Coach
               </button>
@@ -86,8 +86,8 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-border bg-card mt-12">
-        <div className="max-w-7xl mx-auto px-4 py-6 text-sm text-muted-foreground flex flex-col sm:flex-row gap-2 justify-between">
+      <footer className="border-t border-border bg-background mt-16">
+        <div className="max-w-[1200px] mx-auto px-6 py-10 text-[15px] text-muted-foreground flex flex-col sm:flex-row gap-2 justify-between">
           <div>© {new Date().getFullYear()} Concordance — Career Navigator AI</div>
           <div>Healing · Equity · Hope</div>
         </div>
@@ -96,7 +96,7 @@ export function Layout() {
       {/* Floating coach button */}
       <button
         onClick={() => setCoachOpen(true)}
-        className="fixed bottom-5 right-5 z-30 sm:hidden rounded-full bg-primary text-primary-foreground p-4 shadow-lg"
+        className="fixed bottom-5 right-5 z-30 sm:hidden rounded-full bg-primary text-primary-foreground p-4 min-w-12 min-h-12"
         aria-label="Open career coach"
       >
         <MessageCircle className="w-5 h-5" />
