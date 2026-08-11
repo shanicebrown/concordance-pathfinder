@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { generateText } from "ai";
 import { z } from "zod";
 import { CONCORDANCE_SYSTEM_PROMPT, createLovableAiGatewayProvider } from "./ai-gateway.server";
+import { sanitizeParsedResume } from "./resume-sanitize";
 
 const MODEL = "google/gemini-3-flash-preview";
 
