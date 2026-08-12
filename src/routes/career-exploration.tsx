@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, Target, Compass, ListChecks, GraduationCap } from "lucide-react";
+import { CoachConversationPrep } from "@/components/CoachConversationPrep";
 
 export const Route = createFileRoute("/career-exploration")({
   head: () => ({
@@ -55,7 +56,7 @@ function Page() {
           <div className="text-xs uppercase tracking-wider text-primary font-semibold">GROW · Career Exploration Course</div>
           <h1 className="text-3xl font-bold mt-1">Your 3-Week Career Exploration Journey</h1>
           <p className="text-muted-foreground mt-2 max-w-3xl">
-            A guided course that introduces you to the Concordance career-centered model, prepares you for Career Readiness Training, and ends with a personal career plan and chosen pathway.
+            A guided course that introduces you to the Concordance career-centered model, prepares you for Career Readiness Training, and ends with a chosen pathway and a prep sheet for your one-on-one.
           </p>
         </div>
       </div>
@@ -65,7 +66,7 @@ function Page() {
           Each site uses the GROW Career Exploration workbook. You'll complete it section-by-section with your Career Coach.
         </Highlight>
         <Highlight icon={<Target className="w-5 h-5" />} title="The Outcome">
-          Finish the course with a chosen pathway, written goals, and the foundation for your resume and job search.
+          Finish the course with a chosen pathway, written goals, and a prep sheet to bring to your next one-on-one.
         </Highlight>
         <Highlight icon={<Compass className="w-5 h-5" />} title="The Support">
           Your Career Coach facilitates each session and follows up 1-on-1 if you miss a class or need extra help.
@@ -110,6 +111,18 @@ function Page() {
           ))}
         </div>
       </section>
+
+      {/* Using the Building Blocks — placeholder only.
+          INPUT NEEDED: Concordance's own classroom curriculum material.
+          Do not write curriculum content here. */}
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold">Using the Building Blocks</h2>
+        <div className="mt-4 border border-dashed border-rule bg-card p-6">
+          <p className="text-ink-muted">Coming soon — built from Concordance's own program material.</p>
+        </div>
+      </section>
+
+      <CoachConversationPrep />
 
       {/* CTA */}
       <section className="mt-10 grid sm:grid-cols-2 gap-4">
