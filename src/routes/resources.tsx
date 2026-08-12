@@ -212,9 +212,14 @@ function Page() {
   );
 }
 
-function Meta({ r }: { r: R }) {
+function Meta({ r }: { r: R & { tier?: 1 | 2 | 3 } }) {
   return (
     <>
+      {r.tier && (
+        <div className="mt-1">
+          <TierBadge tier={r.tier} />
+        </div>
+      )}
       <div className="text-xs text-muted-foreground mt-0.5">{r.desc}</div>
       {r.contact && <div className="text-xs text-foreground/70 mt-1">Contact: {r.contact}</div>}
       {r.cert && (
@@ -223,6 +228,7 @@ function Meta({ r }: { r: R }) {
         </span>
       )}
       {r.note && <div className="text-xs text-muted-foreground mt-1 italic">{r.note}</div>}
+      {r.tier === 3 && <div className="text-xs text-muted-foreground mt-1">{TIER3_COPY}</div>}
     </>
   );
 }
