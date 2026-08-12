@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ClipboardList, FileText, Mail, Search, Mic, Map, BookOpen, Target, Upload } from "lucide-react";
+import { ClipboardList, FileText, Search, Mic, Map, BookOpen, Target, Upload } from "lucide-react";
 import heroImage from "@/assets/hero-workshop.jpg";
 
 export const Route = createFileRoute("/")({
