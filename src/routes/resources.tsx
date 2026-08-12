@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ExternalLink, MapPin, GraduationCap, Briefcase, Globe } from "lucide-react";
 import { useState } from "react";
+import { classifyTier, rankByTier, TIER3_COPY } from "@/lib/tiers";
+import { TierBadge } from "@/components/TieredResults";
 
 export const Route = createFileRoute("/resources")({
   head: () => ({
@@ -181,7 +183,7 @@ function Page() {
               <GraduationCap className="w-4 h-4" /> {c.name}
             </h2>
             <ul className="mt-3 space-y-3">
-              {c.items.map((r) => (
+              {rankByTier(c.items.map((r) => ({ ...r, tier: classifyTier(r.name) }))).map((r) => (
                 <li key={r.name} className="border-t border-border/60 pt-3 first:border-0 first:pt-0">
                   {r.url ? (
                     <a href={r.url} target="_blank" rel="noreferrer" className="group flex items-start gap-2 hover:underline">
