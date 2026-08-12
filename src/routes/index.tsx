@@ -41,7 +41,7 @@ function Home() {
               employers who hire fair.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
-              <Link to="/assessment" className="bg-cta">Start My Career Plan</Link>
+              <Link to="/assessment" className="bg-cta">Start My Action Plan</Link>
               <Link to="/resume" className="btn-secondary-invert">
                 <Upload className="w-4 h-4" /> Upload Existing Resume
               </Link>
