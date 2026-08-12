@@ -19,7 +19,6 @@ export const Route = createFileRoute("/")({
 const FEATURES = [
   { to: "/assessment", icon: ClipboardList, title: "Career Assessment", desc: "Discover careers that fit your strengths, interests, and goals." },
   { to: "/resume", icon: FileText, title: "Resume Builder", desc: "Upload or build a powerful, ATS-ready resume using the APR method." },
-  { to: "/cover-letter", icon: Mail, title: "Cover Letter Generator", desc: "Tailored cover letters — professional, ATS, entry-level, reentry-friendly." },
   { to: "/job-match", icon: Search, title: "Job Match", desc: "Paste a posting you found and see how well your resume matches — plus what to change." },
   { to: "/mock-interview", icon: Mic, title: "Mock Interview Practice", desc: "Voice-ready practice with coaching feedback and a final scorecard." },
   { to: "/resources", icon: BookOpen, title: "Fair-Chance Employers & Resources", desc: "Fair-chance employers, apprenticeships, unions, and trades." },
