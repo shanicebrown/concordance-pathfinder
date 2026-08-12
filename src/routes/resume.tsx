@@ -5,6 +5,7 @@ import { generateResume, parseResume } from "@/lib/ai.functions";
 import { emptyResume, loadResume, saveResume, type ResumeData } from "@/lib/resume-store";
 import { Markdown } from "@/components/Markdown";
 import { downloadDocx, downloadTextAsPdf } from "@/lib/pdf";
+import { CoverLetterOffer } from "@/components/CoverLetterOffer";
 import { Download, Loader2, Plus, Trash2, Upload } from "lucide-react";
 
 export const Route = createFileRoute("/resume")({
@@ -176,6 +177,8 @@ function toBase64(buf: ArrayBuffer) {
           )}
         </div>
       </div>
+
+      {output && <CoverLetterOffer resume={resume} />}
 
       <FormatEducation />
     </div>

@@ -376,6 +376,8 @@ export const generateActionPlan = createServerFn({ method: "POST" })
       goal: z.string(),
       resume: z.any().optional(),
       assessment: z.string().optional(),
+      prep: z.any().optional(),
+      options: z.any().optional(),
     }).parse(d),
   )
   .handler(async ({ data }) => {
@@ -384,6 +386,8 @@ export const generateActionPlan = createServerFn({ method: "POST" })
 User goal: ${data.goal}
 ${data.resume ? `Resume snapshot: ${JSON.stringify(data.resume).slice(0, 2000)}` : ""}
 ${data.assessment ? `Assessment notes: ${data.assessment.slice(0, 2000)}` : ""}
+${data.prep ? `Coach-conversation prep sheet from career exploration: ${JSON.stringify(data.prep).slice(0, 2000)}` : ""}
+${data.options ? `Researched programs and employers to build the steps around — use these exact names, costs and timelines where given, and do not invent others:\n${JSON.stringify(data.options).slice(0, 4000)}` : ""}
 
 Output:
 # Career Action Plan
@@ -447,4 +451,130 @@ Fill blanks with sensible, reentry/career-aware defaults. Keep concise but compl
 ## Try These Variations
 3 alternative prompts, each in its own short code block, showing how to tweak for different goals.`;
     return { result: await runPrompt(prompt) };
+  });
+
+// ===== Career Exploration → Coach Conversation Prep =====
+/**
+ * Generates only the questions section. Every other section of the prep sheet is
+ * the participant's own words and is never rewritten by the model.
+ */
+export const generateCoachQuestions = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      career: z.string().min(1),
+      why: z.string().optional(),
+      have: z.string().optional(),
+      gaps: z.string().optional(),
+      assessment: z.string().optional(),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const prompt = `A participant just finished career exploration and is about to sit down for a weekly one-on-one with their Concordance career coach. They will open with something like "this came up in career exploration — what do I need to do to reach this goal?"
+
+Write the questions THEY should ask their coach.
+
+The career they are exploring: ${data.career}
+Why this one (their words): ${data.why || "(not stated)"}
+What they already have: ${data.have || "(not stated)"}
+What they don't have yet: ${data.gaps || "(not stated)"}
+${data.assessment ? `Assessment report excerpt:\n${data.assessment.slice(0, 4000)}` : ""}
+
+Rules:
+- Exactly 4 questions (never fewer than 3, never more than 5).
+- Written in first person, the way this participant would actually say it out loud. Plain language, 8th-grade reading level.
+- Specific to THIS person and THIS role — never generic ("what should I do next?" is banned).
+- Each question should be answerable by a staff member in a 30-minute meeting: training, cost, timeline, licensing, local employers, next concrete step.
+- No preamble, no numbering, no markdown. Return ONLY a JSON array of strings.`;
+    const text = await runPrompt(prompt);
+    try {
+      const arr = JSON.parse(text.replace(/```json|```/g, "").trim());
+      if (Array.isArray(arr)) return { questions: arr.filter((q) => typeof q === "string").slice(0, 5) };
+    } catch { /* fall through */ }
+    const lines = text
+      .split("\n")
+      .map((l) => l.replace(/^[-*\d.\s"]+/, "").replace(/"$/, "").trim())
+      .filter((l) => l.endsWith("?"));
+    return { questions: lines.slice(0, 5) };
+  });
+
+// ===== Action Plan: deep research pass =====
+/**
+ * Research is a separate, slower call from the plan itself so the page can fail
+ * gracefully: if this throws, the structured plan still renders.
+ *
+ * NOTE: this project's AI provider exposes Google Gemini models only — no
+ * Anthropic/Claude model and no server-side web search tool is available here.
+ * Everything returned below is model knowledge, not live web results, so every
+ * item is treated as unverified unless it matches a known Concordance partner.
+ */
+const RESEARCH_MODEL = "google/gemini-2.5-pro";
+
+export const researchOptions = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      goal: z.string().min(1),
+      career: z.string().optional(),
+      location: z.string().optional(),
+      resume: z.any().optional(),
+      assessment: z.string().optional(),
+      prep: z.any().optional(),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const prompt = `Research concrete, real-world next steps for this person.
+
+Their goal: ${data.goal}
+Career they are exploring: ${data.career || "(not stated)"}
+Location: ${data.location || "(not stated — assume St. Louis, Missouri and Richmond, Virginia, the two Concordance regions)"}
+${data.assessment ? `Assessment excerpt:\n${data.assessment.slice(0, 3000)}\n` : ""}
+${data.prep ? `Coach-conversation prep sheet:\n${JSON.stringify(data.prep).slice(0, 2000)}\n` : ""}
+${data.resume ? `Resume data:\n${JSON.stringify(data.resume).slice(0, 3000)}` : ""}
+
+Return ONLY a JSON array (no markdown fence, no commentary) of 6-10 objects, each:
+{
+  "name": "exact organization or employer name",
+  "kind": "employer" | "training" | "certification" | "apprenticeship" | "support",
+  "detail": "one sentence on what it is and why it fits this person",
+  "address": "street address or city, or \\"\\" if you do not know it",
+  "cost": "actual cost or \\"free\\" or \\"\\" if unknown",
+  "timeline": "how long it takes, or \\"\\"",
+  "url": "official website or \\"\\"",
+  "confidence": "high" | "medium" | "low"
+}
+
+Hard rules:
+- Prefer real, named, checkable organizations in the participant's region.
+- NEVER invent an address, cost, phone number or URL. If you are not sure, use "" and set confidence to "low".
+- Set confidence "low" for anything you cannot state with certainty — the app labels those as unverified for staff to check.`;
+    const { text } = await generateText({
+      model: gateway()(RESEARCH_MODEL),
+      system: CONCORDANCE_SYSTEM_PROMPT,
+      temperature: 0.2,
+      prompt,
+    });
+    const cleaned = text.replace(/```json|```/g, "").trim();
+    const slice = cleaned.slice(cleaned.indexOf("["), cleaned.lastIndexOf("]") + 1);
+    for (const candidate of [cleaned, slice]) {
+      try {
+        const arr = JSON.parse(candidate);
+        if (Array.isArray(arr)) return { options: arr };
+      } catch { /* try next */ }
+    }
+    return { options: [] };
+  });
+
+export const explainPlanNarrative = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ goal: z.string(), plan: z.string(), options: z.any().optional() }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const prompt = `Here is a participant's 30/60/90-day action plan toward this goal: ${data.goal}
+
+Plan:
+${data.plan.slice(0, 6000)}
+
+${data.options ? `Researched options considered:\n${JSON.stringify(data.options).slice(0, 3000)}` : ""}
+
+Write 150-220 words, plain language, second person ("you"), explaining WHY these steps, in THIS order, for THIS person. Name the sequencing logic (what unlocks what, what pays while they train, what has a waitlist). No headings, no bullets, no restating the plan. Warm and direct.`;
+    return { narrative: await runPrompt(prompt) };
   });

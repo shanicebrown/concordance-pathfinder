@@ -5,6 +5,10 @@ import { analyzeJob } from "@/lib/ai.functions";
 import { loadResume, type ResumeData } from "@/lib/resume-store";
 import { Markdown } from "@/components/Markdown";
 import { StepFooter } from "@/components/StepFooter";
+import { saveJobTarget } from "@/lib/prep-store";
+import { classifyTier, TIER3_COPY } from "@/lib/tiers";
+import { TierBadge } from "@/components/TieredResults";
+import { logLead } from "@/lib/leads";
 import { Info, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/job-match")({
@@ -25,6 +29,8 @@ function Page() {
   const run = useServerFn(analyzeJob);
   const [resume, setResume] = useState<ResumeData | null>(null);
   const [jd, setJd] = useState("");
+  const [jobTitle, setJobTitle] = useState("");
+  const [employer, setEmployer] = useState("");
   const [busy, setBusy] = useState(false);
   const [out, setOut] = useState<string | null>(null);
 
@@ -37,6 +43,10 @@ function Page() {
     try {
       const r = await run({ data: { resume, jobDescription: jd } });
       setOut(r.analysis);
+      saveJobTarget({ jobTitle, employer, jobDescription: jd });
+      if (employer.trim() && classifyTier(employer) === 3) {
+        logLead({ employer, source: "Job Match", role: jobTitle || "(role not named)" });
+      }
     } finally { setBusy(false); }
   }
 
@@ -64,6 +74,22 @@ function Page() {
       ) : (
         <div className="mt-6 grid lg:grid-cols-2 gap-6">
           <div className="bg-card border border-border rounded-xl p-5 space-y-3">
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-sm font-medium block mb-1">Job title</label>
+                <input className="w-full rounded-md border border-input bg-background p-2 text-sm" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="e.g., Forklift Operator" />
+              </div>
+              <div>
+                <label className="text-sm font-medium block mb-1">Employer</label>
+                <input className="w-full rounded-md border border-input bg-background p-2 text-sm" value={employer} onChange={(e) => setEmployer(e.target.value)} placeholder="e.g., Midwest Logistics" />
+              </div>
+            </div>
+            {employer.trim() && (
+              <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                <TierBadge tier={classifyTier(employer)} />
+                {classifyTier(employer) === 3 && <span>{TIER3_COPY}</span>}
+              </div>
+            )}
             <label className="text-sm font-medium">Paste the job posting</label>
             <textarea rows={16} className="w-full rounded-md border border-input bg-background p-3 text-sm" value={jd} onChange={(e) => setJd(e.target.value)} placeholder="Paste the full posting — title, duties, requirements." />
             <button onClick={go} disabled={busy || !jd.trim()} className="w-full inline-flex justify-center items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">

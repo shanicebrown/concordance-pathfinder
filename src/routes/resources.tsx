@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ExternalLink, MapPin, GraduationCap, Briefcase, Globe } from "lucide-react";
 import { useState } from "react";
+import { classifyTier, rankByTier, TIER3_COPY } from "@/lib/tiers";
+import { TierBadge } from "@/components/TieredResults";
 
 export const Route = createFileRoute("/resources")({
   head: () => ({
@@ -181,7 +183,7 @@ function Page() {
               <GraduationCap className="w-4 h-4" /> {c.name}
             </h2>
             <ul className="mt-3 space-y-3">
-              {c.items.map((r) => (
+              {rankByTier(c.items.map((r) => ({ ...r, tier: classifyTier(r.name) }))).map((r) => (
                 <li key={r.name} className="border-t border-border/60 pt-3 first:border-0 first:pt-0">
                   {r.url ? (
                     <a href={r.url} target="_blank" rel="noreferrer" className="group flex items-start gap-2 hover:underline">
@@ -210,9 +212,14 @@ function Page() {
   );
 }
 
-function Meta({ r }: { r: R }) {
+function Meta({ r }: { r: R & { tier?: 1 | 2 | 3 } }) {
   return (
     <>
+      {r.tier && (
+        <div className="mt-1">
+          <TierBadge tier={r.tier} />
+        </div>
+      )}
       <div className="text-xs text-muted-foreground mt-0.5">{r.desc}</div>
       {r.contact && <div className="text-xs text-foreground/70 mt-1">Contact: {r.contact}</div>}
       {r.cert && (
@@ -221,6 +228,7 @@ function Meta({ r }: { r: R }) {
         </span>
       )}
       {r.note && <div className="text-xs text-muted-foreground mt-1 italic">{r.note}</div>}
+      {r.tier === 3 && <div className="text-xs text-muted-foreground mt-1">{TIER3_COPY}</div>}
     </>
   );
 }
