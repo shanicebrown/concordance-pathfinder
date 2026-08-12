@@ -79,9 +79,9 @@ function Home() {
       <section className="max-w-[1200px] mx-auto px-6 pb-24">
         <hr className="border-0 border-t border-border" />
         <div className="mt-10 grid md:grid-cols-[auto_1fr] gap-10 items-start">
-          <div className="t-stat">11</div>
+          <div className="t-stat">10</div>
           <p className="t-body-lg measure text-foreground">
-            Eleven guided tools — assessment through action plan — each one building on the last, so nothing you write has
+            Ten guided tools — assessment through action plan — each one building on the last, so nothing you write has
             to be written twice.
           </p>
         </div>
