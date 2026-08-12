@@ -376,6 +376,8 @@ export const generateActionPlan = createServerFn({ method: "POST" })
       goal: z.string(),
       resume: z.any().optional(),
       assessment: z.string().optional(),
+      prep: z.any().optional(),
+      options: z.any().optional(),
     }).parse(d),
   )
   .handler(async ({ data }) => {
@@ -384,6 +386,8 @@ export const generateActionPlan = createServerFn({ method: "POST" })
 User goal: ${data.goal}
 ${data.resume ? `Resume snapshot: ${JSON.stringify(data.resume).slice(0, 2000)}` : ""}
 ${data.assessment ? `Assessment notes: ${data.assessment.slice(0, 2000)}` : ""}
+${data.prep ? `Coach-conversation prep sheet from career exploration: ${JSON.stringify(data.prep).slice(0, 2000)}` : ""}
+${data.options ? `Researched programs and employers to build the steps around — use these exact names, costs and timelines where given, and do not invent others:\n${JSON.stringify(data.options).slice(0, 4000)}` : ""}
 
 Output:
 # Career Action Plan
