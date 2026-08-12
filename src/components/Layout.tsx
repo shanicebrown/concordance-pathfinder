@@ -8,7 +8,6 @@ const NAV = [
   { to: "/assessment", label: "Assessment" },
   { to: "/career-exploration", label: "Career Exploration" },
   { to: "/resume", label: "Resume" },
-  { to: "/cover-letter", label: "Cover Letter" },
   { to: "/job-match", label: "Job Match" },
   { to: "/mock-interview", label: "Mock Interview" },
   { to: "/pathways", label: "Pathways" },
