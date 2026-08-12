@@ -552,12 +552,15 @@ Hard rules:
       temperature: 0.2,
       prompt,
     });
-    try {
-      const arr = JSON.parse(text.replace(/```json|```/g, "").trim());
-      return { options: Array.isArray(arr) ? arr : [] };
-    } catch {
-      return { options: [] };
+    const cleaned = text.replace(/```json|```/g, "").trim();
+    const slice = cleaned.slice(cleaned.indexOf("["), cleaned.lastIndexOf("]") + 1);
+    for (const candidate of [cleaned, slice]) {
+      try {
+        const arr = JSON.parse(candidate);
+        if (Array.isArray(arr)) return { options: arr };
+      } catch { /* try next */ }
     }
+    return { options: [] };
   });
 
 export const explainPlanNarrative = createServerFn({ method: "POST" })
