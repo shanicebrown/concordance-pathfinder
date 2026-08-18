@@ -11,7 +11,7 @@ const NAV = [
   { to: "/job-match", label: "Job Match" },
   { to: "/mock-interview", label: "Mock Interview" },
   { to: "/pathways", label: "Job Board" },
-  { to: "/prompt-builder", label: "Prompt Builder" },
+  { to: "/prompt-library", label: "Prompt Library" },
   { to: "/resources", label: "Resources" },
   { to: "/action-plan", label: "Action Plan" },
 ] as const;
