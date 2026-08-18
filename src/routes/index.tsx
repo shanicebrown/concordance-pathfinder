@@ -22,7 +22,7 @@ const FEATURES = [
   { to: "/job-match", icon: Search, title: "Job Match", desc: "Paste a posting you found and see how well your resume matches — plus what to change." },
   { to: "/mock-interview", icon: Mic, title: "Mock Interview Practice", desc: "Voice-ready practice with coaching feedback and a final scorecard." },
   { to: "/resources", icon: BookOpen, title: "Fair-Chance Employers & Resources", desc: "Fair-chance employers, apprenticeships, unions, and trades." },
-  { to: "/pathways", icon: Map, title: "Career Pathways", desc: "Explore career ladders with pay, training, and time to advance." },
+  { to: "/pathways", icon: Map, title: "Job Board", desc: "Search live openings from Honest Jobs and Indeed — partner employers first." },
   { to: "/action-plan", icon: Target, title: "Career Action Plan", desc: "Personalized 30/60/90-day plan to keep you moving forward." },
 ] as const;
 
@@ -36,7 +36,7 @@ function Home() {
             <div className="t-label text-primary-foreground/80">Healing · Equity · Hope</div>
             <h1 className="t-display mt-6">Your Career Journey Starts Here</h1>
             <p className="t-body-lg mt-6 measure text-primary-foreground/90">
-              Build your resume, create cover letters, prepare for interviews, explore career pathways, and connect with
+              Build your resume, create cover letters, prepare for interviews, search live job openings, and connect with
               employers who hire fair.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
