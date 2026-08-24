@@ -1,5 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { createFileRoute, ClientOnly } from "@tanstack/react-router";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import type { AvatarHandle } from "@/components/AvatarInterviewer";
+
+const AvatarInterviewer = lazy(() =>
+  import("@/components/AvatarInterviewer").then((m) => ({ default: m.AvatarInterviewer })),
+);
 import { useServerFn } from "@tanstack/react-start";
 import { interviewFeedback, interviewTurn, interviewScorecard } from "@/lib/ai.functions";
 import { Markdown } from "@/components/Markdown";
@@ -56,9 +61,19 @@ function Page() {
   const [listening, setListening] = useState(false);
   const recRef = useRef<{ stop: () => void } | null>(null);
 
+  const [videoMode, setVideoMode] = useState(false);
+  const [avatar, setAvatar] = useState<AvatarHandle | null>(null);
+  const avatarRef = useRef<AvatarHandle | null>(null);
+  const [videoNote, setVideoNote] = useState<string | null>(null);
+
   const personaMeta = PERSONAS.find((p) => p.name === persona)!;
 
   function speak(text: string) {
+    if (!text) return;
+    if (videoMode && avatarRef.current) {
+      avatarRef.current.speak(text);
+      return;
+    }
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
