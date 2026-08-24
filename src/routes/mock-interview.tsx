@@ -59,8 +59,6 @@ function Page() {
   const avatarRef = useRef<AvatarHandle | null>(null);
   const [videoNote, setVideoNote] = useState<string | null>(null);
 
-  const personaMeta = PERSONAS.find((p) => p.name === persona)!;
-
   function speak(text: string) {
     if (!text) return;
     if (videoMode && avatarRef.current) {
