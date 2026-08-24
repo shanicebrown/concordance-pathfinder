@@ -4,6 +4,7 @@ import { generateCoachQuestions } from "@/lib/ai.functions";
 import { loadAssessment } from "@/lib/resume-store";
 import { loadPrep, savePrep, type CoachPrep } from "@/lib/prep-store";
 import { Copy, Loader2, Printer } from "lucide-react";
+import { getCoachQuestions } from "@/lib/workbookStore";
 
 const BLANK: CoachPrep = {
   career: "",
@@ -22,7 +23,13 @@ export function CoachConversationPrep() {
   const [ready, setReady] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const [fromWorkbook, setFromWorkbook] = useState<string[]>([]);
+
   useEffect(() => {
+    // Questions the participant wrote on workbook p. 13 — theirs, not the AI's.
+    const raw = getCoachQuestions();
+    if (raw.trim()) setFromWorkbook(raw.split("\n").map((q) => q.trim()).filter(Boolean));
+
     const saved = loadPrep();
     if (saved) {
       setP({ ...BLANK, ...saved });

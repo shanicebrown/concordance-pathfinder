@@ -124,6 +124,24 @@ function toBase64(buf: ArrayBuffer) {
       <h1 className="text-3xl font-bold">Resume Builder</h1>
       <p className="text-muted-foreground mt-2">Upload your existing resume or build from scratch. AI rewrites bullets using the APR method (Action + Project + Result) for ATS-friendly impact.</p>
 
+      {workbookImport && (
+        <div className="mt-6 border-l-4 border-primary bg-secondary p-4">
+          <p className="font-medium">You already typed education and experience in your workbook.</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            {(workbookImport.education?.length ?? 0)} education {(workbookImport.education?.length ?? 0) === 1 ? "entry" : "entries"} and{" "}
+            {workbookImport.experience.length} experience {workbookImport.experience.length === 1 ? "entry" : "entries"}. Nothing is added unless you say so.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={applyWorkbookImport} className="min-h-[44px] rounded-md bg-primary text-primary-foreground px-5 text-sm font-medium">
+              Bring them in
+            </button>
+            <button type="button" onClick={() => setWorkbookImport(null)} className="min-h-[44px] rounded-md border border-input px-5 text-sm font-medium">
+              No thanks
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="mt-6 grid lg:grid-cols-[1fr_1.1fr] gap-6">
         <div className="bg-card border border-border rounded-xl p-5 space-y-5">
           <div>
