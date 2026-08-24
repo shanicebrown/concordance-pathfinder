@@ -2,11 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { heygenSessionToken } from "@/lib/heygen.functions";
 import { Loader2, Video, VideoOff } from "lucide-react";
+import {
+  LiveAvatarSession,
+  SessionEvent,
+  SessionState,
+  SessionDisconnectReason,
+} from "@heygen/liveavatar-web-sdk";
 
 export type AvatarHandle = { speak: (text: string) => void };
 
+const CONNECT_TIMEOUT_MS = 25000;
+
 /**
- * HeyGen streaming avatar that reads the interview questions out loud.
+ * LiveAvatar interviewer that reads the interview questions out loud.
  * Loaded only in the browser — the SDK touches WebRTC at import time.
  */
 export function AvatarInterviewer({
@@ -24,50 +32,80 @@ export function AvatarInterviewer({
 }) {
   const tokenFn = useServerFn(heygenSessionToken);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const avatarRef = useRef<any>(null);
+  const sessionRef = useRef<LiveAvatarSession | null>(null);
   const [status, setStatus] = useState<"idle" | "connecting" | "live" | "error">("idle");
+  const statusRef = useRef(status);
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
+    const timeoutId = window.setTimeout(() => {
+      if (statusRef.current === "connecting") {
+        const reason =
+          "The video interviewer could not connect in time (network or WebRTC issue).";
+        setError(reason);
+        setStatus("error");
+        onHandle(null);
+        onUnavailable(reason);
+      }
+    }, CONNECT_TIMEOUT_MS);
 
     (async () => {
       setStatus("connecting");
       setError(null);
       try {
-        const { token, avatarId } = await tokenFn({ data: { preferredAvatar } });
-        const mod = await import("@heygen/streaming-avatar");
-        const StreamingAvatar = mod.default;
-        const { AvatarQuality, StreamingEvents, TaskType } = mod;
+        const { token } = await tokenFn({ data: { preferredAvatar } });
         if (cancelled) return;
 
-        const avatar = new StreamingAvatar({ token });
-        avatarRef.current = avatar;
+        const session = new LiveAvatarSession(token, { voiceChat: false });
+        sessionRef.current = session;
 
-        avatar.on(StreamingEvents.STREAM_READY, (event: any) => {
-          if (videoRef.current && event.detail) {
-            videoRef.current.srcObject = event.detail;
-            void videoRef.current.play().catch(() => {});
+        session.on(SessionEvent.SESSION_STATE_CHANGED, (state: SessionState) => {
+          if (state === SessionState.CONNECTED) {
+            setStatus("live");
+            window.clearTimeout(timeoutId);
+          }
+        });
+
+        session.on(SessionEvent.SESSION_STREAM_READY, () => {
+          if (videoRef.current) {
+            session.attach(videoRef.current);
           }
           setStatus("live");
+          window.clearTimeout(timeoutId);
         });
-        avatar.on(StreamingEvents.STREAM_DISCONNECTED, () => setStatus("idle"));
 
-        await avatar.createStartAvatar({
-          quality: AvatarQuality.Low,
-          avatarName: avatarId,
-          language: "en",
-        });
+        session.on(
+          SessionEvent.SESSION_DISCONNECTED,
+          (reason: SessionDisconnectReason) => {
+            window.clearTimeout(timeoutId);
+            if (cancelled) return;
+            const msg =
+              reason === SessionDisconnectReason.SESSION_START_FAILED
+                ? "The video interviewer couldn't start the session."
+                : "The video interviewer disconnected.";
+            setError(msg);
+            setStatus("error");
+            onHandle(null);
+            onUnavailable(msg);
+          },
+        );
+
+        await session.start();
         if (cancelled) return;
 
         onHandle({
           speak: (text: string) => {
             if (!text.trim()) return;
-            void avatar.speak({ text, taskType: TaskType.REPEAT }).catch(() => {});
+            session.repeat(text);
           },
         });
       } catch (e) {
+        window.clearTimeout(timeoutId);
         if (cancelled) return;
         const msg = e instanceof Error ? e.message : "Could not start the video interviewer.";
         setError(msg);
@@ -79,10 +117,11 @@ export function AvatarInterviewer({
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timeoutId);
       onHandle(null);
-      const a = avatarRef.current;
-      avatarRef.current = null;
-      if (a?.stopAvatar) void a.stopAvatar().catch(() => {});
+      const s = sessionRef.current;
+      sessionRef.current = null;
+      if (s) void s.stop().catch(() => {});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, preferredAvatar]);
