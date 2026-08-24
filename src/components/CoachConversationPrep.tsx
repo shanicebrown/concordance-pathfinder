@@ -104,6 +104,28 @@ export function CoachConversationPrep() {
             on={(v) => set("wantToLeaveWith", v)}
             ph="One line, in your words."
           />
+          {fromWorkbook.length > 0 && (
+            <div className="border-l-4 border-primary bg-secondary p-4">
+              <p className="text-sm font-medium">Questions you already wrote in your workbook (p. 13)</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+                {fromWorkbook.map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={() => {
+                  const add = fromWorkbook.filter((q) => !p.questions.includes(q));
+                  set("questions", [...add, ...p.questions]);
+                  setFromWorkbook([]);
+                }}
+                className="mt-3 inline-flex min-h-[44px] items-center border border-border bg-background px-4 text-sm font-medium"
+              >
+                Add them to my prep sheet
+              </button>
+            </div>
+          )}
+
           <button onClick={build} disabled={busy || !p.career.trim()} className="inline-flex items-center gap-2 bg-cta disabled:opacity-50">
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
             {busy ? "Writing your questions…" : ready ? "Redo my questions" : "Build my prep sheet"}
