@@ -208,7 +208,7 @@ function Page() {
             <div className="space-y-3">
               {turns.map((t, i) => (
                 <div key={i} className="space-y-2">
-                  <Bubble side="left" name={personaMeta.who}>{t.q}</Bubble>
+                  <Bubble side="left" name={INTERVIEWER.who}>{t.q}</Bubble>
                   <Bubble side="right" name="You">{t.a}</Bubble>
                 </div>
               ))}
