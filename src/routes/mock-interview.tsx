@@ -33,12 +33,7 @@ const STYLES = [
   "Construction", "Manufacturing", "Office", "Leadership",
 ];
 
-const PERSONAS = [
-  { name: "Warm HR Generalist", who: "Denise", desc: "Encouraging and conversational. Great for your first practice run." },
-  { name: "Busy Hiring Manager", who: "Ray", desc: "Direct and brisk. Wants specifics and pushes back on vague answers." },
-  { name: "Skeptical Supervisor", who: "Tanya", desc: "Professional but probing on reliability and follow-through." },
-  { name: "Friendly Panel Lead", who: "Marcus", desc: "Relaxed. Builds on your earlier answers like a real conversation." },
-];
+const INTERVIEWER = { name: "Concordance Interviewer", who: "Interviewer" };
 
 function Page() {
   const turnFn = useServerFn(interviewTurn);
@@ -49,7 +44,6 @@ function Page() {
   const [industry, setIndustry] = useState("");
   const [level, setLevel] = useState("Entry-level");
   const [style, setStyle] = useState("Behavioral");
-  const [persona, setPersona] = useState(PERSONAS[0]!.name);
   const [started, setStarted] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [currentQ, setCurrentQ] = useState("");
@@ -64,8 +58,6 @@ function Page() {
   const [videoMode, setVideoMode] = useState(false);
   const avatarRef = useRef<AvatarHandle | null>(null);
   const [videoNote, setVideoNote] = useState<string | null>(null);
-
-  const personaMeta = PERSONAS.find((p) => p.name === persona)!;
 
   function speak(text: string) {
     if (!text) return;
@@ -107,7 +99,7 @@ function Page() {
     setCurrentQ("");
     try {
       const { message } = await turnFn({ data: {
-        jobTitle, industry, experienceLevel: level, style, persona,
+        jobTitle, industry, experienceLevel: level, style, persona: INTERVIEWER.name,
         history: history.map((t) => ({ q: t.q, a: t.a })),
       }});
       setCurrentQ(message);
@@ -171,21 +163,6 @@ function Page() {
             </Field>
           </div>
 
-          <div>
-            <label className="text-sm font-medium block mb-2">Who's interviewing you?</label>
-            <div className="grid sm:grid-cols-2 gap-2">
-              {PERSONAS.map((p) => (
-                <button
-                  key={p.name}
-                  onClick={() => setPersona(p.name)}
-                  className={`text-left rounded-lg border p-3 transition ${persona === p.name ? "border-primary bg-primary/5" : "border-border hover:bg-accent"}`}
-                >
-                  <div className="font-medium text-sm">{p.who} — {p.name}</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{p.desc}</div>
-                </button>
-              ))}
-            </div>
-          </div>
 
           <label className="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer">
             <input
@@ -203,7 +180,7 @@ function Page() {
           </label>
 
           <button onClick={start} disabled={!jobTitle.trim()} className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
-            Start Interview with {personaMeta.who}
+            Start Interview
           </button>
         </div>
       )}
@@ -215,7 +192,7 @@ function Page() {
               <Suspense fallback={<div className="aspect-video rounded-xl bg-muted" />}>
                 <AvatarInterviewer
                   active={videoMode}
-                  personaName={personaMeta.who}
+                  personaName={INTERVIEWER.who}
                   onHandle={(h) => { avatarRef.current = h; }}
                   onUnavailable={(reason) => setVideoNote(reason)}
                 />
@@ -231,7 +208,7 @@ function Page() {
             <div className="space-y-3">
               {turns.map((t, i) => (
                 <div key={i} className="space-y-2">
-                  <Bubble side="left" name={personaMeta.who}>{t.q}</Bubble>
+                  <Bubble side="left" name={INTERVIEWER.who}>{t.q}</Bubble>
                   <Bubble side="right" name="You">{t.a}</Bubble>
                 </div>
               ))}
@@ -239,9 +216,9 @@ function Page() {
           )}
 
           <div className="bg-card border border-border rounded-xl p-5">
-            <div className="text-xs uppercase text-muted-foreground">{personaMeta.who} asks</div>
+            <div className="text-xs uppercase text-muted-foreground">{INTERVIEWER.who} asks</div>
             <div className="text-lg font-medium mt-1 min-h-[3em]">
-              {busy === "q" ? <span className="text-muted-foreground animate-pulse">{personaMeta.who} is thinking…</span> : currentQ}
+              {busy === "q" ? <span className="text-muted-foreground animate-pulse">{INTERVIEWER.who} is thinking…</span> : currentQ}
             </div>
             <div className="mt-4">
               <label className="text-sm font-medium block mb-1">Your answer</label>

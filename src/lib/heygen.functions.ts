@@ -40,7 +40,8 @@ export const heygenSessionToken = createServerFn({ method: "POST" })
     if (!token) throw new Error("HeyGen did not return a session token.");
 
     // Resolve an avatar this account can actually stream.
-    let avatarId = data.preferredAvatar ?? "";
+    // HEYGEN_AVATAR_ID pins a consistent avatar; otherwise fall back to the first available.
+    let avatarId = process.env["HEYGEN_AVATAR_ID"] ?? data.preferredAvatar ?? "";
     try {
       const listRes = await fetch("https://api.heygen.com/v1/streaming/avatar.list", {
         headers: { "x-api-key": key },
