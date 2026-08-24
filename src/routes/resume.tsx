@@ -7,6 +7,7 @@ import { Markdown } from "@/components/Markdown";
 import { downloadDocx, downloadTextAsPdf } from "@/lib/pdf";
 import { CoverLetterOffer } from "@/components/CoverLetterOffer";
 import { Download, Loader2, Plus, Trash2, Upload } from "lucide-react";
+import { get as getWorkbook } from "@/lib/workbookStore";
 
 export const Route = createFileRoute("/resume")({
   head: () => ({ meta: [{ title: "Resume Builder — Concordance" }] }),
@@ -22,10 +23,40 @@ function Page() {
   const [format, setFormat] = useState<"auto" | "chronological" | "functional" | "hybrid">("auto");
   const [targetRole, setTargetRole] = useState("");
 
+  const [workbookImport, setWorkbookImport] = useState<{ education: ResumeData["education"]; experience: string[] } | null>(null);
+
   useEffect(() => {
     const saved = loadResume();
     if (saved) setResume(saved);
+
+    // Offer — never force — the education and experience typed in the workbook.
+    const wb = getWorkbook();
+    const education = wb.education
+      .filter((r) => r.school.trim() || r.received.trim())
+      .map((r) => ({ school: r.school, degree: r.received, dates: r.dates }));
+    const experience = wb.experience.map((r) => r.what).filter((w) => w.trim());
+    if (education.length || experience.length) setWorkbookImport({ education, experience });
   }, []);
+
+  function applyWorkbookImport() {
+    if (!workbookImport) return;
+    const existing = resume.education ?? [];
+    const education = [
+      ...existing,
+      ...(workbookImport.education ?? []).filter((e) => !existing.some((x) => x.school === e.school && x.degree === e.degree)),
+    ];
+    const history = resume.workHistory ?? [];
+    const workHistory = [
+      ...history,
+      ...workbookImport.experience
+        .filter((w) => !history.some((h) => h.title === w))
+        .map((w) => ({ title: w, employer: "", dates: "", bullets: [] })),
+    ];
+    const next = { ...resume, education, workHistory };
+    setResume(next);
+    saveResume(next);
+    setWorkbookImport(null);
+  }
 
   function update<K extends keyof ResumeData>(k: K, v: ResumeData[K]) {
     const next = { ...resume, [k]: v };
