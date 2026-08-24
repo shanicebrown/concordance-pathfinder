@@ -33,12 +33,7 @@ const STYLES = [
   "Construction", "Manufacturing", "Office", "Leadership",
 ];
 
-const PERSONAS = [
-  { name: "Warm HR Generalist", who: "Denise", desc: "Encouraging and conversational. Great for your first practice run." },
-  { name: "Busy Hiring Manager", who: "Ray", desc: "Direct and brisk. Wants specifics and pushes back on vague answers." },
-  { name: "Skeptical Supervisor", who: "Tanya", desc: "Professional but probing on reliability and follow-through." },
-  { name: "Friendly Panel Lead", who: "Marcus", desc: "Relaxed. Builds on your earlier answers like a real conversation." },
-];
+const INTERVIEWER = { name: "Concordance Interviewer", who: "Interviewer" };
 
 function Page() {
   const turnFn = useServerFn(interviewTurn);
