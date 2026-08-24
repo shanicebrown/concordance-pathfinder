@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, Target, Compass, ListChecks, GraduationCap } from "lucide-react";
 import { CoachConversationPrep } from "@/components/CoachConversationPrep";
+import { SCHEDULE } from "@/data/curriculum";
 
 export const Route = createFileRoute("/career-exploration")({
   head: () => ({
@@ -20,14 +21,6 @@ const OBJECTIVES = [
   { t: "Career Building Blocks", d: "Growth mindset, inventory of interests, strengths & values, and work ethic." },
   { t: "Career Exploration", d: "Career mapping exercise, choosing a Concordance pathway, and networking skills." },
   { t: "Career Research", d: "Explore careers, compare short vs. long-term job preferences, and build a plan." },
-];
-
-const SCHEDULE = [
-  { day: "Tuesday", title: "Session 1 · Defining Career & Reflection", desc: "Workbook sections 1–2. Intro to the course and your workbook.", time: "45 min" },
-  { day: "Tuesday", title: "Session 2 · Goals & Building Blocks", desc: "Workbook section 3. Short and long-term goal practice.", time: "45 min" },
-  { day: "Wednesday", title: "Session 3 · Strengths, Values & Pathways", desc: "Workbook section 4. Intro to the Concordance career pathways.", time: "45 min" },
-  { day: "Thursday", title: "Session 4 · Choose Your Pathway", desc: "Workbook section 5. Review the pathways and commit to one.", time: "45 min" },
-  { day: "Friday", title: "Session 5 · Research Your Future", desc: "Workbook sections 6–7. Online research using laptops + resume guide.", time: "45 min" },
 ];
 
 function Page() {
@@ -115,6 +108,9 @@ function Page() {
           <p className="text-sm text-muted-foreground mt-1">
             Every section of the workbook lives on this site. You can come back and work through anything your cohort didn't reach — on your own time, at your own pace.
           </p>
+          <Link to="/workbook" className="mt-4 inline-flex min-h-[48px] items-center bg-cta px-6 font-medium">
+            Open the digital workbook
+          </Link>
         </div>
       </section>
 

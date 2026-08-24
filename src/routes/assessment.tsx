@@ -6,6 +6,8 @@ import { saveAssessment } from "@/lib/resume-store";
 import { Markdown } from "@/components/Markdown";
 import { downloadTextAsPdf, downloadDocx } from "@/lib/pdf";
 import { Download, Loader2 } from "lucide-react";
+import { PATHWAY_OPTIONS, RELATED_FIELD_IDS, RELATED_Q_FUTURE, RELATED_Q_INVEST, RELATED_Q_PATHWAY } from "@/data/curriculum";
+import { useWorkbook } from "@/lib/workbookStore";
 
 export const Route = createFileRoute("/assessment")({
   head: () => ({ meta: [{ title: "Career Assessment — Concordance" }] }),
@@ -144,7 +146,73 @@ function Page() {
           <Markdown>{report}</Markdown>
         </div>
       )}
+
+      <RelatedQuestions />
     </div>
+  );
+}
+
+/** Workbook p. 27 — asked here because this tab replaces the printed exercise. */
+function RelatedQuestions() {
+  const { data, setText, storageOk } = useWorkbook();
+  const invest = data.text[RELATED_FIELD_IDS.invest] || "";
+  const pathway = data.text[RELATED_FIELD_IDS.pathway] || "";
+
+  return (
+    <section className="mt-8 bg-card border border-border rounded-xl p-6">
+      <div className="text-xs uppercase tracking-wider text-primary font-semibold">Workbook p. 27</div>
+      <h2 className="text-xl font-semibold mt-1">Related Questions</h2>
+      <p className="text-sm text-muted-foreground mt-1">
+        {storageOk
+          ? "Saved on this computer with the rest of your workbook. Answer what you want."
+          : "We can't save these on this computer — write your answers down or download your workbook."}
+      </p>
+
+      <div className="mt-6 space-y-6">
+        <fieldset>
+          <legend className="text-sm font-medium">{RELATED_Q_INVEST}</legend>
+          <div className="mt-2 flex gap-2">
+            {["Yes", "No"].map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={invest === v}
+                onClick={() => setText(RELATED_FIELD_IDS.invest, invest === v ? "" : v)}
+                className={`min-h-[44px] rounded-md border px-5 text-sm font-medium ${invest === v ? "border-primary bg-primary/5 text-primary" : "border-input"}`}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <Field label={RELATED_Q_FUTURE}>
+          <textarea
+            className={inp}
+            rows={3}
+            defaultValue={data.text[RELATED_FIELD_IDS.future] || ""}
+            onBlur={(e) => setText(RELATED_FIELD_IDS.future, e.target.value)}
+          />
+        </Field>
+
+        <fieldset>
+          <legend className="text-sm font-medium">{RELATED_Q_PATHWAY}</legend>
+          <div className="mt-2 grid gap-2 sm:grid-cols-3">
+            {PATHWAY_OPTIONS.map((o) => (
+              <button
+                key={o}
+                type="button"
+                aria-pressed={pathway === o}
+                onClick={() => setText(RELATED_FIELD_IDS.pathway, pathway === o ? "" : o)}
+                className={`min-h-[44px] rounded-md border px-4 text-sm font-medium ${pathway === o ? "border-primary bg-primary/5 text-primary" : "border-input"}`}
+              >
+                {o}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+    </section>
   );
 }
 

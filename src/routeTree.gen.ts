@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WorkbookRouteImport } from './routes/workbook'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as ResourcesRouteImport } from './routes/resources'
@@ -30,6 +31,11 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedCoachRouteImport } from './routes/_authenticated/coach'
 import { Route as AuthenticatedAdminPurgeRouteImport } from './routes/_authenticated/admin/purge'
 
+const WorkbookRoute = WorkbookRouteImport.update({
+  id: '/workbook',
+  path: '/workbook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/workbook': typeof WorkbookRoute
   '/coach': typeof AuthenticatedCoachRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/api/chat': typeof ApiChatRoute
@@ -167,6 +174,7 @@ export interface FileRoutesByTo {
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/workbook': typeof WorkbookRoute
   '/coach': typeof AuthenticatedCoachRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/api/chat': typeof ApiChatRoute
@@ -190,6 +198,7 @@ export interface FileRoutesById {
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/workbook': typeof WorkbookRoute
   '/_authenticated/coach': typeof AuthenticatedCoachRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/api/chat': typeof ApiChatRoute
@@ -213,6 +222,7 @@ export interface FileRouteTypes {
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
+    | '/workbook'
     | '/coach'
     | '/dashboard'
     | '/api/chat'
@@ -234,6 +244,7 @@ export interface FileRouteTypes {
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
+    | '/workbook'
     | '/coach'
     | '/dashboard'
     | '/api/chat'
@@ -256,6 +267,7 @@ export interface FileRouteTypes {
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
+    | '/workbook'
     | '/_authenticated/coach'
     | '/_authenticated/dashboard'
     | '/api/chat'
@@ -279,11 +291,19 @@ export interface RootRouteChildren {
   ResourcesRoute: typeof ResourcesRoute
   ResumeRoute: typeof ResumeRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  WorkbookRoute: typeof WorkbookRoute
   ApiChatRoute: typeof ApiChatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/workbook': {
+      id: '/workbook'
+      path: '/workbook'
+      fullPath: '/workbook'
+      preLoaderRoute: typeof WorkbookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -459,6 +479,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResourcesRoute: ResourcesRoute,
   ResumeRoute: ResumeRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  WorkbookRoute: WorkbookRoute,
   ApiChatRoute: ApiChatRoute,
 }
 export const routeTree = rootRouteImport

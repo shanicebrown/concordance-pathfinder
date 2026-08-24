@@ -7,6 +7,7 @@ import { Markdown } from "@/components/Markdown";
 import { downloadDocx, downloadTextAsPdf } from "@/lib/pdf";
 import { CoverLetterOffer } from "@/components/CoverLetterOffer";
 import { Download, Loader2, Plus, Trash2, Upload } from "lucide-react";
+import { get as getWorkbook } from "@/lib/workbookStore";
 
 export const Route = createFileRoute("/resume")({
   head: () => ({ meta: [{ title: "Resume Builder — Concordance" }] }),
@@ -22,10 +23,40 @@ function Page() {
   const [format, setFormat] = useState<"auto" | "chronological" | "functional" | "hybrid">("auto");
   const [targetRole, setTargetRole] = useState("");
 
+  const [workbookImport, setWorkbookImport] = useState<{ education: ResumeData["education"]; experience: string[] } | null>(null);
+
   useEffect(() => {
     const saved = loadResume();
     if (saved) setResume(saved);
+
+    // Offer — never force — the education and experience typed in the workbook.
+    const wb = getWorkbook();
+    const education = wb.education
+      .filter((r) => r.school.trim() || r.received.trim())
+      .map((r) => ({ school: r.school, degree: r.received, dates: r.dates }));
+    const experience = wb.experience.map((r) => r.what).filter((w) => w.trim());
+    if (education.length || experience.length) setWorkbookImport({ education, experience });
   }, []);
+
+  function applyWorkbookImport() {
+    if (!workbookImport) return;
+    const existing = resume.education ?? [];
+    const education = [
+      ...existing,
+      ...(workbookImport.education ?? []).filter((e) => !existing.some((x) => x.school === e.school && x.degree === e.degree)),
+    ];
+    const history = resume.workHistory ?? [];
+    const workHistory = [
+      ...history,
+      ...workbookImport.experience
+        .filter((w) => !history.some((h) => h.title === w))
+        .map((w) => ({ title: w, employer: "", dates: "", bullets: [] })),
+    ];
+    const next = { ...resume, education, workHistory };
+    setResume(next);
+    saveResume(next);
+    setWorkbookImport(null);
+  }
 
   function update<K extends keyof ResumeData>(k: K, v: ResumeData[K]) {
     const next = { ...resume, [k]: v };
@@ -92,6 +123,24 @@ function toBase64(buf: ArrayBuffer) {
     <div className="max-w-6xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold">Resume Builder</h1>
       <p className="text-muted-foreground mt-2">Upload your existing resume or build from scratch. AI rewrites bullets using the APR method (Action + Project + Result) for ATS-friendly impact.</p>
+
+      {workbookImport && (
+        <div className="mt-6 border-l-4 border-primary bg-secondary p-4">
+          <p className="font-medium">You already typed education and experience in your workbook.</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            {(workbookImport.education?.length ?? 0)} education {(workbookImport.education?.length ?? 0) === 1 ? "entry" : "entries"} and{" "}
+            {workbookImport.experience.length} experience {workbookImport.experience.length === 1 ? "entry" : "entries"}. Nothing is added unless you say so.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={applyWorkbookImport} className="min-h-[44px] rounded-md bg-primary text-primary-foreground px-5 text-sm font-medium">
+              Bring them in
+            </button>
+            <button type="button" onClick={() => setWorkbookImport(null)} className="min-h-[44px] rounded-md border border-input px-5 text-sm font-medium">
+              No thanks
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 grid lg:grid-cols-[1fr_1.1fr] gap-6">
         <div className="bg-card border border-border rounded-xl p-5 space-y-5">
