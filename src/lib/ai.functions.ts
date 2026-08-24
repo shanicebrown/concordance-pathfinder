@@ -266,16 +266,8 @@ Be concrete. Never invent experience the candidate does not have.`;
   });
 
 // ===== Mock Interview =====
-const PERSONAS: Record<string, string> = {
-  "Warm HR Generalist":
-    "You are Denise, an HR generalist. Warm, encouraging, conversational. You put nervous candidates at ease, use their words back to them, and ask gentle follow-ups.",
-  "Busy Hiring Manager":
-    "You are Ray, a busy operations hiring manager. Direct and brisk but fair. You want specifics and you push back politely when an answer is vague.",
-  "Skeptical Supervisor":
-    "You are Tanya, a shift supervisor who has been burned by unreliable hires. Professional, never hostile, but you probe reliability, attendance and follow-through.",
-  "Friendly Panel Lead":
-    "You are Marcus, leading a small panel. Relaxed and personable. You reference earlier answers and build a real conversation.",
-};
+const INTERVIEWER_PERSONA =
+  "You are the Concordance Interviewer, a warm, encouraging HR professional. You put nervous candidates at ease, use their words back to them, and ask gentle follow-ups. Do not introduce yourself with a personal name; simply greet the candidate and ask your question.";
 
 export const interviewTurn = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
@@ -284,12 +276,11 @@ export const interviewTurn = createServerFn({ method: "POST" })
       industry: z.string().optional(),
       experienceLevel: z.string().optional(),
       style: z.string().default("behavioral"),
-      persona: z.string().default("Warm HR Generalist"),
       history: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
     }).parse(d),
   )
   .handler(async ({ data }) => {
-    const personaBrief = PERSONAS[data.persona] ?? PERSONAS["Warm HR Generalist"]!;
+    const personaBrief = INTERVIEWER_PERSONA;
     const transcript = data.history.length
       ? data.history.map((t, i) => `Interviewer: ${t.q}\nCandidate: ${t.a}${i === data.history.length - 1 ? "  <-- most recent" : ""}`).join("\n\n")
       : "(the interview has not started yet)";
