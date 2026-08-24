@@ -34,13 +34,17 @@ export function AvatarInterviewer({
   const videoRef = useRef<HTMLVideoElement>(null);
   const sessionRef = useRef<LiveAvatarSession | null>(null);
   const [status, setStatus] = useState<"idle" | "connecting" | "live" | "error">("idle");
+  const statusRef = useRef(status);
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
     const timeoutId = window.setTimeout(() => {
-      if (status === "connecting") {
+      if (statusRef.current === "connecting") {
         const reason =
           "The video interviewer could not connect in time (network or WebRTC issue).";
         setError(reason);
