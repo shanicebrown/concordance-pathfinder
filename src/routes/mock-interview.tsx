@@ -44,7 +44,6 @@ function Page() {
   const [industry, setIndustry] = useState("");
   const [level, setLevel] = useState("Entry-level");
   const [style, setStyle] = useState("Behavioral");
-  const [persona, setPersona] = useState(PERSONAS[0]!.name);
   const [started, setStarted] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [currentQ, setCurrentQ] = useState("");
