@@ -1,5 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { createFileRoute, ClientOnly } from "@tanstack/react-router";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import type { AvatarHandle } from "@/components/AvatarInterviewer";
+
+const AvatarInterviewer = lazy(() =>
+  import("@/components/AvatarInterviewer").then((m) => ({ default: m.AvatarInterviewer })),
+);
 import { useServerFn } from "@tanstack/react-start";
 import { interviewFeedback, interviewTurn, interviewScorecard } from "@/lib/ai.functions";
 import { Markdown } from "@/components/Markdown";
@@ -56,9 +61,18 @@ function Page() {
   const [listening, setListening] = useState(false);
   const recRef = useRef<{ stop: () => void } | null>(null);
 
+  const [videoMode, setVideoMode] = useState(false);
+  const avatarRef = useRef<AvatarHandle | null>(null);
+  const [videoNote, setVideoNote] = useState<string | null>(null);
+
   const personaMeta = PERSONAS.find((p) => p.name === persona)!;
 
   function speak(text: string) {
+    if (!text) return;
+    if (videoMode && avatarRef.current) {
+      avatarRef.current.speak(text);
+      return;
+    }
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
@@ -173,6 +187,21 @@ function Page() {
             </div>
           </div>
 
+          <label className="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={videoMode}
+              onChange={(e) => { setVideoMode(e.target.checked); setVideoNote(null); }}
+              className="mt-1"
+            />
+            <span>
+              <span className="font-medium text-sm block">Practice on camera with a video interviewer</span>
+              <span className="text-xs text-muted-foreground">
+                A lifelike interviewer asks the questions out loud on video. Uses live streaming minutes, so leave it off for a quick text run.
+              </span>
+            </span>
+          </label>
+
           <button onClick={start} disabled={!jobTitle.trim()} className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
             Start Interview with {personaMeta.who}
           </button>
@@ -181,6 +210,23 @@ function Page() {
 
       {started && !scorecard && (
         <div className="mt-6 space-y-4">
+          {videoMode && (
+            <ClientOnly fallback={<div className="aspect-video rounded-xl bg-muted" />}>
+              <Suspense fallback={<div className="aspect-video rounded-xl bg-muted" />}>
+                <AvatarInterviewer
+                  active={videoMode}
+                  personaName={personaMeta.who}
+                  onHandle={(h) => { avatarRef.current = h; }}
+                  onUnavailable={(reason) => setVideoNote(reason)}
+                />
+              </Suspense>
+            </ClientOnly>
+          )}
+          {videoNote && (
+            <div className="text-xs text-muted-foreground">
+              {videoNote} Falling back to audio only — the interview still works.
+            </div>
+          )}
           {turns.length > 0 && (
             <div className="space-y-3">
               {turns.map((t, i) => (
