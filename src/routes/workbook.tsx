@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, BookOpen, Download, FileDown, RotateCcw } from "lucide-react";
-import Layout from "@/components/Layout";
 import { SaveBanner, StatusChip } from "@/components/workbook/fields";
 import {
   BuildersPage,
@@ -102,9 +101,9 @@ function WorkbookPage() {
   const pct = Math.round((answered / total) * 100);
 
   return (
-    <Layout>
+    <>
       <div className="border-b border-border bg-secondary">
-        <div className="container-editorial py-10 md:py-14">
+        <div className="max-w-6xl mx-auto px-4 py-10 md:py-14">
           <div className="t-label text-primary">Concordance</div>
           <h1 className="t-h1 mt-2">Career Exploration Workbook</h1>
           <p className="measure mt-4 t-body-lg">
@@ -123,7 +122,7 @@ function WorkbookPage() {
             </div>
           </div>
 
-          <div className="no-print mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3">
             <button type="button" onClick={() => downloadWorkbookPdf(wb.data)} className="inline-flex min-h-[48px] items-center gap-2 bg-cta px-6 font-medium">
               <Download className="h-4 w-4" /> Download my workbook
             </button>
@@ -134,7 +133,7 @@ function WorkbookPage() {
         </div>
       </div>
 
-      <div className="container-editorial py-10 md:py-14">
+      <div className="max-w-6xl mx-auto px-4 py-10 md:py-14">
         {!wb.ready ? (
           <p className="text-ink-muted">Loading your workbook…</p>
         ) : view.kind === "landing" ? (
@@ -156,7 +155,7 @@ function WorkbookPage() {
           />
         )}
       </div>
-    </Layout>
+    </>
   );
 }
 
@@ -184,7 +183,7 @@ function Landing({
     <div>
       <SaveBanner storageOk={storageOk} />
 
-      <div className="no-print mb-8 inline-flex border border-border" role="group" aria-label="Choose how to view the workbook">
+      <div className="mb-8 inline-flex border border-border" role="group" aria-label="Choose how to view the workbook">
         {(["section", "session"] as const).map((m) => (
           <button
             key={m}
@@ -245,7 +244,7 @@ function Landing({
         </ol>
       )}
 
-      <div className="no-print mt-10 flex flex-wrap items-center gap-4 border-t border-border pt-6">
+      <div className="mt-10 flex flex-wrap items-center gap-4 border-t border-border pt-6">
         <Link to="/career-exploration" className="text-sm font-medium underline underline-offset-4">
           Back to the career exploration week
         </Link>
@@ -299,7 +298,7 @@ function SectionView({
 
   return (
     <div>
-      <button type="button" onClick={onExit} className="no-print inline-flex min-h-[44px] items-center gap-2 text-sm font-medium">
+      <button type="button" onClick={onExit} className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium">
         <ArrowLeft className="h-4 w-4" /> All sections
       </button>
 
@@ -318,7 +317,7 @@ function SectionView({
         {pages[page].node}
       </div>
 
-      <div className="no-print mt-12 flex flex-wrap items-center gap-3 border-t border-border pt-6">
+      <div className="mt-12 flex flex-wrap items-center gap-3 border-t border-border pt-6">
         <button type="button" onClick={prev} className="inline-flex min-h-[48px] items-center gap-2 border border-border px-5 font-medium">
           <ArrowLeft className="h-4 w-4" /> Back
         </button>

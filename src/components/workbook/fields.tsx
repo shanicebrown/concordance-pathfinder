@@ -11,7 +11,7 @@ export const inputClass =
 export function SaveBanner({ storageOk }: { storageOk: boolean }) {
   return (
     <div
-      className={`no-print mb-6 border-l-4 p-4 ${storageOk ? "border-primary bg-secondary" : "border-destructive bg-destructive/10"}`}
+      className={`mb-6 border-l-4 p-4 ${storageOk ? "border-primary bg-secondary" : "border-destructive bg-destructive/10"}`}
       role="status"
     >
       <p className="font-medium">{storageOk ? SAVE_BANNER : STORAGE_FAILED}</p>
@@ -56,7 +56,7 @@ export function TextQ({
       <textarea
         id={id}
         rows={rows}
-        className={`${inputClass} mt-2 print-lines`}
+        className={`${inputClass} mt-2`}
         value={local}
         onChange={(e) => setLocal(e.target.value)}
         onBlur={() => onSave(local)}
