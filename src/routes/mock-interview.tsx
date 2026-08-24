@@ -249,7 +249,7 @@ function Page() {
         </div>
       )}
 
-      <StepFooter step={6} done={!!scorecard} />
+      <StepFooter step={4} done={!!scorecard} />
     </div>
   );
 }
