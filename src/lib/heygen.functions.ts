@@ -20,12 +20,21 @@ export const heygenSessionToken = createServerFn({ method: "POST" })
     });
     if (!tokenRes.ok) {
       const body = await tokenRes.text();
+      if (tokenRes.status === 401 || tokenRes.status === 403) {
+        throw new Error(
+          "HeyGen rejected the API key. Check the key in your HeyGen account settings.",
+        );
+      }
+      if (tokenRes.status === 404) {
+        throw new Error(
+          "This HeyGen account doesn't have Interactive Avatar (Streaming API) access, so a video interviewer can't start. Enable the Streaming API on your HeyGen plan, then try again. Practice will continue with the voice interviewer.",
+        );
+      }
       throw new Error(
-        tokenRes.status === 401
-          ? "HeyGen rejected the API key. Check the key and that streaming is enabled on your plan."
-          : `HeyGen could not start a session (${tokenRes.status}). ${body.slice(0, 200)}`,
+        `HeyGen could not start a session (${tokenRes.status}). ${body.slice(0, 200)}`,
       );
     }
+
     const tokenJson = (await tokenRes.json()) as { data?: { token?: string } };
     const token = tokenJson.data?.token;
     if (!token) throw new Error("HeyGen did not return a session token.");
