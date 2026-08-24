@@ -211,6 +211,23 @@ function Page() {
 
       {started && !scorecard && (
         <div className="mt-6 space-y-4">
+          {videoMode && (
+            <ClientOnly fallback={<div className="aspect-video rounded-xl bg-muted" />}>
+              <Suspense fallback={<div className="aspect-video rounded-xl bg-muted" />}>
+                <AvatarInterviewer
+                  active={videoMode}
+                  personaName={personaMeta.who}
+                  onHandle={(h) => { avatarRef.current = h; setAvatar(h); }}
+                  onUnavailable={(reason) => setVideoNote(reason)}
+                />
+              </Suspense>
+            </ClientOnly>
+          )}
+          {videoNote && (
+            <div className="text-xs text-muted-foreground">
+              {videoNote} Falling back to audio only — the interview still works.
+            </div>
+          )}
           {turns.length > 0 && (
             <div className="space-y-3">
               {turns.map((t, i) => (
