@@ -216,9 +216,9 @@ function Page() {
           )}
 
           <div className="bg-card border border-border rounded-xl p-5">
-            <div className="text-xs uppercase text-muted-foreground">{personaMeta.who} asks</div>
+            <div className="text-xs uppercase text-muted-foreground">{INTERVIEWER.who} asks</div>
             <div className="text-lg font-medium mt-1 min-h-[3em]">
-              {busy === "q" ? <span className="text-muted-foreground animate-pulse">{personaMeta.who} is thinking…</span> : currentQ}
+              {busy === "q" ? <span className="text-muted-foreground animate-pulse">{INTERVIEWER.who} is thinking…</span> : currentQ}
             </div>
             <div className="mt-4">
               <label className="text-sm font-medium block mb-1">Your answer</label>
