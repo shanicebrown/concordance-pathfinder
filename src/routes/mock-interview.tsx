@@ -188,6 +188,21 @@ function Page() {
             </div>
           </div>
 
+          <label className="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={videoMode}
+              onChange={(e) => { setVideoMode(e.target.checked); setVideoNote(null); }}
+              className="mt-1"
+            />
+            <span>
+              <span className="font-medium text-sm block">Practice on camera with a video interviewer</span>
+              <span className="text-xs text-muted-foreground">
+                A lifelike interviewer asks the questions out loud on video. Uses live streaming minutes, so leave it off for a quick text run.
+              </span>
+            </span>
+          </label>
+
           <button onClick={start} disabled={!jobTitle.trim()} className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
             Start Interview with {personaMeta.who}
           </button>
