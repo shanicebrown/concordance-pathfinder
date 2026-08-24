@@ -3,6 +3,12 @@ import { z } from "zod";
 
 const LIVEAVATAR_API = "https://api.liveavatar.com";
 
+type Avatar = {
+  id: string;
+  name?: string;
+  default_voice_agent_id?: string;
+};
+
 /**
  * Mints a short-lived LiveAvatar session token for the browser.
  * The API key never leaves the server.
@@ -16,37 +22,49 @@ export const heygenSessionToken = createServerFn({ method: "POST" })
     if (!key) throw new Error("HeyGen is not configured yet.");
 
     // Resolve an avatar this account can stream.
-    // HEYGEN_AVATAR_ID pins a consistent avatar; otherwise fall back to the first available.
-    let avatarId = process.env["HEYGEN_AVATAR_ID"] ?? data.preferredAvatar ?? "";
-    try {
-      const listRes = await fetch(`${LIVEAVATAR_API}/v1/avatars`, {
-        headers: { "X-API-KEY": key },
-      });
-      if (listRes.ok) {
-        const listJson = (await listRes.json()) as {
-          data?: { results?: Array<{ id?: string; avatar_id?: string }> };
-        };
-        const ids = (listJson.data?.results ?? [])
-          .map((a) => a.id ?? a.avatar_id)
-          .filter((v): v is string => typeof v === "string" && v.length > 0);
-        if (ids.length > 0 && (!avatarId || !ids.includes(avatarId))) {
-          avatarId = ids[0]!;
-        }
-      }
-    } catch {
-      // Non-fatal: fall back to whatever was requested.
-    }
+    // HEYGEN_AVATAR_ID pins a consistent avatar; otherwise fall back to the first public avatar.
+    const pinnedId = process.env["HEYGEN_AVATAR_ID"] ?? data.preferredAvatar;
+    let avatar: Avatar | null = null;
 
-    if (!avatarId) {
+    try {
+      const listRes = await fetch(
+        `${LIVEAVATAR_API}/v1/avatars/public?page_size=100`,
+        { headers: { "X-API-KEY": key } },
+      );
+      if (!listRes.ok) throw new Error("Could not list avatars");
+      const listJson = (await listRes.json()) as {
+        data?: { results?: Avatar[] };
+      };
+      const results = (listJson.data?.results ?? []).filter(
+        (a) => a.id && a.default_voice_agent_id,
+      );
+
+      if (pinnedId) {
+        avatar = results.find((a) => a.id === pinnedId) ?? null;
+      }
+      if (!avatar && results.length > 0) {
+        avatar = results[0]!;
+      }
+      if (!avatar) {
+        throw new Error(
+          "No LiveAvatar avatars are available in this account. Create or select an avatar in HeyGen, then try again.",
+        );
+      }
+    } catch (e) {
+      if (e instanceof Error && e.message.includes("No LiveAvatar")) throw e;
       throw new Error(
-        "No LiveAvatar avatar found in this account. Create or select an avatar in HeyGen, then try again.",
+        "Could not reach HeyGen to find an avatar. Practice will continue with the voice interviewer.",
       );
     }
 
     const tokenRes = await fetch(`${LIVEAVATAR_API}/v1/sessions/token`, {
       method: "POST",
       headers: { "X-API-KEY": key, "content-type": "application/json" },
-      body: JSON.stringify({ mode: "FULL", avatar_id: avatarId }),
+      body: JSON.stringify({
+        mode: "FULL",
+        avatar_id: avatar.id,
+        voice_agent: { id: avatar.default_voice_agent_id },
+      }),
     });
 
     if (!tokenRes.ok) {
@@ -66,9 +84,11 @@ export const heygenSessionToken = createServerFn({ method: "POST" })
       );
     }
 
-    const tokenJson = (await tokenRes.json()) as { data?: { token?: string } };
-    const token = tokenJson.data?.token;
+    const tokenJson = (await tokenRes.json()) as {
+      data?: { session_token?: string };
+    };
+    const token = tokenJson.data?.session_token;
     if (!token) throw new Error("HeyGen did not return a session token.");
 
-    return { token, avatarId };
+    return { token, avatarId: avatar.id, avatarName: avatar.name };
   });
