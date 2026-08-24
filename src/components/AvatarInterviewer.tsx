@@ -2,9 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { heygenSessionToken } from "@/lib/heygen.functions";
 import { Loader2, Video, VideoOff } from "lucide-react";
-import { LiveAvatarSession, SessionEvent, SessionState } from "@heygen/liveavatar-web-sdk";
+import {
+  LiveAvatarSession,
+  SessionEvent,
+  SessionState,
+  SessionDisconnectReason,
+} from "@heygen/liveavatar-web-sdk";
 
 export type AvatarHandle = { speak: (text: string) => void };
+
+const CONNECT_TIMEOUT_MS = 25000;
 
 /**
  * LiveAvatar interviewer that reads the interview questions out loud.
@@ -32,6 +39,16 @@ export function AvatarInterviewer({
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
+    const timeoutId = window.setTimeout(() => {
+      if (status === "connecting") {
+        const reason =
+          "The video interviewer could not connect in time (network or WebRTC issue).";
+        setError(reason);
+        setStatus("error");
+        onHandle(null);
+        onUnavailable(reason);
+      }
+    }, CONNECT_TIMEOUT_MS);
 
     (async () => {
       setStatus("connecting");
@@ -46,6 +63,7 @@ export function AvatarInterviewer({
         session.on(SessionEvent.SESSION_STATE_CHANGED, (state: SessionState) => {
           if (state === SessionState.CONNECTED) {
             setStatus("live");
+            window.clearTimeout(timeoutId);
           }
         });
 
@@ -54,11 +72,24 @@ export function AvatarInterviewer({
             session.attach(videoRef.current);
           }
           setStatus("live");
+          window.clearTimeout(timeoutId);
         });
 
-        session.on(SessionEvent.SESSION_DISCONNECTED, () => {
-          setStatus("idle");
-        });
+        session.on(
+          SessionEvent.SESSION_DISCONNECTED,
+          (reason: SessionDisconnectReason) => {
+            window.clearTimeout(timeoutId);
+            if (cancelled) return;
+            const msg =
+              reason === SessionDisconnectReason.SESSION_START_FAILED
+                ? "The video interviewer couldn't start the session."
+                : "The video interviewer disconnected.";
+            setError(msg);
+            setStatus("error");
+            onHandle(null);
+            onUnavailable(msg);
+          },
+        );
 
         await session.start();
         if (cancelled) return;
@@ -70,6 +101,7 @@ export function AvatarInterviewer({
           },
         });
       } catch (e) {
+        window.clearTimeout(timeoutId);
         if (cancelled) return;
         const msg = e instanceof Error ? e.message : "Could not start the video interviewer.";
         setError(msg);
@@ -81,6 +113,7 @@ export function AvatarInterviewer({
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timeoutId);
       onHandle(null);
       const s = sessionRef.current;
       sessionRef.current = null;
