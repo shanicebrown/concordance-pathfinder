@@ -99,7 +99,7 @@ function Page() {
     setCurrentQ("");
     try {
       const { message } = await turnFn({ data: {
-        jobTitle, industry, experienceLevel: level, style, persona: INTERVIEWER.name,
+        jobTitle, industry, experienceLevel: level, style,
         history: history.map((t) => ({ q: t.q, a: t.a })),
       }});
       setCurrentQ(message);
