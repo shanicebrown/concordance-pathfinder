@@ -163,21 +163,6 @@ function Page() {
             </Field>
           </div>
 
-          <div>
-            <label className="text-sm font-medium block mb-2">Who's interviewing you?</label>
-            <div className="grid sm:grid-cols-2 gap-2">
-              {PERSONAS.map((p) => (
-                <button
-                  key={p.name}
-                  onClick={() => setPersona(p.name)}
-                  className={`text-left rounded-lg border p-3 transition ${persona === p.name ? "border-primary bg-primary/5" : "border-border hover:bg-accent"}`}
-                >
-                  <div className="font-medium text-sm">{p.who} — {p.name}</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{p.desc}</div>
-                </button>
-              ))}
-            </div>
-          </div>
 
           <label className="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer">
             <input
