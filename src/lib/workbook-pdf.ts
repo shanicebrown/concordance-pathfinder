@@ -116,7 +116,7 @@ function render(doc: jsPDF, title: string, nodes: Node[], blank: boolean) {
 
   for (const n of nodes) {
     if (n.kind === "section") {
-      room(46);
+      room(130);
       y += 10;
       doc.setFont("helvetica", "bold");
       doc.setFontSize(13);
