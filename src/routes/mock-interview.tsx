@@ -192,7 +192,7 @@ function Page() {
               <Suspense fallback={<div className="aspect-video rounded-xl bg-muted" />}>
                 <AvatarInterviewer
                   active={videoMode}
-                  personaName={personaMeta.who}
+                  personaName={INTERVIEWER.who}
                   onHandle={(h) => { avatarRef.current = h; }}
                   onUnavailable={(reason) => setVideoNote(reason)}
                 />
