@@ -62,7 +62,6 @@ function Page() {
   const recRef = useRef<{ stop: () => void } | null>(null);
 
   const [videoMode, setVideoMode] = useState(false);
-  const [avatar, setAvatar] = useState<AvatarHandle | null>(null);
   const avatarRef = useRef<AvatarHandle | null>(null);
   const [videoNote, setVideoNote] = useState<string | null>(null);
 
@@ -217,7 +216,7 @@ function Page() {
                 <AvatarInterviewer
                   active={videoMode}
                   personaName={personaMeta.who}
-                  onHandle={(h) => { avatarRef.current = h; setAvatar(h); }}
+                  onHandle={(h) => { avatarRef.current = h; }}
                   onUnavailable={(reason) => setVideoNote(reason)}
                 />
               </Suspense>
