@@ -180,7 +180,7 @@ function Page() {
           </label>
 
           <button onClick={start} disabled={!jobTitle.trim()} className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
-            Start Interview with {personaMeta.who}
+            Start Interview
           </button>
         </div>
       )}
