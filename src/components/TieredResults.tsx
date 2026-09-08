@@ -59,7 +59,7 @@ export function TieredResults({
     <div className="mt-6">
       <h2 className="font-display text-2xl">Programs & employers to look at</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        Concordance partners come first. Anything marked “Not yet verified” is worth checking with your coach.
+        Anything marked “Not yet verified” is worth checking with your coach.
       </p>
       <ul className="mt-4 space-y-3">
         {ranked.map((r, i) => (

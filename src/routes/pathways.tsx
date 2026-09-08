@@ -11,9 +11,9 @@ export const Route = createFileRoute("/pathways")({
   head: () => ({
     meta: [
       { title: "Job Board — Concordance Career Navigator" },
-      { name: "description", content: "Live openings from Honest Jobs and Indeed, with Concordance partner employers listed first." },
+      { name: "description", content: "Live openings from Honest Jobs and Indeed for fair-chance job seekers." },
       { property: "og:title", content: "Job Board — Concordance Career Navigator" },
-      { property: "og:description", content: "Search real openings from Honest Jobs and Indeed, partner employers first." },
+      { property: "og:description", content: "Search real openings from Honest Jobs and Indeed." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -82,7 +82,7 @@ function Page() {
     <div className="max-w-[1200px] mx-auto px-6 section-rhythm">
       <h1 className="t-h2">Job Board</h1>
       <p className="mt-4 measure text-muted-foreground">
-        Live openings pulled from Honest Jobs and Indeed. Concordance partner employers are listed first.
+        Live openings pulled from Honest Jobs and Indeed.
       </p>
 
       <form onSubmit={go} className="mt-8 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">

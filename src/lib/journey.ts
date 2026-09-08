@@ -8,7 +8,7 @@ export type JourneyStep = {
 
 export const JOURNEY: JourneyStep[] = [
   { n: 1, key: "exploration", to: "/assessment", label: "Career Exploration", blurb: "Discover what fits your strengths, interests, and goals." },
-  { n: 2, key: "jobs", to: "/pathways", label: "Job Board", blurb: "Search live openings from Honest Jobs and Indeed, partners first." },
+  { n: 2, key: "jobs", to: "/pathways", label: "Job Board", blurb: "Search live openings from Honest Jobs and Indeed." },
   { n: 3, key: "resume", to: "/resume", label: "Build Your Resume", blurb: "Upload, build, or start from a template — then run an ATS Check." },
   { n: 4, key: "interview", to: "/mock-interview", label: "Mock Interview", blurb: "Practice out loud and get honest coaching." },
   { n: 5, key: "action-plan", to: "/action-plan", label: "Action Plan", blurb: "Lock in your 30/60/90-day plan." },
