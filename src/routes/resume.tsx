@@ -16,10 +16,15 @@ export const Route = createFileRoute("/resume")({
 
 function Page() {
   const parse = useServerFn(parseResume);
-  const generate = useServerFn(generateResume);
+  const generate = useServerFn(buildResume);
   const [resume, setResume] = useState<ResumeData>(emptyResume());
   const [busy, setBusy] = useState<string | null>(null);
   const [output, setOutput] = useState<string | null>(null);
+  const [draft, setDraft] = useState<ResumeDraft | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [acceptedEdits, setAcceptedEdits] = useState<string[]>([]);
+  const [rejectedEdits, setRejectedEdits] = useState<string[]>([]);
+  const [jobDescription, setJobDescription] = useState("");
   const [format, setFormat] = useState<"auto" | "chronological" | "functional" | "hybrid">("auto");
   const [targetRole, setTargetRole] = useState("");
 
@@ -108,16 +113,40 @@ function toBase64(buf: ArrayBuffer) {
   return btoa(bin);
 }
 
-  async function build() {
+  async function build(accepted = acceptedEdits) {
     setBusy("generate");
-    setOutput(null);
+    setAiError(null);
     try {
-      const { resume: out } = await generate({ data: { resume, targetRole, format } });
-      setOutput(out);
+      const res = await generate({
+        data: {
+          sessionId: sessionId(),
+          resume,
+          targetRole,
+          format,
+          jobDescription: jobDescription,
+          acceptedEdits: accepted,
+        },
+      });
+      if (!res.ok) {
+        setAiError(res.error);
+        return;
+      }
+      setDraft(res.data);
+      setOutput(resumeDraftToText(res.data, resume.name));
+      setRejectedEdits([]);
+    } catch {
+      setAiError("Something interrupted this. Everything you typed is still here — try again.");
     } finally {
       setBusy(null);
     }
   }
+
+  function acceptEdit(change: string) {
+    const next = [...acceptedEdits, change];
+    setAcceptedEdits(next);
+    void build(next);
+  }
+
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">

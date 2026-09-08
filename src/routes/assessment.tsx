@@ -1,9 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { generateAssessment } from "@/lib/ai.functions";
+import { matchCareers } from "@/lib/concordance-ai.functions";
+import type { CareerMatch } from "@/lib/ai-schemas";
+import { careerMatchToText } from "@/lib/ai-render";
+import { sessionId } from "@/lib/ai-session";
+import { AiErrorNotice } from "@/components/AiErrorNotice";
 import { saveAssessment } from "@/lib/resume-store";
-import { Markdown } from "@/components/Markdown";
+import { CareerMatchResults } from "@/components/CareerMatchResults";
 import { downloadTextAsPdf, downloadDocx } from "@/lib/pdf";
 import { Download, Loader2 } from "lucide-react";
 import { PATHWAY_OPTIONS, RELATED_FIELD_IDS, RELATED_Q_FUTURE, RELATED_Q_INVEST, RELATED_Q_PATHWAY } from "@/data/curriculum";
@@ -24,8 +28,10 @@ const INTERESTS = [
 ];
 
 function Page() {
-  const run = useServerFn(generateAssessment);
+  const run = useServerFn(matchCareers);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [match, setMatch] = useState<CareerMatch | null>(null);
   const [report, setReport] = useState<string | null>(null);
   const [form, setForm] = useState({
     pastJobs: "",
@@ -47,15 +53,43 @@ function Page() {
 
   async function submit() {
     setBusy(true);
+    setError(null);
     setReport(null);
+    setMatch(null);
     try {
-      const { report } = await run({ data: { answers: form } });
-      setReport(report);
-      saveAssessment(report);
+      const res = await run({
+        data: {
+          sessionId: sessionId(),
+          tally: {},
+          interests: form.interests,
+          strengths: form.enjoyedTasks ? [form.enjoyedTasks] : [],
+          values: form.longTerm ? [form.longTerm] : [],
+          education: form.education,
+          workExperience: form.pastJobs ? form.pastJobs.split(/[\n;]+/).map((s) => s.trim()).filter(Boolean) : [],
+          notes: [
+            form.transportation && `Transportation: ${form.transportation}`,
+            form.license && `Driver's license: ${form.license}`,
+            form.income && `Income they're aiming for: ${form.income}`,
+          ]
+            .filter(Boolean)
+            .join(". "),
+        },
+      });
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setMatch(res.data);
+      const text = careerMatchToText(res.data);
+      setReport(text);
+      saveAssessment(text);
+    } catch {
+      setError("Something interrupted this. Your answers are still here — try again.");
     } finally {
       setBusy(false);
     }
   }
+
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
@@ -132,20 +166,23 @@ function Page() {
         </div>
       )}
 
-      {report && (
-        <div className="mt-8 bg-card border border-border rounded-xl p-6">
-          <div className="flex flex-wrap gap-2 mb-4 justify-end">
+      {error && <AiErrorNotice message={error} onRetry={submit} />}
+
+      {match && report && (
+        <div className="mt-8">
+          <div className="flex flex-wrap gap-2 justify-end">
             <button onClick={() => downloadTextAsPdf("career-assessment.pdf", "Career Assessment Report", report)} className={btn}>
               <Download className="w-4 h-4" /> PDF
             </button>
             <button onClick={() => downloadDocx("career-assessment.doc", "Career Assessment", report)} className={btn}>
               <Download className="w-4 h-4" /> Word
             </button>
-            <button onClick={() => setReport(null)} className={btnAlt}>Restart</button>
+            <button onClick={() => { setReport(null); setMatch(null); }} className={btnAlt}>Restart</button>
           </div>
-          <Markdown>{report}</Markdown>
+          <CareerMatchResults match={match} />
         </div>
       )}
+
 
       <RelatedQuestions />
     </div>
