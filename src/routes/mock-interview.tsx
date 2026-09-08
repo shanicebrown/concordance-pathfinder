@@ -183,7 +183,7 @@ function Page() {
     } finally { setBusy(null); }
   }
 
-  useEffect(() => () => { window.speechSynthesis?.cancel(); recRef.current?.stop?.(); }, []);
+  useEffect(() => () => { window.speechSynthesis?.cancel(); audioRef.current?.pause(); recRef.current?.stop?.(); }, []);
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
