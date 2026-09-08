@@ -14,12 +14,7 @@ export type ResearchOption = {
 };
 
 export function TierBadge({ tier }: { tier: Tier }) {
-  if (tier === 1)
-    return (
-      <span className="shrink-0 border border-primary/40 bg-secondary px-2 py-0.5 text-[11px] uppercase tracking-[0.08em] text-primary">
-        Concordance Partner
-      </span>
-    );
+  // Concordance does not claim official partnerships — tier 1 renders no badge.
   if (tier === 3)
     return (
       <span className="shrink-0 border border-rule px-2 py-0.5 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
@@ -64,7 +59,7 @@ export function TieredResults({
     <div className="mt-6">
       <h2 className="font-display text-2xl">Programs & employers to look at</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        Concordance partners come first. Anything marked “Not yet verified” is worth checking with your coach.
+        Anything marked “Not yet verified” is worth checking with your coach.
       </p>
       <ul className="mt-4 space-y-3">
         {ranked.map((r, i) => (
