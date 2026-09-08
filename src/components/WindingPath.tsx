@@ -24,7 +24,7 @@ function stateFor(n: number, done: Set<number>, current: number): State {
 
 function nodeClasses(state: State) {
   if (state === "current")
-    return "bg-cta text-primary-foreground border-cta shadow-[0_8px_0_0_var(--purple-700)] -translate-y-1";
+    return "border-[var(--cta)] bg-[var(--cta)] text-white shadow-[0_8px_0_0_var(--purple-700)] -translate-y-1";
   if (state === "done")
     return "bg-muted text-muted-foreground border-border shadow-[inset_0_3px_6px_rgba(0,0,0,0.18)] translate-y-1";
   return "bg-card text-muted-foreground border-border shadow-[0_6px_0_0_var(--border)]";
@@ -45,16 +45,18 @@ export function WindingPath({ done, current }: { done: Set<number>; current: num
       <div className="relative hidden lg:block">
         <svg viewBox="0 0 1000 460" className="w-full" role="img" aria-label="Your career path">
           <path d={ROAD} fill="none" stroke="var(--border)" strokeWidth="34" strokeLinecap="round" />
-          <path
-            d={ROAD}
-            pathLength={1}
-            fill="none"
-            stroke="var(--primary)"
-            strokeWidth="34"
-            strokeLinecap="round"
-            strokeDasharray={`${travelled} 1`}
-            style={{ transition: "stroke-dasharray 150ms ease-out" }}
-          />
+          {travelled > 0 && (
+            <path
+              d={ROAD}
+              pathLength={1}
+              fill="none"
+              stroke="var(--primary)"
+              strokeWidth="34"
+              strokeLinecap="round"
+              strokeDasharray={`${travelled} 1`}
+              style={{ transition: "stroke-dasharray 150ms ease-out" }}
+            />
+          )}
           <path
             d={ROAD}
             fill="none"
@@ -89,7 +91,7 @@ export function WindingPath({ done, current }: { done: Set<number>; current: num
                     <Lock className="h-5 w-5" />
                   )}
                 </Link>
-                <div className={`w-44 text-center ${above ? "mb-3" : "mt-3"}`}>
+                <div className={`w-44 text-center ${above ? "mb-4" : "mt-4"}`}>
                   {state === "current" && (
                     <div className="t-label text-[11px] text-cta">You are here</div>
                   )}
