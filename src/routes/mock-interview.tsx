@@ -41,6 +41,20 @@ const STYLES = [
 
 const INTERVIEWER = { name: "Concordance Interviewer", who: "Interviewer" };
 
+const VOICES = [
+  { id: "EXAVITQu4vr4xnSDxMaL", label: "Sarah — warm, friendly (default)" },
+  { id: "FGY2WhTYpPnrIDTdsKH5", label: "Laura — upbeat, approachable" },
+  { id: "Xb7hH8MSUJpSbSDYk0k2", label: "Alice — clear, professional" },
+  { id: "cgSgspJ2msm6clMCkdW9", label: "Jessica — calm, steady" },
+  { id: "pFZP5JQG7iQjIQuC4Bku", label: "Lily — soft, gentle" },
+  { id: "JBFqnCBsd6RMkjVDRZzb", label: "George — deep, formal" },
+  { id: "nPczCjzI2devNBz1zQrb", label: "Brian — confident, corporate" },
+  { id: "cjVigY5qzO86Huf0OWal", label: "Eric — friendly, conversational" },
+  { id: "onwK4e9ZLuTAKqWW03F9", label: "Daniel — authoritative, news-anchor" },
+  { id: "iP95p4xoKVk53GoZ742B", label: "Chris — casual, relaxed" },
+];
+
+
 function Page() {
   const turnFn = useServerFn(interviewQuestion);
   const fbFn = useServerFn(interviewFeedback);
@@ -72,6 +86,8 @@ function Page() {
   const [videoMode, setVideoMode] = useState(false);
   const avatarRef = useRef<AvatarHandle | null>(null);
   const [videoNote, setVideoNote] = useState<string | null>(null);
+  const [voiceId, setVoiceId] = useState(VOICES[0].id);
+
 
   function browserSpeak(text: string) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -90,7 +106,7 @@ function Page() {
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     audioRef.current?.pause();
     try {
-      const res = await ttsFn({ data: { text } });
+      const res = await ttsFn({ data: { text, voiceId } });
       if (res.ok && res.audio) {
         const audio = new Audio(`data:audio/mpeg;base64,${res.audio}`);
         audioRef.current = audio;
@@ -215,6 +231,22 @@ function Page() {
               <option value="">Select…</option>
               {CAREER_FIELDS.map((f) => <option key={f.name}>{f.name}</option>)}
             </select>
+          </Field>
+
+          <Field label="Interviewer voice">
+            <select className={inp} value={voiceId} onChange={(e) => setVoiceId(e.target.value)}>
+              {VOICES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+            </select>
+            <div className="mt-2 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => speak("Hi, thanks for coming in today. Tell me a little about yourself.")}
+                className="rounded-full border border-border px-4 py-1.5 text-xs font-medium hover:bg-muted transition-colors"
+              >
+                Hear this voice
+              </button>
+              <span className="text-xs text-muted-foreground">Used when the interviewer speaks out loud.</span>
+            </div>
           </Field>
 
           <Field label="Paste the job description (optional)">
