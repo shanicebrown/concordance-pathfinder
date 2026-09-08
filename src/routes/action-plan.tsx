@@ -5,7 +5,7 @@ import { researchOptions, explainPlanNarrative } from "@/lib/ai.functions";
 import { buildCareerPlan } from "@/lib/concordance-ai.functions";
 import { careerPlanToText } from "@/lib/ai-render";
 import { sessionId } from "@/lib/ai-session";
-import { loadWorkbook } from "@/lib/workbookStore";
+import { exportData as loadWorkbook } from "@/lib/workbookStore";
 import { AiErrorNotice } from "@/components/AiErrorNotice";
 import { loadAssessment, loadResume } from "@/lib/resume-store";
 import { loadPrep, loadActionPlan, saveActionPlan } from "@/lib/prep-store";
