@@ -24,6 +24,7 @@ import {
 import { SCHEDULE, WORKBOOK_SECTIONS, type SectionId } from "@/data/curriculum";
 import { answeredCount, sectionStatus, totalInputs, useWorkbook } from "@/lib/workbookStore";
 import { downloadBlankWorkbookPdf, downloadWorkbookPdf } from "@/lib/workbook-pdf";
+import blankWorkbookAsset from "@/assets/concordance-career-exploration-workbook.pdf.asset.json";
 
 export const Route = createFileRoute("/workbook")({
   head: () => ({
@@ -44,8 +45,8 @@ export const Route = createFileRoute("/workbook")({
 
 type View = { kind: "landing" } | { kind: "section"; id: SectionId; page: number };
 
-/** Official 48-page workbook PDF, dropped into /public by Concordance. */
-const BLANK_WORKBOOK_URL = "/concordance-career-exploration-workbook.pdf";
+/** Official 48-page workbook PDF hosted as a Lovable Asset. */
+const BLANK_WORKBOOK_URL = blankWorkbookAsset.url;
 
 /** Serve the official static PDF; fall back to generated blank pages if it isn't uploaded yet. */
 async function downloadBlankWorkbook() {
