@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { generateResume, parseResume } from "@/lib/ai.functions";
+import { parseResume } from "@/lib/ai.functions";
+import { buildResume } from "@/lib/concordance-ai.functions";
+import type { ResumeDraft } from "@/lib/ai-schemas";
+import { resumeDraftToText } from "@/lib/ai-render";
+import { sessionId } from "@/lib/ai-session";
+import { AiErrorNotice } from "@/components/AiErrorNotice";
 import { emptyResume, loadResume, saveResume, type ResumeData } from "@/lib/resume-store";
 import { Markdown } from "@/components/Markdown";
 import { downloadDocx, downloadTextAsPdf } from "@/lib/pdf";
