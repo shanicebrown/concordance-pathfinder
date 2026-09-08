@@ -24,6 +24,7 @@ import {
 import { SCHEDULE, WORKBOOK_SECTIONS, type SectionId } from "@/data/curriculum";
 import { answeredCount, sectionStatus, totalInputs, useWorkbook } from "@/lib/workbookStore";
 import { downloadBlankWorkbookPdf, downloadWorkbookPdf } from "@/lib/workbook-pdf";
+import blankWorkbookAsset from "@/assets/concordance-career-exploration-workbook.pdf.asset.json";
 
 export const Route = createFileRoute("/workbook")({
   head: () => ({
