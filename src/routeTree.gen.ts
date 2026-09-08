@@ -15,9 +15,9 @@ import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as PromptLibraryRouteImport } from './routes/prompt-library'
 import { Route as PromptBuilderRouteImport } from './routes/prompt-builder'
-import { Route as PathwaysRouteImport } from './routes/pathways'
 import { Route as MockInterviewRouteImport } from './routes/mock-interview'
 import { Route as JobMatchRouteImport } from './routes/job-match'
+import { Route as JobBoardRouteImport } from './routes/job-board'
 import { Route as CoverLetterRouteImport } from './routes/cover-letter'
 import { Route as CareerPlanRouteImport } from './routes/career-plan'
 import { Route as CareerExplorationRouteImport } from './routes/career-exploration'
@@ -61,11 +61,6 @@ const PromptBuilderRoute = PromptBuilderRouteImport.update({
   path: '/prompt-builder',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PathwaysRoute = PathwaysRouteImport.update({
-  id: '/pathways',
-  path: '/pathways',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const MockInterviewRoute = MockInterviewRouteImport.update({
   id: '/mock-interview',
   path: '/mock-interview',
@@ -74,6 +69,11 @@ const MockInterviewRoute = MockInterviewRouteImport.update({
 const JobMatchRoute = JobMatchRouteImport.update({
   id: '/job-match',
   path: '/job-match',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobBoardRoute = JobBoardRouteImport.update({
+  id: '/job-board',
+  path: '/job-board',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CoverLetterRoute = CoverLetterRouteImport.update({
@@ -144,9 +144,9 @@ export interface FileRoutesByFullPath {
   '/career-exploration': typeof CareerExplorationRoute
   '/career-plan': typeof CareerPlanRoute
   '/cover-letter': typeof CoverLetterRoute
+  '/job-board': typeof JobBoardRoute
   '/job-match': typeof JobMatchRoute
   '/mock-interview': typeof MockInterviewRoute
-  '/pathways': typeof PathwaysRoute
   '/prompt-builder': typeof PromptBuilderRoute
   '/prompt-library': typeof PromptLibraryRoute
   '/resources': typeof ResourcesRoute
@@ -166,9 +166,9 @@ export interface FileRoutesByTo {
   '/career-exploration': typeof CareerExplorationRoute
   '/career-plan': typeof CareerPlanRoute
   '/cover-letter': typeof CoverLetterRoute
+  '/job-board': typeof JobBoardRoute
   '/job-match': typeof JobMatchRoute
   '/mock-interview': typeof MockInterviewRoute
-  '/pathways': typeof PathwaysRoute
   '/prompt-builder': typeof PromptBuilderRoute
   '/prompt-library': typeof PromptLibraryRoute
   '/resources': typeof ResourcesRoute
@@ -190,9 +190,9 @@ export interface FileRoutesById {
   '/career-exploration': typeof CareerExplorationRoute
   '/career-plan': typeof CareerPlanRoute
   '/cover-letter': typeof CoverLetterRoute
+  '/job-board': typeof JobBoardRoute
   '/job-match': typeof JobMatchRoute
   '/mock-interview': typeof MockInterviewRoute
-  '/pathways': typeof PathwaysRoute
   '/prompt-builder': typeof PromptBuilderRoute
   '/prompt-library': typeof PromptLibraryRoute
   '/resources': typeof ResourcesRoute
@@ -214,9 +214,9 @@ export interface FileRouteTypes {
     | '/career-exploration'
     | '/career-plan'
     | '/cover-letter'
+    | '/job-board'
     | '/job-match'
     | '/mock-interview'
-    | '/pathways'
     | '/prompt-builder'
     | '/prompt-library'
     | '/resources'
@@ -236,9 +236,9 @@ export interface FileRouteTypes {
     | '/career-exploration'
     | '/career-plan'
     | '/cover-letter'
+    | '/job-board'
     | '/job-match'
     | '/mock-interview'
-    | '/pathways'
     | '/prompt-builder'
     | '/prompt-library'
     | '/resources'
@@ -259,9 +259,9 @@ export interface FileRouteTypes {
     | '/career-exploration'
     | '/career-plan'
     | '/cover-letter'
+    | '/job-board'
     | '/job-match'
     | '/mock-interview'
-    | '/pathways'
     | '/prompt-builder'
     | '/prompt-library'
     | '/resources'
@@ -283,9 +283,9 @@ export interface RootRouteChildren {
   CareerExplorationRoute: typeof CareerExplorationRoute
   CareerPlanRoute: typeof CareerPlanRoute
   CoverLetterRoute: typeof CoverLetterRoute
+  JobBoardRoute: typeof JobBoardRoute
   JobMatchRoute: typeof JobMatchRoute
   MockInterviewRoute: typeof MockInterviewRoute
-  PathwaysRoute: typeof PathwaysRoute
   PromptBuilderRoute: typeof PromptBuilderRoute
   PromptLibraryRoute: typeof PromptLibraryRoute
   ResourcesRoute: typeof ResourcesRoute
@@ -339,13 +339,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PromptBuilderRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pathways': {
-      id: '/pathways'
-      path: '/pathways'
-      fullPath: '/pathways'
-      preLoaderRoute: typeof PathwaysRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/mock-interview': {
       id: '/mock-interview'
       path: '/mock-interview'
@@ -358,6 +351,13 @@ declare module '@tanstack/react-router' {
       path: '/job-match'
       fullPath: '/job-match'
       preLoaderRoute: typeof JobMatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/job-board': {
+      id: '/job-board'
+      path: '/job-board'
+      fullPath: '/job-board'
+      preLoaderRoute: typeof JobBoardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cover-letter': {
@@ -471,9 +471,9 @@ const rootRouteChildren: RootRouteChildren = {
   CareerExplorationRoute: CareerExplorationRoute,
   CareerPlanRoute: CareerPlanRoute,
   CoverLetterRoute: CoverLetterRoute,
+  JobBoardRoute: JobBoardRoute,
   JobMatchRoute: JobMatchRoute,
   MockInterviewRoute: MockInterviewRoute,
-  PathwaysRoute: PathwaysRoute,
   PromptBuilderRoute: PromptBuilderRoute,
   PromptLibraryRoute: PromptLibraryRoute,
   ResourcesRoute: ResourcesRoute,
