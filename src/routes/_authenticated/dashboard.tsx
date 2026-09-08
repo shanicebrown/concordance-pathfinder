@@ -47,7 +47,7 @@ function Page() {
   }, [user]);
 
   const done = new Set(rows.filter((r) => r.status === "complete").map((r) => r.step_number));
-  const started = new Set(rows.map((r) => r.step_number));
+  
   const current = JOURNEY.find((s) => !done.has(s.n)) ?? JOURNEY[JOURNEY.length - 1]!;
   const category = rows.find((r) => r.category)?.category ?? null;
 
