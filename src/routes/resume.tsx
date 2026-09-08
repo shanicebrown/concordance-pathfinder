@@ -239,7 +239,7 @@ function toBase64(buf: ArrayBuffer) {
           <TaCsv label="Skills (comma separated)" value={resume.skills || []} on={(v) => update("skills", v)} placeholder="Forklift operation, OSHA 10, inventory counts, team communication" />
           <TaCsv label="Certifications & Licenses (comma separated)" value={resume.certifications || []} on={(v) => update("certifications", v)} placeholder="OSHA 10, CDL Class A, ServSafe" />
 
-          <button onClick={build} disabled={busy === "generate"} className="w-full inline-flex justify-center items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
+          <button onClick={() => build()} disabled={busy === "generate"} className="w-full inline-flex justify-center items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
             {busy === "generate" && <Loader2 className="w-4 h-4 animate-spin" />}
             {busy === "generate" ? "Writing your resume…" : "Generate AI Resume"}
           </button>

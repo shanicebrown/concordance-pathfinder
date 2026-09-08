@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { buildCoverLetter } from "@/lib/concordance-ai.functions";
-import type { CoverLetter } from "@/lib/ai-schemas";
+import { buildCoverLetterDraft } from "@/lib/concordance-ai.functions";
+import type { CoverLetterDraft } from "@/lib/ai-schemas";
 import { sessionId } from "@/lib/ai-session";
 import { AiErrorNotice } from "@/components/AiErrorNotice";
 import type { ResumeData } from "@/lib/resume-store";
@@ -17,7 +17,7 @@ export function CoverLetterOffer({ resume }: { resume: ResumeData }) {
   const run = useServerFn(buildCoverLetter);
   const [target, setTarget] = useState<JobTarget | null>(null);
   const [letter, setLetter] = useState<string | null>(null);
-  const [extras, setExtras] = useState<CoverLetter | null>(null);
+  const [extras, setExtras] = useState<CoverLetterDraft | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
