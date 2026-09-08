@@ -13,6 +13,8 @@ import { downloadDocx, downloadTextAsPdf } from "@/lib/pdf";
 import { CoverLetterOffer } from "@/components/CoverLetterOffer";
 import { Download, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { get as getWorkbook } from "@/lib/workbookStore";
+import { loadJobTarget } from "@/lib/prep-store";
+
 
 export const Route = createFileRoute("/resume")({
   head: () => ({ meta: [{ title: "Resume Builder — Concordance" }] }),
@@ -38,6 +40,15 @@ function Page() {
   useEffect(() => {
     const saved = loadResume();
     if (saved) setResume(saved);
+
+    // A job saved on the Job Board becomes the posting this resume speaks to.
+    const target = loadJobTarget();
+    if (target) {
+      setTargetRole((t) => t || target.jobTitle);
+      setJobDescription((d) => d || target.jobDescription);
+    }
+
+
 
     // Offer — never force — the education and experience typed in the workbook.
     const wb = getWorkbook();
