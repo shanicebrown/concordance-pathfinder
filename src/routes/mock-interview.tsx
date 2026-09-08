@@ -43,6 +43,9 @@ function Page() {
   const turnFn = useServerFn(interviewQuestion);
   const fbFn = useServerFn(interviewFeedback);
   const scoreFn = useServerFn(interviewScorecard);
+  const ttsFn = useServerFn(speakText);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
 
   const [jobTitle, setJobTitle] = useState("");
   const [industry, setIndustry] = useState("");
