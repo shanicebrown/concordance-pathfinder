@@ -77,11 +77,11 @@ export function WindingPath({ done, current }: { done: Set<number>; current: num
               className="absolute -translate-x-1/2 -translate-y-1/2"
               style={{ left: `${(p.x / 1000) * 100}%`, top: `${(p.y / 460) * 100}%` }}
             >
-              <div className={`relative flex flex-col items-center ${above ? "flex-col-reverse" : ""}`}>
+              <div className={`group relative flex flex-col items-center ${above ? "flex-col-reverse" : ""}`}>
                 <Link
                   to={s.to}
                   aria-label={`Step ${s.n}: ${s.label}`}
-                  className={`grid h-16 w-16 place-items-center rounded-full border-2 text-lg font-semibold transition-transform duration-150 hover:-translate-y-1 ${nodeClasses(state)}`}
+                  className={`relative grid h-16 w-16 place-items-center rounded-full border-2 text-lg font-semibold transition-transform duration-150 hover:-translate-y-1 ${nodeClasses(state)}`}
                 >
                   {state === "done" ? (
                     <Check className="h-6 w-6" />
@@ -91,6 +91,29 @@ export function WindingPath({ done, current }: { done: Set<number>; current: num
                     <Lock className="h-5 w-5" />
                   )}
                 </Link>
+
+                {/* Locked-stop preview tooltip */}
+                {state === "locked" && (
+                  <div
+                    className={`pointer-events-none absolute left-1/2 z-20 w-56 -translate-x-1/2 rounded-lg border bg-card p-3 text-left opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 ${
+                      above ? "bottom-full mb-3" : "top-full mt-3"
+                    }`}
+                  >
+                    <div className="t-label mb-1 text-[11px] text-cta">Coming up</div>
+                    <div className="text-sm font-semibold">{s.label}</div>
+                    <div className="text-sm text-muted-foreground">{s.blurb}</div>
+                    <div className="mt-2 text-xs text-muted-foreground">
+                      Complete Step {s.n - 1} to unlock.
+                    </div>
+                    <div
+                      className={`absolute left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border bg-card ${
+                        above ? "bottom-[-5px] border-b-0 border-l-0" : "top-[-5px] border-r-0 border-t-0"
+                      }`}
+                      aria-hidden
+                    />
+                  </div>
+                )}
+
                 <div className={`w-44 text-center ${above ? "mb-4" : "mt-4"}`}>
                   {state === "current" && (
                     <div className="t-label text-[11px] text-cta">You are here</div>
