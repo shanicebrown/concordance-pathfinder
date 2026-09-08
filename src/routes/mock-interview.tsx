@@ -86,6 +86,8 @@ function Page() {
   const [videoMode, setVideoMode] = useState(false);
   const avatarRef = useRef<AvatarHandle | null>(null);
   const [videoNote, setVideoNote] = useState<string | null>(null);
+  const [voiceId, setVoiceId] = useState(VOICES[0].id);
+
 
   function browserSpeak(text: string) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
