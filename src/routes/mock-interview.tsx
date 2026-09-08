@@ -106,7 +106,7 @@ function Page() {
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     audioRef.current?.pause();
     try {
-      const res = await ttsFn({ data: { text } });
+      const res = await ttsFn({ data: { text, voiceId } });
       if (res.ok && res.audio) {
         const audio = new Audio(`data:audio/mpeg;base64,${res.audio}`);
         audioRef.current = audio;
