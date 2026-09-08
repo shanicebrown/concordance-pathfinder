@@ -1,37 +1,40 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ExternalLink, MapPin, GraduationCap, Briefcase, Globe } from "lucide-react";
 import { useState } from "react";
-import { classifyTier, rankByTier, TIER3_COPY } from "@/lib/tiers";
-import { TierBadge } from "@/components/TieredResults";
 
 export const Route = createFileRoute("/resources")({
   head: () => ({
     meta: [
-      { title: "Resources & Partner Programs — Concordance" },
-      { name: "description", content: "Trusted partner programs, fair-chance employers, training, apprenticeships, and online learning for reentry and career growth." },
+      { title: "Resources & Programs — Concordance" },
+      { name: "description", content: "Programs, fair-chance employers, training, apprenticeships, and online learning for reentry and career growth." },
     ],
   }),
   component: Page,
 });
 
-type R = { name: string; desc: string; url?: string; contact?: string; cert?: boolean; note?: string };
+/**
+ * `askCoach` marks a listing where Concordance has a named relationship.
+ * Individual staff names, emails, phones, and titles are intentionally NOT
+ * stored or rendered on this participant-facing page.
+ */
+type R = { name: string; desc: string; url?: string; phone?: string; askCoach?: boolean; cert?: boolean; note?: string };
 type Cat = { name: string; items: R[] };
 type Region = { id: string; label: string; icon: React.ReactNode; intro: string; cats: Cat[] };
 
 const MISSOURI: Cat[] = [
   { name: "Community & Technical Colleges", items: [
-    { name: "St. Louis Community College — HAZMAT / CDL Class B", desc: "Free felony-friendly program offered ~twice a year. Requires info session, drug test, license, GED/HiSET, and court release form.", contact: "Michael Anderson · canderson340@stlcc.edu", cert: true },
-    { name: "St. Louis Community College — Environmental Remediation Tech", desc: "Free felony-friendly program. Requires info session, drug test, license, GED/HiSET, and court release form.", contact: "Michael Anderson · canderson340@stlcc.edu", cert: true },
-    { name: "St. Louis Community College — CDL Class A (Forest Park)", desc: "Tuition, DOT physical & medical fees covered by ARPA grant for qualifying MO residents. Self-pay $6,175. Must have CDL-A learner's permit.", contact: "Bahi Talundzic · italundzic@stlcc.edu", cert: true },
-    { name: "St. Louis Community College — HiSET Education Classes", desc: "Free HiSET (high school equivalency) classes.", contact: "Lesley D. English-Abram · labram@stlcc.edu", cert: true },
-    { name: "St. Charles Community College — HiSET Education", desc: "Free HiSET prep classes.", contact: "Mandy Rose · arose@stchas.edu", cert: true },
+    { name: "St. Louis Community College — HAZMAT / CDL Class B", desc: "Free felony-friendly program offered ~twice a year. Requires info session, drug test, license, GED/HiSET, and court release form.", url: "https://stlcc.edu/", askCoach: true, cert: true },
+    { name: "St. Louis Community College — Environmental Remediation Tech", desc: "Free felony-friendly program. Requires info session, drug test, license, GED/HiSET, and court release form.", url: "https://stlcc.edu/", askCoach: true, cert: true },
+    { name: "St. Louis Community College — CDL Class A (Forest Park)", desc: "Tuition, DOT physical & medical fees covered by ARPA grant for qualifying MO residents. Self-pay $6,175. Must have CDL-A learner's permit.", url: "https://stlcc.edu/", askCoach: true, cert: true },
+    { name: "St. Louis Community College — HiSET Education Classes", desc: "Free HiSET (high school equivalency) classes.", url: "https://stlcc.edu/", askCoach: true, cert: true },
+    { name: "St. Charles Community College — HiSET Education", desc: "Free HiSET prep classes.", url: "https://www.stchas.edu/", askCoach: true, cert: true },
   ]},
   { name: "Training & Certifications", items: [
-    { name: "160 Driving Academy — CDL Class A", desc: "Private CDL Class A training program.", contact: "Sara Watson · swatson@160drivingacademy.com", cert: true },
-    { name: "Missouri Credentialing Board — Peer Support Specialist", desc: "Certification track for Peer Support Specialist and related credentials.", contact: "Kimberly Crouch · kimberly.crouch@missouricb.com", cert: true },
+    { name: "160 Driving Academy — CDL Class A", desc: "Private CDL Class A training program.", url: "https://www.160drivingacademy.com/", askCoach: true, cert: true },
+    { name: "Missouri Credentialing Board — Peer Support Specialist", desc: "Certification track for Peer Support Specialist and related credentials.", url: "https://missouricb.com/", askCoach: true, cert: true },
   ]},
   { name: "Entrepreneurship", items: [
-    { name: "Small Business Development Center (STL Partnership)", desc: "No-cost/low-cost workshops and business counseling.", contact: "Colleen Mulvihill · cmulvihill@stlpartnership.com" },
+    { name: "Small Business Development Center (STL Partnership)", desc: "No-cost/low-cost workshops and business counseling.", url: "https://stlpartnership.com/", askCoach: true },
     { name: "St. Louis Small Business Empowerment Center", desc: "Coaching, networking, and access to financial support for new entrepreneurs." },
   ]},
   { name: "Online Hub", items: [
@@ -71,31 +74,30 @@ const VIRGINIA: Cat[] = [
 
 const SOUTH_CAROLINA: Cat[] = [
   { name: "Workforce & Employment", items: [
-    { name: "SC DEW — Back to Work Program", desc: "South Carolina Department of Employment & Workforce reentry employment program.", contact: "Frank Floyd" },
-    { name: "SC DEW — Rural Outreach", desc: "Employment services, job fairs, and hiring events for rural communities.", contact: "Mary Baker, Nicole Plata" },
-    { name: "SC DEW — Regional Business Consultant", desc: "Employer engagement and workforce connections.", contact: "John Wade" },
-    { name: "SC Works — Greater Upstate", desc: "Employment services, Hot Jobs, WOTC, Federal Bonding.", contact: "Kayla Kirby", cert: true },
-    { name: "SC Works — Greenville", desc: "Employment services, Hot Jobs, WOTC, Federal Bonding.", contact: "Jessica Farley", cert: true },
-    { name: "DSS — SNAP to Work Program", desc: "Workforce engagement tied to SNAP benefits." },
+    { name: "SC Dept. of Employment & Workforce — Back to Work", desc: "State reentry employment program.", url: "https://dew.sc.gov/", askCoach: true },
+    { name: "SC Dept. of Employment & Workforce — Rural Outreach", desc: "Employment services, job fairs, and hiring events for rural communities.", url: "https://dew.sc.gov/", askCoach: true },
+    { name: "SC Dept. of Employment & Workforce — Business Services", desc: "Employer engagement and workforce connections.", url: "https://dew.sc.gov/", askCoach: true },
+    { name: "SC Works — Greater Upstate", desc: "Employment services, Hot Jobs, WOTC, Federal Bonding.", url: "https://scworks.org/", askCoach: true, cert: true },
+    { name: "SC Works — Greenville", desc: "Employment services, Hot Jobs, WOTC, Federal Bonding.", url: "https://scworks.org/", askCoach: true, cert: true },
+    { name: "SC DSS — SNAP to Work Program", desc: "Workforce engagement tied to SNAP benefits.", url: "https://dss.sc.gov/" },
   ]},
   { name: "Training, Education & Apprenticeships", items: [
-    { name: "Spartanburg Community College", desc: "Community college programs and certifications.", contact: "Mary Beth Walters", cert: true },
-    { name: "Greenville Technical College", desc: "Technical certifications and degree programs.", contact: "Larry Miller", cert: true },
-    { name: "Goodwill (Upstate SC)", desc: "Job training, certifications, job fairs.", contact: "Tracy Bledsoe, Melissa Cheek", cert: true },
-    { name: "Apprenticeship Carolina", desc: "Registered apprenticeships across South Carolina.", contact: "Kathy Dickson, Larry Roberson", cert: true },
-    { name: "Greenville Literacy", desc: "Adult literacy and education support.", contact: "Louisa Harris", cert: true },
-    { name: "Eckerd Connects", desc: "Workforce and reentry services.", contact: "Nyroba Leamon", cert: true },
+    { name: "Spartanburg Community College", desc: "Community college programs and certifications.", url: "https://www.sccsc.edu/", askCoach: true, cert: true },
+    { name: "Greenville Technical College", desc: "Technical certifications and degree programs.", url: "https://www.gvltec.edu/", askCoach: true, cert: true },
+    { name: "Goodwill Industries of Upstate / Midlands SC", desc: "Job training, certifications, job fairs.", url: "https://www.goodwillsc.org/", askCoach: true, cert: true },
+    { name: "Apprenticeship Carolina", desc: "Registered apprenticeships across South Carolina.", url: "https://www.apprenticeshipcarolina.com/", askCoach: true, cert: true },
+    { name: "Greenville Literacy Association", desc: "Adult literacy, GED prep, and education support.", url: "https://greenvilleliteracy.org/", askCoach: true, cert: true },
+    { name: "Eckerd Connects", desc: "Workforce and reentry services.", url: "https://eckerd.org/", askCoach: true, cert: true },
   ]},
   { name: "Support Services", items: [
-    { name: "SC Vocational Rehabilitation", desc: "Back to Work, support services, Social Security benefits support.", contact: "Jennie Thomas" },
-    { name: "Greenville Human Relations — Financial Literacy", desc: "Financial literacy programming.", contact: "Bradley Robinson" },
+    { name: "SC Vocational Rehabilitation Department", desc: "Back to Work, support services, Social Security benefits support.", url: "https://scvrd.net/", askCoach: true },
+    { name: "Greenville Human Relations Commission", desc: "Financial literacy programming and community support.", url: "https://www.greenvillesc.gov/", askCoach: true },
   ]},
 ];
 
 const ONLINE: Cat[] = [
   { name: "Reentry Support", items: [
     { name: "National Reentry Resource Center", desc: "Webinars, articles, and tools to advance reentry knowledge and practice.", url: "https://nationalreentryresourcecenter.org/" },
-    { name: "Reentry Academy 101 (YouTube)", desc: "Podcast exploring rebuilding life after incarceration — trials, triumphs, lessons.", url: "https://www.youtube.com/@ReentryAcademy" },
     { name: "Prison Fellowship", desc: "Reentry support and employer connections.", url: "https://www.prisonfellowship.org/" },
   ]},
   { name: "Tech & Digital Skills", items: [
@@ -134,14 +136,14 @@ const ONLINE: Cat[] = [
 ];
 
 const REGIONS: Region[] = [
-  { id: "online", label: "National / Online", icon: <Globe className="w-4 h-4" />, intro: "Free programs, certifications, and tools you can access from anywhere.", cats: ONLINE },
-  { id: "mo", label: "Missouri", icon: <MapPin className="w-4 h-4" />, intro: "Concordance partner programs in the St. Louis region.", cats: MISSOURI },
-  { id: "va", label: "Virginia", icon: <MapPin className="w-4 h-4" />, intro: "Concordance partner programs in the Richmond / Capital region.", cats: VIRGINIA },
-  { id: "sc", label: "South Carolina", icon: <MapPin className="w-4 h-4" />, intro: "Concordance partner programs in the Upstate / Greenville region.", cats: SOUTH_CAROLINA },
+  { id: "general", label: "General resources", icon: <Globe className="w-4 h-4" />, intro: "Free programs, certifications, and tools you can use from anywhere — these apply to every Concordance location.", cats: ONLINE },
+  { id: "mo", label: "Missouri — St. Louis", icon: <MapPin className="w-4 h-4" />, intro: "Programs Concordance refers participants to in the St. Louis region.", cats: MISSOURI },
+  { id: "rva", label: "RVA — Richmond, Virginia", icon: <MapPin className="w-4 h-4" />, intro: "Programs Concordance refers participants to in the Richmond / Capital region.", cats: VIRGINIA },
+  { id: "gsp", label: "GSP — Greenville-Spartanburg, South Carolina", icon: <MapPin className="w-4 h-4" />, intro: "Programs Concordance refers participants to in the Upstate / Greenville-Spartanburg region.", cats: SOUTH_CAROLINA },
 ];
 
 function Page() {
-  const [active, setActive] = useState<string>("online");
+  const [active, setActive] = useState<string>("general");
   const region = REGIONS.find((r) => r.id === active)!;
 
   return (
@@ -151,8 +153,8 @@ function Page() {
           <Briefcase className="w-6 h-6" />
         </div>
         <div>
-          <h1 className="text-3xl font-bold">Resources & Partner Programs</h1>
-          <p className="text-muted-foreground mt-1 max-w-3xl">Vetted programs, fair-chance employers, training, and online learning — organized by region.</p>
+          <h1 className="text-3xl font-bold">Resources & Programs</h1>
+          <p className="text-muted-foreground mt-1 max-w-3xl">Programs, fair-chance employers, training, and online learning — organized by location.</p>
         </div>
       </div>
 
@@ -183,7 +185,7 @@ function Page() {
               <GraduationCap className="w-4 h-4" /> {c.name}
             </h2>
             <ul className="mt-3 space-y-3">
-              {rankByTier(c.items.map((r) => ({ ...r, tier: classifyTier(r.name) }))).map((r) => (
+              {c.items.map((r) => (
                 <li key={r.name} className="border-t border-border/60 pt-3 first:border-0 first:pt-0">
                   {r.url ? (
                     <a href={r.url} target="_blank" rel="noreferrer" className="group flex items-start gap-2 hover:underline">
@@ -212,23 +214,18 @@ function Page() {
   );
 }
 
-function Meta({ r }: { r: R & { tier?: 1 | 2 | 3 } }) {
+function Meta({ r }: { r: R }) {
   return (
     <>
-      {r.tier && (
-        <div className="mt-1">
-          <TierBadge tier={r.tier} />
-        </div>
-      )}
       <div className="text-xs text-muted-foreground mt-0.5">{r.desc}</div>
-      {r.contact && <div className="text-xs text-foreground/70 mt-1">Contact: {r.contact}</div>}
+      {r.phone && <div className="text-xs text-foreground/70 mt-1">{r.phone}</div>}
+      {r.askCoach && <div className="text-xs text-foreground/70 mt-1">Ask your career coach for an introduction.</div>}
       {r.cert && (
         <span className="inline-block mt-1 text-[10px] uppercase tracking-wider bg-primary/10 text-primary px-2 py-0.5 rounded">
           Certifications offered
         </span>
       )}
       {r.note && <div className="text-xs text-muted-foreground mt-1 italic">{r.note}</div>}
-      {r.tier === 3 && <div className="text-xs text-muted-foreground mt-1">{TIER3_COPY}</div>}
     </>
   );
 }
