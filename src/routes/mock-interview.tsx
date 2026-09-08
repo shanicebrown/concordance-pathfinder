@@ -8,6 +8,8 @@ const AvatarInterviewer = lazy(() =>
 import { useServerFn } from "@tanstack/react-start";
 import { interviewFeedback, interviewScorecard } from "@/lib/ai.functions";
 import { interviewQuestion } from "@/lib/concordance-ai.functions";
+import { speakText } from "@/lib/tts.functions";
+
 import { sessionId } from "@/lib/ai-session";
 import { AiErrorNotice } from "@/components/AiErrorNotice";
 import { CAREER_FIELDS } from "@/data/curriculum";
@@ -43,6 +45,9 @@ function Page() {
   const turnFn = useServerFn(interviewQuestion);
   const fbFn = useServerFn(interviewFeedback);
   const scoreFn = useServerFn(interviewScorecard);
+  const ttsFn = useServerFn(speakText);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
 
   const [jobTitle, setJobTitle] = useState("");
   const [industry, setIndustry] = useState("");
@@ -68,18 +73,36 @@ function Page() {
   const avatarRef = useRef<AvatarHandle | null>(null);
   const [videoNote, setVideoNote] = useState<string | null>(null);
 
-  function speak(text: string) {
-    if (!text) return;
-    if (videoMode && avatarRef.current) {
-      avatarRef.current.speak(text);
-      return;
-    }
+  function browserSpeak(text: string) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.rate = 1;
     window.speechSynthesis.speak(u);
   }
+
+  async function speak(text: string) {
+    if (!text) return;
+    if (videoMode && avatarRef.current) {
+      avatarRef.current.speak(text);
+      return;
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    audioRef.current?.pause();
+    try {
+      const res = await ttsFn({ data: { text } });
+      if (res.ok && res.audio) {
+        const audio = new Audio(`data:audio/mpeg;base64,${res.audio}`);
+        audioRef.current = audio;
+        await audio.play();
+        return;
+      }
+    } catch {
+      // fall through to browser voice
+    }
+    browserSpeak(text);
+  }
+
 
   function startListen() {
     const w = window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any };
@@ -160,7 +183,7 @@ function Page() {
     } finally { setBusy(null); }
   }
 
-  useEffect(() => () => { window.speechSynthesis?.cancel(); recRef.current?.stop?.(); }, []);
+  useEffect(() => () => { window.speechSynthesis?.cancel(); audioRef.current?.pause(); recRef.current?.stop?.(); }, []);
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
