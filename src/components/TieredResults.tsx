@@ -14,12 +14,7 @@ export type ResearchOption = {
 };
 
 export function TierBadge({ tier }: { tier: Tier }) {
-  if (tier === 1)
-    return (
-      <span className="shrink-0 border border-primary/40 bg-secondary px-2 py-0.5 text-[11px] uppercase tracking-[0.08em] text-primary">
-        Concordance Partner
-      </span>
-    );
+  // Concordance does not claim official partnerships — tier 1 renders no badge.
   if (tier === 3)
     return (
       <span className="shrink-0 border border-rule px-2 py-0.5 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
