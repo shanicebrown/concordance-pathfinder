@@ -123,13 +123,21 @@ function WorkbookPage() {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <button type="button" onClick={() => downloadWorkbookPdf(wb.data)} className="inline-flex min-h-[48px] items-center gap-2 bg-cta px-6 font-medium">
+            <button
+              type="button"
+              disabled={answered === 0}
+              onClick={() => downloadWorkbookPdf(wb.data)}
+              className="inline-flex min-h-[48px] items-center gap-2 bg-cta px-6 font-medium disabled:opacity-50"
+            >
               <Download className="h-4 w-4" /> Download my workbook
             </button>
-            <button type="button" onClick={() => downloadBlankWorkbookPdf()} className="inline-flex min-h-[48px] items-center gap-2 border border-border bg-background px-6 font-medium">
-              <FileDown className="h-4 w-4" /> Download a blank copy
+            <button type="button" onClick={downloadBlankWorkbook} className="inline-flex min-h-[48px] items-center gap-2 border border-border bg-background px-6 font-medium">
+              <FileDown className="h-4 w-4" /> Download blank workbook
             </button>
           </div>
+          {answered === 0 && (
+            <p className="mt-2 text-sm text-ink-muted">Answer some questions first and this will fill in with your work.</p>
+          )}
         </div>
       </div>
 
