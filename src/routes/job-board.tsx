@@ -18,7 +18,7 @@ import { AtsCheck } from "@/components/AtsCheck";
 import { loadSavedJobs, saveJob, removeSavedJob, useAsTarget } from "@/lib/saved-jobs";
 import { loadResume } from "@/lib/resume-store";
 
-export const Route = createFileRoute("/pathways")({
+export const Route = createFileRoute("/job-board")({
   head: () => ({
     meta: [
       { title: "Job Board — Concordance Career Navigator" },

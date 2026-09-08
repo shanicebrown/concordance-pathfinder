@@ -132,8 +132,8 @@ function Page() {
           <div className="font-semibold">Start Your Career Assessment →</div>
           <div className="text-sm opacity-90 mt-1">Get matched to careers and pathways now.</div>
         </Link>
-        <Link to="/pathways" className="block bg-card border border-border rounded-xl p-5 hover:bg-accent">
-          <div className="font-semibold text-primary">Explore Concordance Pathways →</div>
+        <Link to="/job-board" className="block bg-card border border-border rounded-xl p-5 hover:bg-accent">
+          <div className="font-semibold text-primary">Explore Concordance Job Board →</div>
           <div className="text-sm text-muted-foreground mt-1">See the career ladders you can choose at Session 4.</div>
         </Link>
       </section>
