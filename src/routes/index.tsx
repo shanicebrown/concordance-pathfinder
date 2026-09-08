@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ClipboardList, FileText, Mic, Map, BookOpen, Target, Upload } from "lucide-react";
 import heroImage from "@/assets/hero-workshop.jpg";
+import { WindingPath } from "@/components/WindingPath";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -58,8 +60,12 @@ function Home() {
 
       <section className="max-w-[1200px] mx-auto px-6 section-rhythm">
         <h2 className="t-h2">Where to begin</h2>
+        <p className="text-muted-foreground mt-4 measure">
+          Follow the path one stop at a time. Your current stop is lit up — finished stops sink into the road behind you.
+        </p>
         <hr className="border-0 border-t border-border mt-6 mb-10" />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <WindingPath done={new Set<number>()} current={1} />
+        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {FEATURES.map((f) => (
             <Link
               key={f.to}
@@ -75,6 +81,7 @@ function Home() {
           ))}
         </div>
       </section>
+
 
       <section className="max-w-[1200px] mx-auto px-6 pb-24">
         <hr className="border-0 border-t border-border" />

@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth-context";
 import { JOURNEY } from "@/lib/journey";
 import { fetchProgress, type ProgressRow } from "@/lib/progress";
 import { deleteMyAccount } from "@/lib/account.functions";
-import { JourneyPath } from "@/components/JourneyPath";
+import { WindingPath } from "@/components/WindingPath";
 import { Loader2, LogOut, ShieldCheck, Trash2, Users } from "lucide-react";
 
 
@@ -101,7 +101,7 @@ function Page() {
 
       <div className="mt-8">
         {loading && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
-        {!loading && <JourneyPath done={done} started={started} current={current.n} />}
+        {!loading && <WindingPath done={done} current={current.n} />}
       </div>
 
 
