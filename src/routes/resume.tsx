@@ -242,7 +242,8 @@ function toBase64(buf: ArrayBuffer) {
 
         <div className="bg-card border border-border rounded-xl p-5">
           <h2 className="font-semibold">AI Resume Output</h2>
-          {!output && <p className="text-sm text-muted-foreground mt-2">Fill in the form and click Generate. Your resume will appear here, ready to download.</p>}
+          {!output && !aiError && <p className="text-sm text-muted-foreground mt-2">Fill in the form and click Generate. Your resume will appear here, ready to download.</p>}
+          {aiError && <AiErrorNotice message={aiError} onRetry={() => build()} />}
           {output && (
             <>
               <div className="flex flex-wrap gap-2 my-4">
@@ -258,6 +259,45 @@ function toBase64(buf: ArrayBuffer) {
               </div>
             </>
           )}
+
+          {draft && draft.gaps.length > 0 && (
+            <div className="mt-5 border-l-4 border-primary bg-secondary p-4">
+              <p className="font-medium text-sm">Missing pieces — we didn't guess at these</p>
+              <ul className="mt-2 space-y-1 text-sm">
+                {draft.gaps.map((g, i) => (
+                  <li key={i}>
+                    <span className="font-medium">{g.missing}:</span> {g.whatToAdd}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {draft && draft.suggestedEdits.filter((e) => !acceptedEdits.includes(e.change) && !rejectedEdits.includes(e.id)).length > 0 && (
+            <div className="mt-5">
+              <p className="font-medium text-sm">Suggested changes — you decide on each one</p>
+              <ul className="mt-2 space-y-3">
+                {draft.suggestedEdits
+                  .filter((e) => !acceptedEdits.includes(e.change) && !rejectedEdits.includes(e.id))
+                  .map((e) => (
+                    <li key={e.id} className="border border-border p-3 text-sm">
+                      <div className="text-xs uppercase tracking-wider text-primary font-semibold">{e.section}</div>
+                      <p className="mt-1">{e.change}</p>
+                      <p className="mt-1 text-muted-foreground">{e.why}</p>
+                      <div className="mt-3 flex gap-2">
+                        <button onClick={() => acceptEdit(e.change)} disabled={busy === "generate"} className="min-h-[44px] bg-primary text-primary-foreground px-4 text-sm font-medium disabled:opacity-50">
+                          Use this
+                        </button>
+                        <button onClick={() => setRejectedEdits((r) => [...r, e.id])} className="min-h-[44px] border border-input px-4 text-sm font-medium">
+                          No thanks
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
+
         </div>
       </div>
 
