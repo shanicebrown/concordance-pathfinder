@@ -97,15 +97,29 @@ function Page() {
     setBusy("q");
     setAnswer("");
     setCurrentQ("");
+    setAiError(null);
     try {
-      const { message } = await turnFn({ data: {
-        jobTitle, industry, experienceLevel: level, style,
+      const res = await turnFn({ data: {
+        sessionId: sessionId(),
+        role: jobTitle,
+        careerField,
+        jobDescription,
+        allowBackgroundQuestions: allowBackground,
         history: history.map((t) => ({ q: t.q, a: t.a })),
       }});
+      if (!res.ok) {
+        setAiError(res.error);
+        return;
+      }
+      const message = [res.data.reaction, res.data.question].filter(Boolean).join(" ");
       setCurrentQ(message);
+      setShouldClose(res.data.shouldClose);
       speak(message);
+    } catch {
+      setAiError("The interviewer dropped out for a moment. Your answers are still here — try again.");
     } finally { setBusy(null); }
   }
+
 
   async function start() {
     if (!jobTitle.trim()) return;
