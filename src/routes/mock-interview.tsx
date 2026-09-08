@@ -68,18 +68,36 @@ function Page() {
   const avatarRef = useRef<AvatarHandle | null>(null);
   const [videoNote, setVideoNote] = useState<string | null>(null);
 
-  function speak(text: string) {
-    if (!text) return;
-    if (videoMode && avatarRef.current) {
-      avatarRef.current.speak(text);
-      return;
-    }
+  function browserSpeak(text: string) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.rate = 1;
     window.speechSynthesis.speak(u);
   }
+
+  async function speak(text: string) {
+    if (!text) return;
+    if (videoMode && avatarRef.current) {
+      avatarRef.current.speak(text);
+      return;
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    audioRef.current?.pause();
+    try {
+      const res = await ttsFn({ data: { text } });
+      if (res.ok && res.audio) {
+        const audio = new Audio(`data:audio/mpeg;base64,${res.audio}`);
+        audioRef.current = audio;
+        await audio.play();
+        return;
+      }
+    } catch {
+      // fall through to browser voice
+    }
+    browserSpeak(text);
+  }
+
 
   function startListen() {
     const w = window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any };
