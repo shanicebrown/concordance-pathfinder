@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { buildCoverLetterDraft } from "@/lib/concordance-ai.functions";
+import { buildCoverLetter } from "@/lib/concordance-ai.functions";
 import type { CoverLetterDraft } from "@/lib/ai-schemas";
 import { sessionId } from "@/lib/ai-session";
 import { AiErrorNotice } from "@/components/AiErrorNotice";
