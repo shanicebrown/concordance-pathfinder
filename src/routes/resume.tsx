@@ -39,6 +39,15 @@ function Page() {
     const saved = loadResume();
     if (saved) setResume(saved);
 
+    // A job saved on the Job Board becomes the posting this resume speaks to.
+    const target = loadJobTarget();
+    if (target) {
+      setTargetRole((t) => t || target.jobTitle);
+      setJobDescription((d) => d || target.jobDescription);
+    }
+
+
+
     // Offer — never force — the education and experience typed in the workbook.
     const wb = getWorkbook();
     const education = wb.education
