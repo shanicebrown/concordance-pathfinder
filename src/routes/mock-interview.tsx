@@ -41,6 +41,20 @@ const STYLES = [
 
 const INTERVIEWER = { name: "Concordance Interviewer", who: "Interviewer" };
 
+const VOICES = [
+  { id: "EXAVITQu4vr4xnSDxMaL", label: "Sarah — warm, friendly (default)" },
+  { id: "FGY2WhTYpPnrIDTdsKH5", label: "Laura — upbeat, approachable" },
+  { id: "Xb7hH8MSUJpSbSDYk0k2", label: "Alice — clear, professional" },
+  { id: "cgSgspJ2msm6clMCkdW9", label: "Jessica — calm, steady" },
+  { id: "pFZP5JQG7iQjIQuC4Bku", label: "Lily — soft, gentle" },
+  { id: "JBFqnCBsd6RMkjVDRZzb", label: "George — deep, formal" },
+  { id: "nPczCjzI2devNBz1zQrb", label: "Brian — confident, corporate" },
+  { id: "cjVigY5qzO86Huf0OWal", label: "Eric — friendly, conversational" },
+  { id: "onwK4e9ZLuTAKqWW03F9", label: "Daniel — authoritative, news-anchor" },
+  { id: "iP95p4xoKVk53GoZ742B", label: "Chris — casual, relaxed" },
+];
+
+
 function Page() {
   const turnFn = useServerFn(interviewQuestion);
   const fbFn = useServerFn(interviewFeedback);
