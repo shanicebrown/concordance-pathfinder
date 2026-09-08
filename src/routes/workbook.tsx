@@ -44,6 +44,24 @@ export const Route = createFileRoute("/workbook")({
 
 type View = { kind: "landing" } | { kind: "section"; id: SectionId; page: number };
 
+/** Official 48-page workbook PDF, dropped into /public by Concordance. */
+const BLANK_WORKBOOK_URL = "/concordance-career-exploration-workbook.pdf";
+
+/** Serve the official static PDF; fall back to generated blank pages if it isn't uploaded yet. */
+async function downloadBlankWorkbook() {
+  try {
+    const res = await fetch(BLANK_WORKBOOK_URL, { method: "HEAD" });
+    const type = res.headers.get("content-type") || "";
+    if (res.ok && type.includes("pdf")) {
+      window.open(BLANK_WORKBOOK_URL, "_blank", "noopener");
+      return;
+    }
+  } catch {
+    /* fall through */
+  }
+  downloadBlankWorkbookPdf();
+}
+
 function WorkbookPage() {
   const wb = useWorkbook();
   const [view, setView] = useState<View>({ kind: "landing" });
