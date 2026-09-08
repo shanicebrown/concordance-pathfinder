@@ -6,7 +6,11 @@ const AvatarInterviewer = lazy(() =>
   import("@/components/AvatarInterviewer").then((m) => ({ default: m.AvatarInterviewer })),
 );
 import { useServerFn } from "@tanstack/react-start";
-import { interviewFeedback, interviewTurn, interviewScorecard } from "@/lib/ai.functions";
+import { interviewFeedback, interviewScorecard } from "@/lib/ai.functions";
+import { interviewQuestion } from "@/lib/concordance-ai.functions";
+import { sessionId } from "@/lib/ai-session";
+import { AiErrorNotice } from "@/components/AiErrorNotice";
+import { CAREER_FIELDS } from "@/data/curriculum";
 import { Markdown } from "@/components/Markdown";
 import { Loader2, Mic, MicOff, Award } from "lucide-react";
 import { downloadTextAsPdf } from "@/lib/pdf";
@@ -36,12 +40,17 @@ const STYLES = [
 const INTERVIEWER = { name: "Concordance Interviewer", who: "Interviewer" };
 
 function Page() {
-  const turnFn = useServerFn(interviewTurn);
+  const turnFn = useServerFn(interviewQuestion);
   const fbFn = useServerFn(interviewFeedback);
   const scoreFn = useServerFn(interviewScorecard);
 
   const [jobTitle, setJobTitle] = useState("");
   const [industry, setIndustry] = useState("");
+  const [careerField, setCareerField] = useState("");
+  const [jobDescription, setJobDescription] = useState("");
+  const [allowBackground, setAllowBackground] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [shouldClose, setShouldClose] = useState(false);
   const [level, setLevel] = useState("Entry-level");
   const [style, setStyle] = useState("Behavioral");
   const [started, setStarted] = useState(false);
@@ -178,6 +187,27 @@ function Page() {
           </div>
 
 
+          <Field label="Career field (from your Career Research Worksheet)">
+            <select className={inp} value={careerField} onChange={(e) => setCareerField(e.target.value)}>
+              <option value="">Select…</option>
+              {CAREER_FIELDS.map((f) => <option key={f.name}>{f.name}</option>)}
+            </select>
+          </Field>
+
+          <Field label="Paste the job description (optional)">
+            <textarea className={inp} rows={4} value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} placeholder="Paste the posting and the questions will match it." />
+          </Field>
+
+          <label className="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer">
+            <input type="checkbox" checked={allowBackground} onChange={(e) => setAllowBackground(e.target.checked)} className="mt-1" />
+            <span>
+              <span className="font-medium text-sm block">Practice background questions</span>
+              <span className="text-xs text-muted-foreground">
+                Off by default. Turn it on and the interviewer may ask about your record once, plainly. Nobody will coach your answer here — that conversation belongs with your career coach.
+              </span>
+            </span>
+          </label>
+
           <label className="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer">
             <input
               type="checkbox"
@@ -229,6 +259,8 @@ function Page() {
             </div>
           )}
 
+          {aiError && <AiErrorNotice message={aiError} onRetry={() => askNext(turns)} />}
+
           <div className="bg-card border border-border rounded-xl p-5">
             <div className="text-xs uppercase text-muted-foreground">{INTERVIEWER.who} asks</div>
             <div className="text-lg font-medium mt-1 min-h-[3em]">
@@ -247,7 +279,7 @@ function Page() {
                 <button onClick={submitAnswer} disabled={!!busy || !answer.trim()} className={btn}>
                   {busy === "fb" && <Loader2 className="w-4 h-4 animate-spin" />} Answer
                 </button>
-                {turns.length >= 3 && (
+                {(shouldClose || turns.length >= 3) && (
                   <button onClick={finish} disabled={busy === "score"} className={btn}>
                     {busy === "score" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Award className="w-4 h-4" />} Finish & Get Scorecard
                   </button>
