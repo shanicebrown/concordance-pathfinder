@@ -1,7 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { generateActionPlan, researchOptions, explainPlanNarrative } from "@/lib/ai.functions";
+import { researchOptions, explainPlanNarrative } from "@/lib/ai.functions";
+import { buildCareerPlan } from "@/lib/concordance-ai.functions";
+import { careerPlanToText } from "@/lib/ai-render";
+import { sessionId } from "@/lib/ai-session";
+import { exportData as loadWorkbook } from "@/lib/workbookStore";
+import { AiErrorNotice } from "@/components/AiErrorNotice";
 import { loadAssessment, loadResume } from "@/lib/resume-store";
 import { loadPrep, loadActionPlan, saveActionPlan } from "@/lib/prep-store";
 import { TieredResults, type ResearchOption } from "@/components/TieredResults";
@@ -32,7 +37,7 @@ const STAGES: { key: Stage; label: string }[] = [
 ];
 
 function Page() {
-  const runPlan = useServerFn(generateActionPlan);
+  const runPlan = useServerFn(buildCareerPlan);
   const runResearch = useServerFn(researchOptions);
   const runNarrative = useServerFn(explainPlanNarrative);
 
@@ -42,6 +47,7 @@ function Page() {
   const [narrative, setNarrative] = useState<string | null>(null);
   const [options, setOptions] = useState<ResearchOption[]>([]);
   const [researchFailed, setResearchFailed] = useState(false);
+  const [planError, setPlanError] = useState<string | null>(null);
   const [stage, setStage] = useState<Stage>("idle");
   const [hasResume, setHasResume] = useState(false);
   const [hasAssess, setHasAssess] = useState(false);
@@ -68,6 +74,7 @@ function Page() {
     setNarrative(null);
     setOptions([]);
     setResearchFailed(false);
+    setPlanError(null);
 
     const resume = loadResume() ?? undefined;
     const assessment = loadAssessment() ?? undefined;
@@ -89,9 +96,19 @@ function Page() {
     let planText = "";
     try {
       const res = await runPlan({
-        data: { goal, resume, assessment, prep, options: found.length ? found : undefined },
+        data: {
+          sessionId: sessionId(),
+          goal,
+          assessment: { assessment, resume, prep, researched: found },
+          workbook: loadWorkbook(),
+        },
       });
-      planText = res.plan;
+      if (!res.ok) {
+        setStage("idle");
+        setPlanError(res.error);
+        return;
+      }
+      planText = careerPlanToText(res.data);
       setPlan(planText);
     } catch {
       setStage("idle");
@@ -181,6 +198,8 @@ function Page() {
           })}
         </ol>
       )}
+
+      {planError && <AiErrorNotice message={planError} onRetry={go} />}
 
       {researchFailed && (
         <div className="mt-6 flex gap-3 border border-border bg-secondary p-4 text-sm">

@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { generateCoverLetter } from "@/lib/ai.functions";
+import { buildCoverLetter } from "@/lib/concordance-ai.functions";
+import type { CoverLetterDraft } from "@/lib/ai-schemas";
+import { sessionId } from "@/lib/ai-session";
+import { AiErrorNotice } from "@/components/AiErrorNotice";
 import type { ResumeData } from "@/lib/resume-store";
 import { loadJobTarget, loadLetterDraft, saveLetterDraft, type JobTarget } from "@/lib/prep-store";
 import { downloadDocx, downloadTextAsPdf } from "@/lib/pdf";
@@ -11,9 +14,11 @@ import { Download, Loader2 } from "lucide-react";
  * and the participant stays on the resume page — they may not be done here.
  */
 export function CoverLetterOffer({ resume }: { resume: ResumeData }) {
-  const run = useServerFn(generateCoverLetter);
+  const run = useServerFn(buildCoverLetter);
   const [target, setTarget] = useState<JobTarget | null>(null);
   const [letter, setLetter] = useState<string | null>(null);
+  const [extras, setExtras] = useState<CoverLetterDraft | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -23,18 +28,29 @@ export function CoverLetterOffer({ resume }: { resume: ResumeData }) {
 
   async function go() {
     setBusy(true);
+    setError(null);
     try {
-      const { letter } = await run({
+      const res = await run({
         data: {
+          sessionId: sessionId(),
           resume,
-          jobTitle: target?.jobTitle || "General application",
-          employer: target?.employer || "General — no specific employer",
-          jobDescription: target?.jobDescription || undefined,
-          style: "reentry-friendly",
+          jobTitle: target?.jobTitle || "",
+          employer: target?.employer || "",
+          jobDescription: target?.jobDescription || "",
+          interests: [],
+          strengths: resume.skills || [],
+          values: resume.summary ? [resume.summary] : [],
         },
       });
-      setLetter(letter);
-      saveLetterDraft(letter);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setExtras(res.data);
+      setLetter(res.data.letter);
+      saveLetterDraft(res.data.letter);
+    } catch {
+      setError("Something interrupted this. Your resume is safe — try again.");
     } finally {
       setBusy(false);
     }
@@ -49,7 +65,7 @@ export function CoverLetterOffer({ resume }: { resume: ResumeData }) {
       </p>
       <p className="mt-2 text-sm text-ink-muted">
         {target?.jobTitle
-          ? `Using the posting you saved in Job Match: ${target.jobTitle}${target.employer ? ` at ${target.employer}` : ""}.`
+          ? `Using the posting you saved: ${target.jobTitle}${target.employer ? ` at ${target.employer}` : ""}.`
           : "No saved job posting found, so this will be a general-purpose letter you can tailor later."}
       </p>
 
@@ -57,6 +73,8 @@ export function CoverLetterOffer({ resume }: { resume: ResumeData }) {
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         {busy ? "Writing your draft…" : letter ? "Regenerate cover letter" : "Yes, write my cover letter"}
       </button>
+
+      {error && <AiErrorNotice message={error} onRetry={go} />}
 
       {letter && (
         <div className="mt-5">
@@ -80,6 +98,28 @@ export function CoverLetterOffer({ resume }: { resume: ResumeData }) {
               saveLetterDraft(e.target.value);
             }}
           />
+
+          {extras && extras.personalizeBeforeSending.length > 0 && (
+            <div className="mt-4 border-l-4 border-primary bg-secondary p-4 text-sm">
+              <p className="font-medium">Personalize these before you send it</p>
+              <ul className="mt-2 space-y-1">
+                {extras.personalizeBeforeSending.map((p, i) => (
+                  <li key={i}>• {p}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {extras && extras.gaps.length > 0 && (
+            <div className="mt-3 text-sm text-ink-muted">
+              <p className="font-medium">Left out because you haven't entered it yet:</p>
+              <ul className="mt-1 space-y-1">
+                {extras.gaps.map((g, i) => (
+                  <li key={i}>• {g}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
     </section>

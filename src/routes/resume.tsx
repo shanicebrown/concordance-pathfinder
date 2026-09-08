@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { generateResume, parseResume } from "@/lib/ai.functions";
+import { parseResume } from "@/lib/ai.functions";
+import { buildResume } from "@/lib/concordance-ai.functions";
+import type { ResumeDraft } from "@/lib/ai-schemas";
+import { resumeDraftToText } from "@/lib/ai-render";
+import { sessionId } from "@/lib/ai-session";
+import { AiErrorNotice } from "@/components/AiErrorNotice";
 import { emptyResume, loadResume, saveResume, type ResumeData } from "@/lib/resume-store";
 import { Markdown } from "@/components/Markdown";
 import { downloadDocx, downloadTextAsPdf } from "@/lib/pdf";
@@ -16,10 +21,15 @@ export const Route = createFileRoute("/resume")({
 
 function Page() {
   const parse = useServerFn(parseResume);
-  const generate = useServerFn(generateResume);
+  const generate = useServerFn(buildResume);
   const [resume, setResume] = useState<ResumeData>(emptyResume());
   const [busy, setBusy] = useState<string | null>(null);
   const [output, setOutput] = useState<string | null>(null);
+  const [draft, setDraft] = useState<ResumeDraft | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [acceptedEdits, setAcceptedEdits] = useState<string[]>([]);
+  const [rejectedEdits, setRejectedEdits] = useState<string[]>([]);
+  const [jobDescription, setJobDescription] = useState("");
   const [format, setFormat] = useState<"auto" | "chronological" | "functional" | "hybrid">("auto");
   const [targetRole, setTargetRole] = useState("");
 
@@ -108,16 +118,40 @@ function toBase64(buf: ArrayBuffer) {
   return btoa(bin);
 }
 
-  async function build() {
+  async function build(accepted = acceptedEdits) {
     setBusy("generate");
-    setOutput(null);
+    setAiError(null);
     try {
-      const { resume: out } = await generate({ data: { resume, targetRole, format } });
-      setOutput(out);
+      const res = await generate({
+        data: {
+          sessionId: sessionId(),
+          resume,
+          targetRole,
+          format,
+          jobDescription: jobDescription,
+          acceptedEdits: accepted,
+        },
+      });
+      if (!res.ok) {
+        setAiError(res.error);
+        return;
+      }
+      setDraft(res.data);
+      setOutput(resumeDraftToText(res.data, resume.name));
+      setRejectedEdits([]);
+    } catch {
+      setAiError("Something interrupted this. Everything you typed is still here — try again.");
     } finally {
       setBusy(null);
     }
   }
+
+  function acceptEdit(change: string) {
+    const next = [...acceptedEdits, change];
+    setAcceptedEdits(next);
+    void build(next);
+  }
+
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
@@ -157,6 +191,11 @@ function toBase64(buf: ArrayBuffer) {
           <div>
             <label className="text-sm font-medium block mb-1">Target role (optional)</label>
             <input className={inp} value={targetRole} onChange={(e) => setTargetRole(e.target.value)} placeholder="e.g., Warehouse Lead" />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium block mb-1">Paste a job description (optional)</label>
+            <textarea className={inp} rows={4} value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} placeholder="Paste the posting here and your resume will speak to it." />
           </div>
 
           <div className="grid sm:grid-cols-2 gap-3">
@@ -200,7 +239,7 @@ function toBase64(buf: ArrayBuffer) {
           <TaCsv label="Skills (comma separated)" value={resume.skills || []} on={(v) => update("skills", v)} placeholder="Forklift operation, OSHA 10, inventory counts, team communication" />
           <TaCsv label="Certifications & Licenses (comma separated)" value={resume.certifications || []} on={(v) => update("certifications", v)} placeholder="OSHA 10, CDL Class A, ServSafe" />
 
-          <button onClick={build} disabled={busy === "generate"} className="w-full inline-flex justify-center items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
+          <button onClick={() => build()} disabled={busy === "generate"} className="w-full inline-flex justify-center items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
             {busy === "generate" && <Loader2 className="w-4 h-4 animate-spin" />}
             {busy === "generate" ? "Writing your resume…" : "Generate AI Resume"}
           </button>
@@ -208,7 +247,8 @@ function toBase64(buf: ArrayBuffer) {
 
         <div className="bg-card border border-border rounded-xl p-5">
           <h2 className="font-semibold">AI Resume Output</h2>
-          {!output && <p className="text-sm text-muted-foreground mt-2">Fill in the form and click Generate. Your resume will appear here, ready to download.</p>}
+          {!output && !aiError && <p className="text-sm text-muted-foreground mt-2">Fill in the form and click Generate. Your resume will appear here, ready to download.</p>}
+          {aiError && <AiErrorNotice message={aiError} onRetry={() => build()} />}
           {output && (
             <>
               <div className="flex flex-wrap gap-2 my-4">
@@ -224,6 +264,45 @@ function toBase64(buf: ArrayBuffer) {
               </div>
             </>
           )}
+
+          {draft && draft.gaps.length > 0 && (
+            <div className="mt-5 border-l-4 border-primary bg-secondary p-4">
+              <p className="font-medium text-sm">Missing pieces — we didn't guess at these</p>
+              <ul className="mt-2 space-y-1 text-sm">
+                {draft.gaps.map((g, i) => (
+                  <li key={i}>
+                    <span className="font-medium">{g.missing}:</span> {g.whatToAdd}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {draft && draft.suggestedEdits.filter((e) => !acceptedEdits.includes(e.change) && !rejectedEdits.includes(e.id)).length > 0 && (
+            <div className="mt-5">
+              <p className="font-medium text-sm">Suggested changes — you decide on each one</p>
+              <ul className="mt-2 space-y-3">
+                {draft.suggestedEdits
+                  .filter((e) => !acceptedEdits.includes(e.change) && !rejectedEdits.includes(e.id))
+                  .map((e) => (
+                    <li key={e.id} className="border border-border p-3 text-sm">
+                      <div className="text-xs uppercase tracking-wider text-primary font-semibold">{e.section}</div>
+                      <p className="mt-1">{e.change}</p>
+                      <p className="mt-1 text-muted-foreground">{e.why}</p>
+                      <div className="mt-3 flex gap-2">
+                        <button onClick={() => acceptEdit(e.change)} disabled={busy === "generate"} className="min-h-[44px] bg-primary text-primary-foreground px-4 text-sm font-medium disabled:opacity-50">
+                          Use this
+                        </button>
+                        <button onClick={() => setRejectedEdits((r) => [...r, e.id])} className="min-h-[44px] border border-input px-4 text-sm font-medium">
+                          No thanks
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
+
         </div>
       </div>
 
