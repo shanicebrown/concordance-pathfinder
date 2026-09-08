@@ -233,6 +233,22 @@ function Page() {
             </select>
           </Field>
 
+          <Field label="Interviewer voice">
+            <select className={inp} value={voiceId} onChange={(e) => setVoiceId(e.target.value)}>
+              {VOICES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+            </select>
+            <div className="mt-2 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => speak("Hi, thanks for coming in today. Tell me a little about yourself.")}
+                className="rounded-full border border-border px-4 py-1.5 text-xs font-medium hover:bg-muted transition-colors"
+              >
+                Hear this voice
+              </button>
+              <span className="text-xs text-muted-foreground">Used when the interviewer speaks out loud.</span>
+            </div>
+          </Field>
+
           <Field label="Paste the job description (optional)">
             <textarea className={inp} rows={4} value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} placeholder="Paste the posting and the questions will match it." />
           </Field>
