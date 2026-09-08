@@ -6,7 +6,9 @@ import { useAuth } from "@/lib/auth-context";
 import { JOURNEY } from "@/lib/journey";
 import { fetchProgress, type ProgressRow } from "@/lib/progress";
 import { deleteMyAccount } from "@/lib/account.functions";
-import { CheckCircle2, Circle, Loader2, LogOut, ShieldCheck, Trash2, Users } from "lucide-react";
+import { JourneyPath } from "@/components/JourneyPath";
+import { Loader2, LogOut, ShieldCheck, Trash2, Users } from "lucide-react";
+
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
