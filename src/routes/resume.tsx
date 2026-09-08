@@ -193,6 +193,11 @@ function toBase64(buf: ArrayBuffer) {
             <input className={inp} value={targetRole} onChange={(e) => setTargetRole(e.target.value)} placeholder="e.g., Warehouse Lead" />
           </div>
 
+          <div>
+            <label className="text-sm font-medium block mb-1">Paste a job description (optional)</label>
+            <textarea className={inp} rows={4} value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} placeholder="Paste the posting here and your resume will speak to it." />
+          </div>
+
           <div className="grid sm:grid-cols-2 gap-3">
             <In label="Full Name" v={resume.name} on={(v) => update("name", v)} />
             <In label="Email" v={resume.email} on={(v) => update("email", v)} />
