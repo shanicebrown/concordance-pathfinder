@@ -8,6 +8,8 @@ const AvatarInterviewer = lazy(() =>
 import { useServerFn } from "@tanstack/react-start";
 import { interviewFeedback, interviewScorecard } from "@/lib/ai.functions";
 import { interviewQuestion } from "@/lib/concordance-ai.functions";
+import { speakText } from "@/lib/tts.functions";
+
 import { sessionId } from "@/lib/ai-session";
 import { AiErrorNotice } from "@/components/AiErrorNotice";
 import { CAREER_FIELDS } from "@/data/curriculum";
