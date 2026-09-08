@@ -197,8 +197,8 @@ function toBase64(buf: ArrayBuffer) {
             )}
           />
 
-          <Ta label="Skills (comma separated)" v={(resume.skills || []).join(", ")} on={(v) => update("skills", v.split(",").map((s) => s.trim()).filter(Boolean))} />
-          <Ta label="Certifications & Licenses (comma separated)" v={(resume.certifications || []).join(", ")} on={(v) => update("certifications", v.split(",").map((s) => s.trim()).filter(Boolean))} />
+          <TaCsv label="Skills (comma separated)" value={resume.skills || []} on={(v) => update("skills", v)} placeholder="Forklift operation, OSHA 10, inventory counts, team communication" />
+          <TaCsv label="Certifications & Licenses (comma separated)" value={resume.certifications || []} on={(v) => update("certifications", v)} placeholder="OSHA 10, CDL Class A, ServSafe" />
 
           <button onClick={build} disabled={busy === "generate"} className="w-full inline-flex justify-center items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
             {busy === "generate" && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -229,6 +229,7 @@ function toBase64(buf: ArrayBuffer) {
 
       {output && <CoverLetterOffer resume={resume} />}
 
+      <AprExplainer />
       <FormatEducation />
     </div>
   );
@@ -252,6 +253,59 @@ function FormatPicker({ format, setFormat }: { format: string; setFormat: (s: an
         ))}
       </div>
     </div>
+  );
+}
+
+/**
+ * Free-typing list field. Keeps the raw text the participant typed (commas,
+ * periods, hyphens, slashes, ampersands, apostrophes, pasted text all allowed)
+ * and only splits on commas when saving.
+ */
+function TaCsv({ label, value, on, placeholder }: { label: string; value: string[]; on: (v: string[]) => void; placeholder?: string }) {
+  const [raw, setRaw] = useState(value.join(", "));
+  const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    if (!touched) setRaw(value.join(", "));
+  }, [value, touched]);
+  return (
+    <div>
+      <label className="text-xs font-medium block mb-1">{label}</label>
+      <textarea
+        rows={3}
+        className={inp}
+        value={raw}
+        placeholder={placeholder}
+        onChange={(e) => {
+          setTouched(true);
+          setRaw(e.target.value);
+          on(e.target.value.split(",").map((s) => s.trim()).filter(Boolean));
+        }}
+        onBlur={() => setTouched(false)}
+      />
+    </div>
+  );
+}
+
+/** Plain-language explainer for the APR bullet framework used above. */
+function AprExplainer() {
+  return (
+    <details className="mt-8 bg-card border border-border rounded-xl p-5">
+      <summary className="font-semibold cursor-pointer">What does APR mean?</summary>
+      <div className="mt-4 text-sm space-y-3">
+        <p>APR is the way we write each line under a job. It stands for <strong>Action + Project + Result</strong>.</p>
+        <ul className="space-y-1">
+          <li><strong>Action</strong> — what you did, starting with a doing word (loaded, trained, tracked).</li>
+          <li><strong>Project</strong> — what it was for: the job, the area, the team.</li>
+          <li><strong>Result</strong> — what changed because you did it, with a number when you have one.</li>
+        </ul>
+        <div className="border border-border rounded-md p-4">
+          <div className="text-xs uppercase tracking-wider text-muted-foreground">Instead of</div>
+          <p>Worked in the warehouse.</p>
+          <div className="text-xs uppercase tracking-wider text-muted-foreground mt-3">Write</div>
+          <p>Loaded and staged 40+ pallets a shift (Action) for outbound freight (Project), keeping trucks on schedule with zero missed loads in six months (Result).</p>
+        </div>
+      </div>
+    </details>
   );
 }
 
