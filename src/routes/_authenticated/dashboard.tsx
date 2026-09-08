@@ -6,7 +6,9 @@ import { useAuth } from "@/lib/auth-context";
 import { JOURNEY } from "@/lib/journey";
 import { fetchProgress, type ProgressRow } from "@/lib/progress";
 import { deleteMyAccount } from "@/lib/account.functions";
-import { CheckCircle2, Circle, Loader2, LogOut, ShieldCheck, Trash2, Users } from "lucide-react";
+import { JourneyPath } from "@/components/JourneyPath";
+import { Loader2, LogOut, ShieldCheck, Trash2, Users } from "lucide-react";
+
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -97,28 +99,11 @@ function Page() {
         </Link>
       </div>
 
-      <div className="mt-8 space-y-2">
+      <div className="mt-8">
         {loading && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
-        {!loading && JOURNEY.map((s) => {
-          const isDone = done.has(s.n);
-          return (
-            <Link
-              key={s.n}
-              to={s.to}
-              className="flex items-center gap-3 rounded-lg border border-border bg-card p-4 hover:border-primary transition"
-            >
-              {isDone ? <CheckCircle2 className="w-5 h-5 text-primary shrink-0" /> : <Circle className="w-5 h-5 text-muted-foreground shrink-0" />}
-              <div className="min-w-0">
-                <div className="font-medium">Step {s.n}: {s.label}</div>
-                <div className="text-sm text-muted-foreground truncate">{s.blurb}</div>
-              </div>
-              <div className="ml-auto text-xs text-muted-foreground shrink-0">
-                {isDone ? "Complete" : started.has(s.n) ? "In progress" : "Not started"}
-              </div>
-            </Link>
-          );
-        })}
+        {!loading && <JourneyPath done={done} started={started} current={current.n} />}
       </div>
+
 
       <div className="mt-10 rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-2 font-semibold"><ShieldCheck className="w-5 h-5 text-primary" /> What we store</div>
