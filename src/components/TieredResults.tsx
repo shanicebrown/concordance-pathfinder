@@ -1,6 +1,5 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { classifyTier, rankByTier, TIER3_COPY, type Tier } from "@/lib/tiers";
-import { logLeads } from "@/lib/leads";
 
 export type ResearchOption = {
   name: string;
@@ -48,10 +47,6 @@ export function TieredResults({
     [options],
   );
 
-  useEffect(() => {
-    const tier3 = ranked.filter((r) => r.tier === 3);
-    if (tier3.length) logLeads(tier3.map((r) => ({ employer: r.name, source, role })));
-  }, [ranked, source, role]);
 
   if (!ranked.length) return null;
 

@@ -168,7 +168,6 @@ function WorkbookPage() {
             mode={mode}
             setMode={setMode}
             data={wb.data}
-            storageOk={wb.storageOk}
             onOpen={(id) => setView({ kind: "section", id, page: 0 })}
             onReset={wb.reset}
           />
@@ -176,7 +175,6 @@ function WorkbookPage() {
           <SectionView
             view={view}
             pages={pagesFor[view.id]}
-            storageOk={wb.storageOk}
             onNav={setView}
             onExit={() => setView({ kind: "landing" })}
           />
@@ -195,20 +193,18 @@ function Landing({
   mode,
   setMode,
   data,
-  storageOk,
   onOpen,
   onReset,
 }: {
   mode: "section" | "session";
   setMode: (m: "section" | "session") => void;
   data: ReturnType<typeof useWorkbook>["data"];
-  storageOk: boolean;
   onOpen: (id: SectionId) => void;
   onReset: () => void;
 }) {
   return (
     <div>
-      <SaveBanner storageOk={storageOk} />
+      <SaveBanner />
 
       <div className="mb-8 inline-flex border border-border" role="group" aria-label="Choose how to view the workbook">
         {(["section", "session"] as const).map((m) => (
@@ -292,13 +288,11 @@ function Landing({
 function SectionView({
   view,
   pages,
-  storageOk,
   onNav,
   onExit,
 }: {
   view: Extract<View, { kind: "section" }>;
   pages: { label: string; node: React.ReactNode }[];
-  storageOk: boolean;
   onNav: (v: View) => void;
   onExit: () => void;
 }) {
@@ -340,7 +334,7 @@ function SectionView({
       </p>
 
       <div className="mt-8">
-        <SaveBanner storageOk={storageOk} />
+        <SaveBanner />
         {pages[page].node}
       </div>
 
@@ -350,9 +344,6 @@ function SectionView({
         </button>
         <button type="button" onClick={next} className="inline-flex min-h-[48px] items-center gap-2 bg-cta px-6 font-medium">
           Next <ArrowRight className="h-4 w-4" />
-        </button>
-        <button type="button" onClick={onExit} className="ml-auto inline-flex min-h-[48px] items-center text-sm underline underline-offset-4">
-          Save &amp; exit
         </button>
       </div>
     </div>

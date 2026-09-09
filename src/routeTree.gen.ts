@@ -14,22 +14,14 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as PromptLibraryRouteImport } from './routes/prompt-library'
-import { Route as PromptBuilderRouteImport } from './routes/prompt-builder'
 import { Route as MockInterviewRouteImport } from './routes/mock-interview'
-import { Route as JobMatchRouteImport } from './routes/job-match'
-import { Route as JobBoardRouteImport } from './routes/job-board'
 import { Route as CoverLetterRouteImport } from './routes/cover-letter'
 import { Route as CareerPlanRouteImport } from './routes/career-plan'
 import { Route as CareerExplorationRouteImport } from './routes/career-exploration'
-import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as ActionPlanRouteImport } from './routes/action-plan'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedCoachRouteImport } from './routes/_authenticated/coach'
-import { Route as AuthenticatedAdminPurgeRouteImport } from './routes/_authenticated/admin/purge'
 
 const WorkbookRoute = WorkbookRouteImport.update({
   id: '/workbook',
@@ -56,24 +48,9 @@ const PromptLibraryRoute = PromptLibraryRouteImport.update({
   path: '/prompt-library',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PromptBuilderRoute = PromptBuilderRouteImport.update({
-  id: '/prompt-builder',
-  path: '/prompt-builder',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const MockInterviewRoute = MockInterviewRouteImport.update({
   id: '/mock-interview',
   path: '/mock-interview',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JobMatchRoute = JobMatchRouteImport.update({
-  id: '/job-match',
-  path: '/job-match',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JobBoardRoute = JobBoardRouteImport.update({
-  id: '/job-board',
-  path: '/job-board',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CoverLetterRoute = CoverLetterRouteImport.update({
@@ -91,11 +68,6 @@ const CareerExplorationRoute = CareerExplorationRouteImport.update({
   path: '/career-exploration',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AssessmentRoute = AssessmentRouteImport.update({
   id: '/assessment',
   path: '/assessment',
@@ -104,10 +76,6 @@ const AssessmentRoute = AssessmentRouteImport.update({
 const ActionPlanRoute = ActionPlanRouteImport.update({
   id: '/action-plan',
   path: '/action-plan',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -120,89 +88,52 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCoachRoute = AuthenticatedCoachRouteImport.update({
-  id: '/coach',
-  path: '/coach',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAdminPurgeRoute = AuthenticatedAdminPurgeRouteImport.update({
-  id: '/admin/purge',
-  path: '/admin/purge',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/action-plan': typeof ActionPlanRoute
   '/assessment': typeof AssessmentRoute
-  '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/career-plan': typeof CareerPlanRoute
   '/cover-letter': typeof CoverLetterRoute
-  '/job-board': typeof JobBoardRoute
-  '/job-match': typeof JobMatchRoute
   '/mock-interview': typeof MockInterviewRoute
-  '/prompt-builder': typeof PromptBuilderRoute
   '/prompt-library': typeof PromptLibraryRoute
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/workbook': typeof WorkbookRoute
-  '/coach': typeof AuthenticatedCoachRoute
-  '/dashboard': typeof AuthenticatedDashboardRoute
   '/api/chat': typeof ApiChatRoute
-  '/admin/purge': typeof AuthenticatedAdminPurgeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/action-plan': typeof ActionPlanRoute
   '/assessment': typeof AssessmentRoute
-  '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/career-plan': typeof CareerPlanRoute
   '/cover-letter': typeof CoverLetterRoute
-  '/job-board': typeof JobBoardRoute
-  '/job-match': typeof JobMatchRoute
   '/mock-interview': typeof MockInterviewRoute
-  '/prompt-builder': typeof PromptBuilderRoute
   '/prompt-library': typeof PromptLibraryRoute
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/workbook': typeof WorkbookRoute
-  '/coach': typeof AuthenticatedCoachRoute
-  '/dashboard': typeof AuthenticatedDashboardRoute
   '/api/chat': typeof ApiChatRoute
-  '/admin/purge': typeof AuthenticatedAdminPurgeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/action-plan': typeof ActionPlanRoute
   '/assessment': typeof AssessmentRoute
-  '/auth': typeof AuthRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/career-plan': typeof CareerPlanRoute
   '/cover-letter': typeof CoverLetterRoute
-  '/job-board': typeof JobBoardRoute
-  '/job-match': typeof JobMatchRoute
   '/mock-interview': typeof MockInterviewRoute
-  '/prompt-builder': typeof PromptBuilderRoute
   '/prompt-library': typeof PromptLibraryRoute
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/workbook': typeof WorkbookRoute
-  '/_authenticated/coach': typeof AuthenticatedCoachRoute
-  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/api/chat': typeof ApiChatRoute
-  '/_authenticated/admin/purge': typeof AuthenticatedAdminPurgeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -210,83 +141,56 @@ export interface FileRouteTypes {
     | '/'
     | '/action-plan'
     | '/assessment'
-    | '/auth'
     | '/career-exploration'
     | '/career-plan'
     | '/cover-letter'
-    | '/job-board'
-    | '/job-match'
     | '/mock-interview'
-    | '/prompt-builder'
     | '/prompt-library'
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
     | '/workbook'
-    | '/coach'
-    | '/dashboard'
     | '/api/chat'
-    | '/admin/purge'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/action-plan'
     | '/assessment'
-    | '/auth'
     | '/career-exploration'
     | '/career-plan'
     | '/cover-letter'
-    | '/job-board'
-    | '/job-match'
     | '/mock-interview'
-    | '/prompt-builder'
     | '/prompt-library'
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
     | '/workbook'
-    | '/coach'
-    | '/dashboard'
     | '/api/chat'
-    | '/admin/purge'
   id:
     | '__root__'
     | '/'
-    | '/_authenticated'
     | '/action-plan'
     | '/assessment'
-    | '/auth'
     | '/career-exploration'
     | '/career-plan'
     | '/cover-letter'
-    | '/job-board'
-    | '/job-match'
     | '/mock-interview'
-    | '/prompt-builder'
     | '/prompt-library'
     | '/resources'
     | '/resume'
     | '/sitemap.xml'
     | '/workbook'
-    | '/_authenticated/coach'
-    | '/_authenticated/dashboard'
     | '/api/chat'
-    | '/_authenticated/admin/purge'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   ActionPlanRoute: typeof ActionPlanRoute
   AssessmentRoute: typeof AssessmentRoute
-  AuthRoute: typeof AuthRoute
   CareerExplorationRoute: typeof CareerExplorationRoute
   CareerPlanRoute: typeof CareerPlanRoute
   CoverLetterRoute: typeof CoverLetterRoute
-  JobBoardRoute: typeof JobBoardRoute
-  JobMatchRoute: typeof JobMatchRoute
   MockInterviewRoute: typeof MockInterviewRoute
-  PromptBuilderRoute: typeof PromptBuilderRoute
   PromptLibraryRoute: typeof PromptLibraryRoute
   ResourcesRoute: typeof ResourcesRoute
   ResumeRoute: typeof ResumeRoute
@@ -332,32 +236,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PromptLibraryRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/prompt-builder': {
-      id: '/prompt-builder'
-      path: '/prompt-builder'
-      fullPath: '/prompt-builder'
-      preLoaderRoute: typeof PromptBuilderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/mock-interview': {
       id: '/mock-interview'
       path: '/mock-interview'
       fullPath: '/mock-interview'
       preLoaderRoute: typeof MockInterviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/job-match': {
-      id: '/job-match'
-      path: '/job-match'
-      fullPath: '/job-match'
-      preLoaderRoute: typeof JobMatchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/job-board': {
-      id: '/job-board'
-      path: '/job-board'
-      fullPath: '/job-board'
-      preLoaderRoute: typeof JobBoardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cover-letter': {
@@ -381,13 +264,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CareerExplorationRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/assessment': {
       id: '/assessment'
       path: '/assessment'
@@ -400,13 +276,6 @@ declare module '@tanstack/react-router' {
       path: '/action-plan'
       fullPath: '/action-plan'
       preLoaderRoute: typeof ActionPlanRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -423,58 +292,17 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/coach': {
-      id: '/_authenticated/coach'
-      path: '/coach'
-      fullPath: '/coach'
-      preLoaderRoute: typeof AuthenticatedCoachRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/purge': {
-      id: '/_authenticated/admin/purge'
-      path: '/admin/purge'
-      fullPath: '/admin/purge'
-      preLoaderRoute: typeof AuthenticatedAdminPurgeRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
   }
 }
 
-interface AuthenticatedRouteRouteChildren {
-  AuthenticatedCoachRoute: typeof AuthenticatedCoachRoute
-  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedAdminPurgeRoute: typeof AuthenticatedAdminPurgeRoute
-}
-
-const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedCoachRoute: AuthenticatedCoachRoute,
-  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedAdminPurgeRoute: AuthenticatedAdminPurgeRoute,
-}
-
-const AuthenticatedRouteRouteWithChildren =
-  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   ActionPlanRoute: ActionPlanRoute,
   AssessmentRoute: AssessmentRoute,
-  AuthRoute: AuthRoute,
   CareerExplorationRoute: CareerExplorationRoute,
   CareerPlanRoute: CareerPlanRoute,
   CoverLetterRoute: CoverLetterRoute,
-  JobBoardRoute: JobBoardRoute,
-  JobMatchRoute: JobMatchRoute,
   MockInterviewRoute: MockInterviewRoute,
-  PromptBuilderRoute: PromptBuilderRoute,
   PromptLibraryRoute: PromptLibraryRoute,
   ResourcesRoute: ResourcesRoute,
   ResumeRoute: ResumeRoute,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { SAVE_BANNER, STORAGE_FAILED } from "@/data/curriculum";
+import { SAVE_BANNER } from "@/data/curriculum";
 import type { Status } from "@/lib/workbookStore";
 import { STATUS_LABEL } from "@/lib/workbookStore";
 
@@ -8,13 +8,10 @@ export const inputClass =
   "w-full border border-input bg-background px-3 py-3 text-base min-h-[48px] focus:outline-none focus:ring-2 focus:ring-ring";
 
 /** Shown on every fillable page. Not fine print. */
-export function SaveBanner({ storageOk }: { storageOk: boolean }) {
+export function SaveBanner() {
   return (
-    <div
-      className={`mb-6 border-l-4 p-4 ${storageOk ? "border-primary bg-secondary" : "border-destructive bg-destructive/10"}`}
-      role="status"
-    >
-      <p className="font-medium">{storageOk ? SAVE_BANNER : STORAGE_FAILED}</p>
+    <div className="mb-6 border-l-4 border-cta bg-purple-50 p-4" role="status">
+      <p className="font-medium">{SAVE_BANNER}</p>
     </div>
   );
 }

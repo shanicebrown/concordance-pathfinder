@@ -656,6 +656,5 @@ export const RELATED_FIELD_IDS = { invest: "p27_invest", future: "p27_future_edu
 /* Shared UI copy                                                      */
 /* ------------------------------------------------------------------ */
 
-export const SAVE_BANNER = "Your work is saved on this computer only. Download your workbook before you finish for the day.";
+export const SAVE_BANNER = "Nothing you type here is saved. Your answers stay on this screen only until you close or refresh the page — download your workbook before you finish.";
 
-export const STORAGE_FAILED = "We can't save your work on this computer. Download your workbook before you close this page.";

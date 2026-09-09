@@ -191,7 +191,7 @@ function Page() {
 
 /** Workbook p. 27 — asked here because this tab replaces the printed exercise. */
 function RelatedQuestions() {
-  const { data, setText, storageOk } = useWorkbook();
+  const { data, setText } = useWorkbook();
   const invest = data.text[RELATED_FIELD_IDS.invest] || "";
   const pathway = data.text[RELATED_FIELD_IDS.pathway] || "";
 
@@ -200,9 +200,7 @@ function RelatedQuestions() {
       <div className="text-xs uppercase tracking-wider text-primary font-semibold">Workbook p. 27</div>
       <h2 className="text-xl font-semibold mt-1">Related Questions</h2>
       <p className="text-sm text-muted-foreground mt-1">
-        {storageOk
-          ? "Saved on this computer with the rest of your workbook. Answer what you want."
-          : "We can't save these on this computer — write your answers down or download your workbook."}
+        Your answers stay on this screen only until you close or refresh the page. Download your workbook to keep them.
       </p>
 
       <div className="mt-6 space-y-6">
