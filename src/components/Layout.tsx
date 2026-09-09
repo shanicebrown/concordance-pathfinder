@@ -33,7 +33,6 @@ const NAV_GROUPS = [
   },
 ] as const;
 
-const NAV = [{ to: "/", label: "Home" }, ...NAV_GROUPS.flatMap((g) => g.items)] as const;
 
 export function Layout() {
   const [open, setOpen] = useState(false);
@@ -51,19 +50,31 @@ export function Layout() {
             </div>
           </Link>
           <nav className="hidden 2xl:flex flex-1 flex-wrap items-center justify-center gap-x-1">
-            {NAV.map((n) => (
-              <Link
-                key={n.to}
-                to={n.to}
-                className="px-2 py-2 text-[14px] whitespace-nowrap text-foreground/80 hover:text-primary"
-                activeProps={{ className: "px-2 py-2 text-[14px] whitespace-nowrap text-primary font-medium border-b-2 border-primary" }}
-                activeOptions={{ exact: true }}
-              >
-                {n.label}
-              </Link>
+            <Link
+              to="/"
+              className="px-2 py-2 text-[14px] whitespace-nowrap text-foreground/80 hover:text-primary"
+              activeProps={{ className: "px-2 py-2 text-[14px] whitespace-nowrap text-primary font-medium border-b-2 border-primary" }}
+              activeOptions={{ exact: true }}
+            >
+              Home
+            </Link>
+            {NAV_GROUPS.map((g) => (
+              <div key={g.label} className="flex items-center gap-x-1 border-l border-border pl-2 ml-1" title={g.label}>
+                {g.items.map((n) => (
+                  <Link
+                    key={n.to}
+                    to={n.to}
+                    className="px-2 py-2 text-[14px] whitespace-nowrap text-foreground/80 hover:text-primary"
+                    activeProps={{ className: "px-2 py-2 text-[14px] whitespace-nowrap text-primary font-medium border-b-2 border-primary" }}
+                    activeOptions={{ exact: true }}
+                  >
+                    {n.label}
+                  </Link>
+                ))}
+              </div>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
+         <div className="flex items-center gap-2">
             <button
               onClick={() => setCoachOpen(true)}
               className="hidden sm:inline-flex shrink-0 items-center gap-2 bg-cta text-[14px]"
