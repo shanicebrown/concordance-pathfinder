@@ -1,3 +1,9 @@
+/**
+ * Session-only storage for the resume and assessment summary.
+ *
+ * KIOSK RULE: nothing is written to disk, localStorage, or a server. Values
+ * live in memory for this browsing session only and are gone on refresh.
+ */
 export type ResumeData = {
   name?: string;
   email?: string;
@@ -10,23 +16,20 @@ export type ResumeData = {
   certifications?: string[];
 };
 
-const KEY = "concordance:resume";
-const ASSESS_KEY = "concordance:assessment";
+let resume: ResumeData | null = null;
+let assessment: string | null = null;
 
 export function loadResume(): ResumeData | null {
-  if (typeof window === "undefined") return null;
-  const raw = localStorage.getItem(KEY);
-  return raw ? JSON.parse(raw) : null;
+  return resume;
 }
 export function saveResume(r: ResumeData) {
-  localStorage.setItem(KEY, JSON.stringify(r));
+  resume = r;
 }
 export function loadAssessment(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(ASSESS_KEY);
+  return assessment;
 }
 export function saveAssessment(text: string) {
-  localStorage.setItem(ASSESS_KEY, text);
+  assessment = text;
 }
 
 export function emptyResume(): ResumeData {
