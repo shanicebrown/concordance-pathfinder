@@ -23,7 +23,9 @@ import {
 } from "@/components/workbook/WorkbookSections";
 import { SCHEDULE, WORKBOOK_SECTIONS, type SectionId } from "@/data/curriculum";
 import { answeredCount, sectionStatus, totalInputs, useWorkbook } from "@/lib/workbookStore";
-import { downloadBlankWorkbookPdf, downloadWorkbookPdf } from "@/lib/workbook-pdf";
+import { downloadBlankWorkbookPdf, downloadWorkbookPdf, workbookPdfBase64 } from "@/lib/workbook-pdf";
+import { EmailArtifact } from "@/components/EmailArtifact";
+import { KioskBanner } from "@/components/KioskBanner";
 import blankWorkbookAsset from "@/assets/concordance-career-exploration-workbook.pdf.asset.json";
 
 export const Route = createFileRoute("/workbook")({
@@ -150,6 +152,11 @@ function WorkbookPage() {
             >
               <Download className="h-4 w-4" /> Download my workbook
             </button>
+            <EmailArtifact
+              filename="career-exploration-workbook.pdf"
+              subject="Your Concordance career exploration workbook"
+              buildPdfBase64={() => workbookPdfBase64(wb.data)}
+            />
             <button type="button" onClick={downloadBlankWorkbook} className="inline-flex min-h-[48px] items-center gap-2 border border-border bg-background px-6 font-medium">
               <FileDown className="h-4 w-4" /> Download blank workbook
             </button>

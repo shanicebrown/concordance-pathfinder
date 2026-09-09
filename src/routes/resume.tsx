@@ -9,7 +9,9 @@ import { sessionId } from "@/lib/ai-session";
 import { AiErrorNotice } from "@/components/AiErrorNotice";
 import { emptyResume, loadResume, saveResume, type ResumeData } from "@/lib/resume-store";
 import { Markdown } from "@/components/Markdown";
-import { downloadDocx, downloadTextAsPdf } from "@/lib/pdf";
+import { downloadDocx, downloadTextAsPdf, textPdfBase64 } from "@/lib/pdf";
+import { EmailArtifact } from "@/components/EmailArtifact";
+import { KioskBanner } from "@/components/KioskBanner";
 import { CoverLetterOffer } from "@/components/CoverLetterOffer";
 import { Download, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { get as getWorkbook } from "@/lib/workbookStore";
@@ -266,6 +268,11 @@ function toBase64(buf: ArrayBuffer) {
                 <button onClick={() => downloadTextAsPdf("resume.pdf", resume.name || "Resume", output)} className={btn}>
                   <Download className="w-4 h-4" /> PDF
                 </button>
+                <EmailArtifact
+                  filename="resume.pdf"
+                  subject="Your Concordance resume"
+                  buildPdfBase64={() => textPdfBase64(resume.name || "Resume", output)}
+                />
                 <button onClick={() => downloadDocx("resume.doc", resume.name || "Resume", output)} className={btn}>
                   <Download className="w-4 h-4" /> Word
                 </button>

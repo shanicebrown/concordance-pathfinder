@@ -15,7 +15,9 @@ import { AiErrorNotice } from "@/components/AiErrorNotice";
 import { CAREER_FIELDS } from "@/data/curriculum";
 import { Markdown } from "@/components/Markdown";
 import { Loader2, Mic, MicOff, Award } from "lucide-react";
-import { downloadTextAsPdf } from "@/lib/pdf";
+import { downloadTextAsPdf, textPdfBase64 } from "@/lib/pdf";
+import { EmailArtifact } from "@/components/EmailArtifact";
+import { KioskBanner } from "@/components/KioskBanner";
 import { StepFooter } from "@/components/StepFooter";
 
 export const Route = createFileRoute("/mock-interview")({
@@ -367,13 +369,18 @@ function Page() {
         <div className="mt-6 bg-card border border-border rounded-xl p-6">
           <div className="flex flex-wrap gap-2 justify-end mb-4">
             <button onClick={() => downloadTextAsPdf("interview-scorecard.pdf", "Interview Scorecard", scorecard)} className={btn}>Download PDF</button>
+            <EmailArtifact
+              filename="interview-scorecard.pdf"
+              subject="Your Concordance mock interview feedback"
+              buildPdfBase64={() => textPdfBase64("Interview Scorecard", scorecard)}
+            />
             <button onClick={() => { setStarted(false); setScorecard(null); setTurns([]); }} className={btnAlt}>New Interview</button>
           </div>
           <Markdown>{scorecard}</Markdown>
         </div>
       )}
 
-      <StepFooter step={4} done={!!scorecard} />
+      <StepFooter step={7} done={!!scorecard} />
     </div>
   );
 }

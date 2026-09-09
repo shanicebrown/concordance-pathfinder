@@ -6,7 +6,8 @@ import { sessionId } from "@/lib/ai-session";
 import { AiErrorNotice } from "@/components/AiErrorNotice";
 import type { ResumeData } from "@/lib/resume-store";
 import { loadJobTarget, loadLetterDraft, saveLetterDraft, type JobTarget } from "@/lib/prep-store";
-import { downloadDocx, downloadTextAsPdf } from "@/lib/pdf";
+import { downloadDocx, downloadTextAsPdf, textPdfBase64 } from "@/lib/pdf";
+import { EmailArtifact } from "@/components/EmailArtifact";
 import { Download, Loader2 } from "lucide-react";
 
 /**
@@ -84,6 +85,11 @@ export function CoverLetterOffer({ resume }: { resume: ResumeData }) {
               <button onClick={() => downloadTextAsPdf("cover-letter.pdf", resume.name || "Cover Letter", letter)} className="inline-flex items-center gap-2 bg-primary px-3 py-2 text-sm text-primary-foreground">
                 <Download className="h-4 w-4" /> PDF
               </button>
+              <EmailArtifact
+                filename="cover-letter.pdf"
+                subject="Your Concordance cover letter"
+                buildPdfBase64={() => textPdfBase64(resume.name || "Cover Letter", letter)}
+              />
               <button onClick={() => downloadDocx("cover-letter.doc", resume.name || "Cover Letter", letter)} className="inline-flex items-center gap-2 bg-primary px-3 py-2 text-sm text-primary-foreground">
                 <Download className="h-4 w-4" /> Word
               </button>
