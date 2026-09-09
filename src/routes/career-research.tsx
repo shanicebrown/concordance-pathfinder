@@ -5,6 +5,12 @@ import { ExternalLink, GraduationCap, Loader2, Search, Clock, Award } from "luci
 import { KnowYourRights, OtherPlacesToLook } from "@/components/KnowYourRights";
 import { KioskBanner } from "@/components/KioskBanner";
 import { listCareerFields, getOccupation, searchOccupations } from "@/lib/occupations.functions";
+import { PageHeader, PageShell } from "@/components/ui/page-shell";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Callout } from "@/components/ui/callout";
+import { Heading } from "@/components/ui/heading";
+import { TextField } from "@/components/ui/field";
 import type { FieldSummary, Occupation } from "@/server/occupations/types";
 
 export const Route = createFileRoute("/career-research")({
@@ -81,17 +87,14 @@ function Page() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10">
-      <div className="t-label text-primary">Week 1 — Career Exploration</div>
-      <h1 className="t-h1 mt-2">Career Research</h1>
-      <p className="measure mt-4 t-body-lg">
-        Look up a job and see what it is, what education and training it takes, and where to check what it pays. This is
-        research, not a job board — there's nothing to apply to here.
-      </p>
+    <PageShell>
+      <PageHeader
+        eyebrow="Week 1 — Career Exploration"
+        title="Career Research"
+        intro="Look up a job and see what it is, what education and training it takes, and where to check what it pays. This is research, not a job board — there's nothing to apply to here."
+      />
 
-      <div className="mt-8">
-        <KioskBanner />
-      </div>
+      <KioskBanner />
 
       <div className="mt-8">
         <KnowYourRights />
@@ -105,22 +108,12 @@ function Page() {
           void runSearch(query);
         }}
       >
-        <div>
-          <label htmlFor="cr-q" className="mb-1 block text-sm font-medium">
-            Job title or keyword
-          </label>
-          <input id="cr-q" className={inp} value={query} onChange={(e) => setQuery(e.target.value)} />
-        </div>
-        <div>
-          <label htmlFor="cr-loc" className="mb-1 block text-sm font-medium">
-            City
-          </label>
-          <input id="cr-loc" className={inp} value={location} onChange={(e) => setLocation(e.target.value)} />
-        </div>
+        <TextField id="cr-q" label="Job title or keyword" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <TextField id="cr-loc" label="City" value={location} onChange={(e) => setLocation(e.target.value)} />
         <div className="flex items-end">
-          <button type="submit" disabled={busy} className="inline-flex min-h-12 w-full items-center justify-center gap-2 bg-cta px-6 font-medium disabled:opacity-50">
+          <Button type="submit" disabled={busy} className="w-full">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Look it up
-          </button>
+          </Button>
         </div>
       </form>
 
@@ -132,20 +125,19 @@ function Page() {
         {fields && (
           <div className="mt-3 flex flex-wrap gap-2">
             {fields.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => chooseField(f)}
-                className="inline-flex min-h-11 items-center rounded-full border border-input bg-background px-4 text-sm font-medium hover:border-primary"
-              >
+              <Button key={f.id} variant="outline" size="sm" onClick={() => chooseField(f)}>
                 {f.name}
-              </button>
+              </Button>
             ))}
           </div>
         )}
       </div>
 
-      {error && <p className="mt-8 border-l-4 border-destructive bg-destructive/5 p-4 text-sm">{error}</p>}
+      {error && (
+        <Callout variant="error" className="mt-8 text-sm">
+          {error}
+        </Callout>
+      )}
 
       {/* Detail */}
       {detail && <Detail occ={detail} onOpen={openRole} />}
@@ -153,19 +145,19 @@ function Page() {
       {/* Results */}
       {!detail && results && results.length > 0 && (
         <div className="mt-10">
-          <h2 className="t-h2">
+          <Heading level={2}>
             {results.length} {results.length === 1 ? "job" : "jobs"} {searched ? `matching “${searched}”` : ""}
-          </h2>
+          </Heading>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {results.map((r) => (
               <li key={`${r.fieldId}-${r.role}`}>
                 <button
                   type="button"
                   onClick={() => openRole(r.role)}
-                  className="h-full w-full border border-border bg-card p-5 text-left hover:border-primary"
+                  className="h-full w-full cursor-pointer border border-border bg-card p-6 text-left hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   <div className="t-label text-xs text-primary">{r.fieldName}</div>
-                  <div className="mt-1 font-display text-xl">{r.role}</div>
+                  <div className="t-h3 mt-1">{r.role}</div>
                   <div className="mt-2 text-sm text-muted-foreground">Training takes about {r.duration}.</div>
                 </button>
               </li>
@@ -176,8 +168,8 @@ function Page() {
 
       {/* Nothing found — never a blank page */}
       {!detail && results && results.length === 0 && (
-        <div className="mt-10 border border-border bg-card p-6">
-          <h2 className="font-display text-2xl">We don't have detailed information on that job yet</h2>
+        <Card className="mt-10">
+          <Heading level={2} size="h3">We don't have detailed information on that job yet</Heading>
           <p className="mt-3 measure">
             Here are the career fields Concordance works in — pick one above to see the jobs inside it. Or look the job up
             on CareerOneStop, run by the U.S. Department of Labor.
@@ -186,11 +178,11 @@ function Page() {
             href={`https://www.careeronestop.org/Toolkit/Careers/careers-search.aspx?keyword=${encodeURIComponent(searched)}&location=${encodeURIComponent(location)}`}
             target="_blank"
             rel="noreferrer"
-            className="mt-4 inline-flex min-h-12 items-center gap-2 border border-input bg-background px-5 text-sm font-medium"
+            className={buttonVariants({ variant: "outline", size: "sm", className: "mt-4" })}
           >
             Look up “{searched}” on CareerOneStop <ExternalLink className="h-4 w-4" />
           </a>
-        </div>
+        </Card>
       )}
 
       {!results && !busy && !detail && (
@@ -198,15 +190,15 @@ function Page() {
       )}
 
       <OtherPlacesToLook />
-    </div>
+    </PageShell>
   );
 }
 
 function Detail({ occ, onOpen }: { occ: Occupation; onOpen: (role: string) => void }) {
   return (
-    <article className="mt-10 border border-border bg-card p-6 sm:p-8">
+    <Card pad="lg" className="mt-10">
       <div className="t-label text-primary">{occ.fieldName}</div>
-      <h2 className="mt-1 font-display text-3xl">{occ.role}</h2>
+      <Heading level={2} className="mt-1">{occ.role}</Heading>
       <p className="measure mt-4">{occ.fieldBlurb}</p>
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2">
@@ -243,7 +235,7 @@ function Detail({ occ, onOpen }: { occ: Occupation; onOpen: (role: string) => vo
                 href={occ.wageLookupUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 border border-input bg-background px-4 text-sm font-medium"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
               >
                 Look up current pay for this job in your area — U.S. Department of Labor <ExternalLink className="h-4 w-4" />
               </a>
@@ -257,17 +249,12 @@ function Detail({ occ, onOpen }: { occ: Occupation; onOpen: (role: string) => vo
 
       {occ.relatedRoles.length > 0 && (
         <div className="mt-8 border-t border-border pt-6">
-          <h3 className="font-display text-xl">Related jobs in {occ.fieldName}</h3>
+          <Heading level={3}>Related jobs in {occ.fieldName}</Heading>
           <div className="mt-3 flex flex-wrap gap-2">
             {occ.relatedRoles.map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => onOpen(r)}
-                className="inline-flex min-h-11 items-center rounded-full border border-input bg-background px-4 text-sm font-medium hover:border-primary"
-              >
+              <Button key={r} variant="outline" size="sm" onClick={() => onOpen(r)}>
                 {r}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -277,20 +264,18 @@ function Detail({ occ, onOpen }: { occ: Occupation; onOpen: (role: string) => vo
         This comes from Concordance's own Career Exploration Workbook. Your career coach can tell you what's available right
         now in your area.
       </p>
-    </article>
+    </Card>
   );
 }
 
 function Box({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <div className="border border-border p-5">
+    <Card pad="sm" className="bg-transparent">
       <div className="flex items-center gap-2 text-primary">
         {icon}
         <h3 className="font-semibold">{title}</h3>
       </div>
       <div className="mt-3">{children}</div>
-    </div>
+    </Card>
   );
 }
-
-const inp = "w-full min-h-12 border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
