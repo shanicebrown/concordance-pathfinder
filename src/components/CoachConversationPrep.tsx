@@ -86,7 +86,7 @@ export function CoachConversationPrep() {
     <section className="mt-16">
       <div className="text-xs font-semibold uppercase tracking-wider text-primary">Finish here</div>
       <h2 className="mt-1 font-display text-3xl">Prepare for your one-on-one</h2>
-      <p className="mt-3 max-w-[68ch] border-l-2 border-primary pl-4 text-ink-muted">
+      <p className="mt-3 measure border-l-2 border-primary pl-4 text-ink-muted">
         This is not the finish line. Bring this to your one-on-one — it is the starting point for that conversation.
       </p>
 

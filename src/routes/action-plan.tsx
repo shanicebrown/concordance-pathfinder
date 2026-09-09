@@ -136,7 +136,7 @@ function Page() {
     <div className="max-w-5xl mx-auto px-4 py-10">
       <h1 className="font-display text-4xl">Action Plan</h1>
       <div className="mt-6"><KioskBanner /></div>
-      <p className="mt-2 max-w-[68ch] text-ink-muted">
+      <p className="mt-2 measure text-ink-muted">
         Your 30 / 60 / 90-day plan, researched against real programs and employers and built from your assessment,
         your resume and your career exploration prep sheet.
       </p>
@@ -237,7 +237,7 @@ function Page() {
           {narrative && (
             <div className="mt-8 border-t border-rule pt-6">
               <h2 className="font-display text-2xl">Why these steps, in this order</h2>
-              <p className="mt-3 max-w-[68ch] whitespace-pre-line">{narrative}</p>
+              <p className="mt-3 measure whitespace-pre-line">{narrative}</p>
             </div>
           )}
         </div>

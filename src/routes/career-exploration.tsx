@@ -90,11 +90,11 @@ function Page() {
               </div>
 
               {i === 0 && (
-                <div className="py-2 pl-4 sm:pl-[5.5rem]">
+                <div className="py-2 pl-4 sm:pl-22">
                   <div className="flex items-center gap-3">
-                    <span className="h-px flex-1 max-w-[4rem] bg-border" />
+                    <span className="h-px flex-1 max-w-16 bg-border" />
                     <span className="text-xs text-muted-foreground uppercase tracking-wider">Break</span>
-                    <span className="h-px flex-1 max-w-[4rem] bg-border" />
+                    <span className="h-px flex-1 max-w-16 bg-border" />
                   </div>
                 </div>
               )}

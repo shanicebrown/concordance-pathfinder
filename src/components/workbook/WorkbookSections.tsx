@@ -496,7 +496,7 @@ export function EducationExperiencePage({ data, update }: Ctx) {
                 onDragStart={(e) => e.dataTransfer.setData("text/plain", item)}
                 className="flex flex-wrap items-center gap-3 border border-border bg-card p-3"
               >
-                <span className="flex-1 min-w-[12rem]">{item}</span>
+                <span className="flex-1 min-w-48">{item}</span>
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -541,7 +541,7 @@ function DropColumn({ title, items, onDrop }: { title: string; items: string[]; 
         const item = e.dataTransfer.getData("text/plain");
         if (item) onDrop(item);
       }}
-      className="min-h-[8rem] border border-border bg-card p-4"
+      className="min-h-32 border border-border bg-card p-4"
     >
       <h5 className="t-label text-primary">{title}</h5>
       <ul className="mt-3 space-y-2">

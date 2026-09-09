@@ -313,7 +313,7 @@ function toBase64(buf: ArrayBuffer) {
                   <Download className="w-4 h-4" /> Word
                 </button>
               </div>
-              <div className="bg-background border border-border p-4 max-h-[70vh] overflow-y-auto">
+              <div className="bg-background border border-border p-4 max-h-[70dvh] overflow-y-auto">
                 <Markdown>{output}</Markdown>
               </div>
             </>

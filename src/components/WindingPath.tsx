@@ -86,7 +86,7 @@ export function WindingPath() {
 
       {/* Mobile / tablet: stacked stops along a vertical road */}
       <ol className="relative lg:hidden">
-        <div className="absolute left-8 top-6 bottom-6 w-[26px] -translate-x-1/2 rounded-full bg-border" aria-hidden />
+        <div className="absolute left-8 top-6 bottom-6 w-7 -translate-x-1/2 rounded-full bg-border" aria-hidden />
         {JOURNEY.map((s) => (
           <li key={s.n} className="relative flex items-center gap-4 py-3">
             <Link

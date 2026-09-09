@@ -52,7 +52,7 @@ export function CoachPanel({ open, onClose }: { open: boolean; onClose: () => vo
     <>
       {open && <div className="fixed inset-0 z-40 bg-ink/40" onClick={onClose} />}
       <aside
-        className={`fixed right-0 top-0 z-50 flex h-full w-full flex-col border-l border-border bg-card sm:w-[26rem] ${shadow.panel} transition-transform ${
+        className={`fixed right-0 top-0 z-50 flex h-full w-full flex-col border-l border-border bg-card sm:w-96 ${shadow.panel} transition-transform ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
       >

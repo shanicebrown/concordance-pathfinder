@@ -60,7 +60,7 @@ export function CoverLetterOffer({ resume }: { resume: ResumeData }) {
   return (
     <section className="mt-8 border border-border bg-card p-5">
       <h2 className="font-display text-2xl">Want a cover letter to go with this?</h2>
-      <p className="mt-2 max-w-[68ch] text-sm text-ink-muted">
+      <p className="mt-2 measure text-sm text-ink-muted">
         It will be written from the resume above — your actual roles, skills and wording. You stay on this page, and
         nothing is generated until you click.
       </p>

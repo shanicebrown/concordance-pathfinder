@@ -8,7 +8,7 @@ export function CareerMatchResults({ match }: { match: CareerMatch }) {
         <article key={f.field + i} className="bg-card border border-border p-6">
           <div className="text-xs uppercase tracking-wider text-primary font-semibold">Career field</div>
           <h3 className="text-2xl font-semibold mt-1">{f.field}</h3>
-          <p className="mt-3 max-w-[68ch]">{f.whyItFits}</p>
+          <p className="mt-3 measure">{f.whyItFits}</p>
 
           <dl className="mt-4 grid gap-3 sm:grid-cols-3 text-sm">
             <div>
