@@ -3,7 +3,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { generateCoachQuestions } from "@/lib/ai.functions";
 import { loadAssessment } from "@/lib/resume-store";
 import { loadPrep, savePrep, type CoachPrep } from "@/lib/prep-store";
-import { Copy, Loader2, Printer } from "lucide-react";
+import { Download, Loader2, Printer } from "lucide-react";
+import { downloadTextAsPdf, textPdfBase64 } from "@/lib/pdf";
+import { EmailArtifact } from "@/components/EmailArtifact";
 import { getCoachQuestions } from "@/lib/workbookStore";
 
 const BLANK: CoachPrep = {
@@ -21,7 +23,6 @@ export function CoachConversationPrep() {
   const [p, setP] = useState<CoachPrep>(BLANK);
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const [fromWorkbook, setFromWorkbook] = useState<string[]>([]);
 
@@ -64,25 +65,22 @@ export function CoachConversationPrep() {
     }
   }
 
-  function copyAll() {
-    const text = [
+  function sheetText() {
+    return [
       "COACH CONVERSATION PREP",
+      "",
       `The career I'm exploring: ${p.career}`,
       `Why this one: ${p.why}`,
       `What I already have: ${p.have}`,
       `What I don't have yet: ${p.gaps}`,
+      "",
       "Questions for my coach:",
       ...p.questions.map((q, i) => `  ${i + 1}. ${q}`),
+      "",
       `What I want to leave this meeting with: ${p.wantToLeaveWith}`,
     ].join("\n");
-    navigator.clipboard?.writeText(text).then(
-      () => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      },
-      () => setCopied(false),
-    );
   }
+
 
   return (
     <section className="mt-16">
@@ -130,7 +128,9 @@ export function CoachConversationPrep() {
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
             {busy ? "Writing your questions…" : ready ? "Redo my questions" : "Build my prep sheet"}
           </button>
-          <p className="text-xs text-ink-muted">Saved on this device automatically — it will still be here if you close the page.</p>
+          <p className="text-xs text-ink-muted">
+            Nothing here is saved. Download your prep sheet or email it to yourself before you leave this computer.
+          </p>
         </div>
 
         <div id="prep-sheet" className="border border-border bg-card p-6">
@@ -138,9 +138,17 @@ export function CoachConversationPrep() {
             <button onClick={() => window.print()} className="inline-flex items-center gap-2 bg-primary px-3 py-2 text-sm text-primary-foreground">
               <Printer className="h-4 w-4" /> Print
             </button>
-            <button onClick={copyAll} className="inline-flex items-center gap-2 border border-border px-3 py-2 text-sm">
-              <Copy className="h-4 w-4" /> {copied ? "Copied" : "Copy"}
+            <button
+              onClick={() => downloadTextAsPdf("coach-prep.pdf", "Coach Conversation Prep", sheetText())}
+              className="inline-flex items-center gap-2 border border-border px-3 py-2 text-sm"
+            >
+              <Download className="h-4 w-4" /> Download PDF
             </button>
+            <EmailArtifact
+              filename="coach-prep.pdf"
+              subject="Your Concordance coach conversation prep sheet"
+              buildPdfBase64={() => textPdfBase64("Coach Conversation Prep", sheetText())}
+            />
           </div>
 
           <h2 className="font-display text-2xl">Coach Conversation Prep</h2>
