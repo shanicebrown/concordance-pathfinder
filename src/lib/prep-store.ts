@@ -1,6 +1,10 @@
 /**
- * Local persistence for the Career Exploration coach-conversation prep sheet
- * and the researched Action Plan. Survives refresh. No account required.
+ * Session-only storage for the Career Exploration coach-conversation prep sheet
+ * and the researched Action Plan.
+ *
+ * KIOSK RULE: nothing is written to disk, localStorage, or a server. Values
+ * live in memory for this browsing session and disappear on refresh or close,
+ * so the next person on a shared computer never sees the previous person's work.
  */
 export type CoachPrep = {
   career: string;
@@ -12,61 +16,41 @@ export type CoachPrep = {
   updatedAt: string;
 };
 
-const PREP_KEY = "concordance:coach-prep";
-const PLAN_KEY = "concordance:action-plan";
+let prep: CoachPrep | null = null;
+let actionPlan: { plan: string; research: string | null; savedAt: string } | null = null;
+let jobTarget: JobTarget | null = null;
+let letterDraft: string | null = null;
 
 export function loadPrep(): CoachPrep | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return JSON.parse(localStorage.getItem(PREP_KEY) || "null");
-  } catch {
-    return null;
-  }
+  return prep;
 }
 
 export function savePrep(p: CoachPrep) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(PREP_KEY, JSON.stringify(p));
+  prep = p;
 }
 
 export function loadActionPlan(): { plan: string; research: string | null; savedAt: string } | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return JSON.parse(localStorage.getItem(PLAN_KEY) || "null");
-  } catch {
-    return null;
-  }
+  return actionPlan;
 }
 
 export function saveActionPlan(v: { plan: string; research: string | null }) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(PLAN_KEY, JSON.stringify({ ...v, savedAt: new Date().toISOString() }));
+  actionPlan = { ...v, savedAt: new Date().toISOString() };
 }
 
-/** Target job posting saved from /job-match, reused by the cover letter offer. */
+/** Target job posting a participant is writing toward, reused by the cover letter offer. */
 export type JobTarget = { jobTitle: string; employer: string; jobDescription: string };
-const JOB_KEY = "concordance:job-target";
 
 export function loadJobTarget(): JobTarget | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return JSON.parse(localStorage.getItem(JOB_KEY) || "null");
-  } catch {
-    return null;
-  }
+  return jobTarget;
 }
 export function saveJobTarget(t: JobTarget) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(JOB_KEY, JSON.stringify(t));
+  jobTarget = t;
 }
 
 /** Draft cover letter generated from the resume. Editable, regenerable. */
-const LETTER_KEY = "concordance:cover-letter-draft";
 export function loadLetterDraft(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(LETTER_KEY);
+  return letterDraft;
 }
 export function saveLetterDraft(v: string) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(LETTER_KEY, v);
+  letterDraft = v;
 }
