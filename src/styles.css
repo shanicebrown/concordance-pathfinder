@@ -175,7 +175,12 @@
     .t-h2 { font-size: 32px; }
     .t-stat { font-size: 88px; }
   }
+  /* Know Your Rights: the two content layers are visually distinct on purpose */
+  .t-legal { font-family: var(--font-display); font-size: 16px; line-height: 1.6; }
+  .t-plain { font-family: var(--font-sans); font-size: 18px; line-height: 1.65; }
+  .write-line { border-bottom: 1px solid var(--foreground); min-height: 34px; }
   .measure { max-width: 68ch; }
+
   .section-rhythm { padding-top: 64px; padding-bottom: 64px; }
   @media (min-width: 768px) {
     .section-rhythm { padding-top: 96px; padding-bottom: 96px; }
@@ -280,5 +285,37 @@
   }
   @page {
     margin: 14mm;
+  }
+}
+
+/* ---- Print: any region marked with printScope() ----
+   Kiosk machines block copy and paste, so every phone number, script and
+   date sheet has to come off the printer on its own clean page. */
+@media print {
+  body.printing-scoped * {
+    visibility: hidden !important;
+  }
+  body.printing-scoped .print-me,
+  body.printing-scoped .print-me * {
+    visibility: visible !important;
+  }
+  body.printing-scoped .print-me {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    color: #000;
+    font-size: 12pt;
+    line-height: 1.45;
+  }
+  body.printing-scoped .print-me .no-print,
+  body.printing-scoped .print-me .no-print * {
+    display: none !important;
+  }
+  body:not(.printing-scoped) .no-print {
+    display: none !important;
   }
 }
