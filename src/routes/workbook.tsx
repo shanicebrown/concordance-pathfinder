@@ -27,6 +27,11 @@ import { downloadBlankWorkbookPdf, downloadWorkbookPdf, workbookPdfBase64 } from
 import { EmailArtifact } from "@/components/EmailArtifact";
 import { KioskBanner } from "@/components/KioskBanner";
 import blankWorkbookAsset from "@/assets/concordance-career-exploration-workbook.pdf.asset.json";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Heading } from "@/components/ui/heading";
+import { shellPadding, shellWidth } from "@/styles/tokens";
 
 export const Route = createFileRoute("/workbook")({
   head: () => ({
@@ -124,11 +129,11 @@ function WorkbookPage() {
   return (
     <>
       <div className="border-b border-border bg-secondary">
-        <div className="max-w-6xl mx-auto px-4 py-10 md:py-14">
-          <div className="t-label text-primary">Concordance</div>
-          <h1 className="t-h1 mt-2">Career Exploration Workbook</h1>
-      <div className="mt-6"><KioskBanner /></div>
-          <p className="measure mt-4 t-body-lg">
+        <div className={`${shellWidth} ${shellPadding} mx-auto py-10 md:py-16`}>
+          <div className="t-label text-cta">Concordance</div>
+          <Heading level={1} className="mt-3">Career Exploration Workbook</Heading>
+          <div className="mt-6"><KioskBanner /></div>
+          <p className="measure mt-4">
             The same workbook you use in class, page by page. Answer what you want, skip what you don't, and download it whenever you like.
           </p>
 
@@ -145,22 +150,17 @@ function WorkbookPage() {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <button
-              type="button"
-              disabled={answered === 0}
-              onClick={() => downloadWorkbookPdf(wb.data)}
-              className="inline-flex min-h-12 items-center gap-2 bg-cta px-6 font-medium disabled:opacity-50"
-            >
+            <Button disabled={answered === 0} onClick={() => downloadWorkbookPdf(wb.data)}>
               <Download className="h-4 w-4" /> Download my workbook
-            </button>
+            </Button>
             <EmailArtifact
               filename="career-exploration-workbook.pdf"
               subject="Your Concordance career exploration workbook"
               buildPdfBase64={() => workbookPdfBase64(wb.data)}
             />
-            <button type="button" onClick={downloadBlankWorkbook} className="inline-flex min-h-12 items-center gap-2 border border-border bg-background px-6 font-medium">
+            <Button variant="outline" size="md" onClick={downloadBlankWorkbook}>
               <FileDown className="h-4 w-4" /> Download blank workbook
-            </button>
+            </Button>
           </div>
           {answered === 0 && (
             <p className="mt-2 text-sm text-ink-muted">Answer some questions first and this will fill in with your work.</p>
@@ -168,7 +168,7 @@ function WorkbookPage() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-10 md:py-14">
+      <div className={`${shellWidth} ${shellPadding} mx-auto py-10 md:py-16`}>
         {!wb.ready ? (
           <p className="text-ink-muted">Loading your workbook…</p>
         ) : view.kind === "landing" ? (
@@ -216,15 +216,14 @@ function Landing({
 
       <div className="mb-8 inline-flex border border-border" role="group" aria-label="Choose how to view the workbook">
         {(["section", "session"] as const).map((m) => (
-          <button
+          <Button
             key={m}
-            type="button"
+            variant={mode === m ? "solid" : "ghost"}
             onClick={() => setMode(m)}
             aria-pressed={mode === m}
-            className={`min-h-12 px-6 text-sm font-medium ${mode === m ? "bg-primary text-primary-foreground" : "bg-background"}`}
           >
             {m === "section" ? "By section" : "By session"}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -235,7 +234,7 @@ function Landing({
               <button
                 type="button"
                 onClick={() => onOpen(s.id)}
-                className="flex w-full flex-col gap-3 border border-border bg-card p-6 text-left transition-colors duration-150 hover:border-primary md:flex-row md:items-center"
+                className="flex w-full cursor-pointer flex-col gap-3 border border-border bg-card p-6 text-left transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:flex-row md:items-center"
               >
                 <span aria-hidden className="font-display text-3xl text-primary md:w-16">
                   {s.id}
@@ -256,21 +255,23 @@ function Landing({
       ) : (
         <ol className="space-y-4">
           {SCHEDULE.map((s) => (
-            <li key={s.title} className="border border-border bg-card p-6">
+            <Card key={s.title} asChild>
+              <li>
               <div className="flex flex-wrap items-center gap-3">
-                <span className="border border-primary px-3 py-1 t-label text-primary">{s.day}</span>
+                <Badge variant="outline">{s.day}</Badge>
                 <span className="text-sm text-ink-muted">{s.time}</span>
               </div>
-              <h3 className="t-h3 mt-3">{s.title}</h3>
+              <Heading level={3} className="mt-3">{s.title}</Heading>
               <p className="mt-1 text-ink-muted">{s.desc}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {s.sections.map((id) => (
-                  <button key={id} type="button" onClick={() => onOpen(id)} className="inline-flex min-h-11 items-center gap-2 border border-border px-4 text-sm font-medium">
+                  <Button key={id} variant="outline" size="sm" onClick={() => onOpen(id)}>
                     <BookOpen className="h-4 w-4" /> Section {id}
-                  </button>
+                  </Button>
                 ))}
               </div>
-            </li>
+              </li>
+            </Card>
           ))}
         </ol>
       )}
@@ -279,15 +280,16 @@ function Landing({
         <Link to="/career-exploration" className="text-sm font-medium underline underline-offset-4">
           Back to the career exploration week
         </Link>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => {
             if (window.confirm("Clear every answer in your workbook on this computer? This can't be undone.")) onReset();
           }}
-          className="inline-flex min-h-11 items-center gap-2 text-sm text-ink-muted underline underline-offset-4"
+          className="text-ink-muted underline underline-offset-4"
         >
           <RotateCcw className="h-4 w-4" /> Start over
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -327,15 +329,15 @@ function SectionView({
 
   return (
     <div>
-      <button type="button" onClick={onExit} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium">
+      <Button variant="ghost" size="sm" onClick={onExit} className="px-0">
         <ArrowLeft className="h-4 w-4" /> All sections
-      </button>
+      </Button>
 
       <div className="mt-4 flex flex-wrap items-baseline gap-3">
         <span aria-hidden className="font-display text-3xl text-primary">
           {section.id}
         </span>
-        <h2 className="t-h2">{section.title}</h2>
+        <Heading level={2}>{section.title}</Heading>
       </div>
       <p className="mt-2 text-sm text-ink-muted">
         {section.pages} · Page {page + 1} of {pages.length} — {pages[page].label}
@@ -347,12 +349,12 @@ function SectionView({
       </div>
 
       <div className="mt-12 flex flex-wrap items-center gap-3 border-t border-border pt-6">
-        <button type="button" onClick={prev} className="inline-flex min-h-12 items-center gap-2 border border-border px-5 font-medium">
+        <Button variant="outline" size="md" onClick={prev}>
           <ArrowLeft className="h-4 w-4" /> Back
-        </button>
-        <button type="button" onClick={next} className="inline-flex min-h-12 items-center gap-2 bg-cta px-6 font-medium">
+        </Button>
+        <Button onClick={next}>
           Next <ArrowRight className="h-4 w-4" />
-        </button>
+        </Button>
       </div>
     </div>
   );

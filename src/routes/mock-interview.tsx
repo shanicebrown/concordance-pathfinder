@@ -19,6 +19,11 @@ import { downloadTextAsPdf, textPdfBase64 } from "@/lib/pdf";
 import { EmailArtifact } from "@/components/EmailArtifact";
 import { KioskBanner } from "@/components/KioskBanner";
 import { StepFooter } from "@/components/StepFooter";
+import { PageHeader, PageShell } from "@/components/ui/page-shell";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { inputClasses } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/mock-interview")({
   head: () => ({
@@ -201,20 +206,19 @@ function Page() {
   useEffect(() => () => { window.speechSynthesis?.cancel(); audioRef.current?.pause(); recRef.current?.stop?.(); }, []);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10">
-      <div className="t-label text-primary">Weeks 2–4 — Career Readiness Training</div>
-      <h1 className="text-3xl font-bold">Mock Interview Practice</h1>
-      <p className="measure mt-3 text-muted-foreground">
-        Interview practice happens during Career Readiness Training, after your resume is done. Practice here as many
-        times as you want — nothing you say is recorded or saved.
-      </p>
-      <div className="mt-6"><KioskBanner /></div>
-      <p className="text-muted-foreground mt-2">
+    <PageShell>
+      <PageHeader
+        eyebrow="Weeks 2–4 — Career Readiness Training"
+        title="Mock Interview Practice"
+        intro="Interview practice happens during Career Readiness Training, after your resume is done. Practice here as many times as you want — nothing you say is recorded or saved."
+      />
+      <KioskBanner />
+      <p className="measure mt-6 text-muted-foreground">
         A real back-and-forth. Your interviewer asks one question at a time, listens to your answer, and follows up on what you actually said.
       </p>
 
       {!started && (
-        <div className="mt-6 bg-card border border-border p-6 space-y-5">
+        <Card className="mt-6 space-y-5">
           <div className="grid sm:grid-cols-2 gap-4">
             <Field label="Job Title"><input className={inp} value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="e.g., Warehouse Associate" /></Field>
             <Field label="Industry"><input className={inp} value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="e.g., Logistics" /></Field>
@@ -243,32 +247,28 @@ function Page() {
               {VOICES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
             </select>
             <div className="mt-2 flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => speak("Hi, thanks for coming in today. Tell me a little about yourself.")}
-                className="rounded-full border border-border px-4 py-1.5 text-xs font-medium hover:bg-muted transition-colors"
-              >
+              <Button variant="outline" size="sm" onClick={() => speak("Hi, thanks for coming in today. Tell me a little about yourself.")}>
                 Hear this voice
-              </button>
-              <span className="text-xs text-muted-foreground">Used when the interviewer speaks out loud.</span>
+              </Button>
+              <span className="text-sm text-muted-foreground">Used when the interviewer speaks out loud.</span>
             </div>
           </Field>
 
           <Field label="Paste the job description (optional)">
-            <textarea className={inp} rows={4} value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} placeholder="Paste the posting and the questions will match it." />
+            <Textarea rows={4} value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} placeholder="Paste the posting and the questions will match it." />
           </Field>
 
-          <label className="flex items-start gap-3 border border-border p-3 cursor-pointer">
+          <label className="flex cursor-pointer items-start gap-3 border border-border p-4">
             <input type="checkbox" checked={allowBackground} onChange={(e) => setAllowBackground(e.target.checked)} className="mt-1" />
             <span>
-              <span className="font-medium text-sm block">Practice background questions</span>
-              <span className="text-xs text-muted-foreground">
+              <span className="block text-sm font-medium">Practice background questions</span>
+              <span className="text-sm text-muted-foreground">
                 Off by default. Turn it on and the interviewer may ask about your record once, plainly. Nobody will coach your answer here — that conversation belongs with your career coach.
               </span>
             </span>
           </label>
 
-          <label className="flex items-start gap-3 border border-border p-3 cursor-pointer">
+          <label className="flex cursor-pointer items-start gap-3 border border-border p-4">
             <input
               type="checkbox"
               checked={videoMode}
@@ -276,17 +276,17 @@ function Page() {
               className="mt-1"
             />
             <span>
-              <span className="font-medium text-sm block">Practice on camera with a video interviewer</span>
-              <span className="text-xs text-muted-foreground">
+              <span className="block text-sm font-medium">Practice on camera with a video interviewer</span>
+              <span className="text-sm text-muted-foreground">
                 A lifelike interviewer asks the questions out loud on video. Uses live streaming minutes, so leave it off for a quick text run.
               </span>
             </span>
           </label>
 
-          <button onClick={start} disabled={!jobTitle.trim()} className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
+          <Button onClick={start} disabled={!jobTitle.trim()}>
             Start Interview
-          </button>
-        </div>
+          </Button>
+        </Card>
       )}
 
       {started && !scorecard && (
@@ -304,9 +304,9 @@ function Page() {
             </ClientOnly>
           )}
           {videoNote && (
-            <div className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {videoNote} Falling back to audio only — the interview still works.
-            </div>
+            </p>
           )}
           {turns.length > 0 && (
             <div className="space-y-3">
@@ -321,45 +321,45 @@ function Page() {
 
           {aiError && <AiErrorNotice message={aiError} onRetry={() => askNext(turns)} />}
 
-          <div className="bg-card border border-border p-5">
-            <div className="text-xs uppercase text-muted-foreground">{INTERVIEWER.who} asks</div>
-            <div className="text-lg font-medium mt-1 min-h-[3em]">
+          <Card>
+            <div className="t-label text-xs text-muted-foreground">{INTERVIEWER.who} asks</div>
+            <div className="mt-1 min-h-24 text-lg font-medium">
               {busy === "q" ? <span className="text-muted-foreground animate-pulse">{INTERVIEWER.who} is thinking…</span> : currentQ}
             </div>
             <div className="mt-4">
-              <label className="text-sm font-medium block mb-1">Your answer</label>
-              <textarea rows={5} className={inp} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Speak or type your answer…" />
+              <label htmlFor="mi-answer" className="mb-1 block text-sm font-medium">Your answer</label>
+              <Textarea id="mi-answer" rows={5} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Speak or type your answer…" />
               <div className="mt-3 flex flex-wrap gap-2">
                 {!listening ? (
-                  <button onClick={startListen} className={btnAlt}><Mic className="w-4 h-4" /> Speak Answer</button>
+                  <Button variant="outline" size="sm" onClick={startListen}><Mic className="h-4 w-4" /> Speak Answer</Button>
                 ) : (
-                  <button onClick={stopListen} className={btnAlt}><MicOff className="w-4 h-4" /> Stop</button>
+                  <Button variant="outline" size="sm" onClick={stopListen}><MicOff className="h-4 w-4" /> Stop</Button>
                 )}
-                <button onClick={() => speak(currentQ)} className={btnAlt}>Repeat That</button>
-                <button onClick={submitAnswer} disabled={!!busy || !answer.trim()} className={btn}>
-                  {busy === "fb" && <Loader2 className="w-4 h-4 animate-spin" />} Answer
-                </button>
+                <Button variant="outline" size="sm" onClick={() => speak(currentQ)}>Repeat That</Button>
+                <Button variant="solid" size="sm" onClick={submitAnswer} disabled={!!busy || !answer.trim()}>
+                  {busy === "fb" && <Loader2 className="h-4 w-4 animate-spin" />} Answer
+                </Button>
                 {(shouldClose || turns.length >= 3) && (
-                  <button onClick={finish} disabled={busy === "score"} className={btn}>
-                    {busy === "score" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Award className="w-4 h-4" />} Finish & Get Scorecard
-                  </button>
+                  <Button variant="solid" size="sm" onClick={finish} disabled={busy === "score"}>
+                    {busy === "score" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Award className="h-4 w-4" />} Finish & Get Scorecard
+                  </Button>
                 )}
               </div>
             </div>
-          </div>
+          </Card>
 
           {turns.length > 0 && (
             <div>
-              <button onClick={() => setShowFeedback(!showFeedback)} className="text-sm text-primary hover:underline">
+              <Button variant="link" size="sm" flush onClick={() => setShowFeedback(!showFeedback)}>
                 {showFeedback ? "Hide" : "Show"} coaching feedback ({turns.length})
-              </button>
+              </Button>
               {showFeedback && (
                 <div className="mt-3 space-y-3">
                   {turns.map((t, i) => t.feedback && (
-                    <div key={i} className="bg-card border border-border p-4">
-                      <div className="text-xs text-muted-foreground">On your answer to: "{t.q.slice(0, 80)}…"</div>
+                    <Card key={i} pad="sm">
+                      <div className="text-sm text-muted-foreground">On your answer to: "{t.q.slice(0, 80)}…"</div>
                       <div className="mt-2"><Markdown>{t.feedback}</Markdown></div>
-                    </div>
+                    </Card>
                   ))}
                 </div>
               )}
@@ -369,30 +369,30 @@ function Page() {
       )}
 
       {scorecard && (
-        <div className="mt-6 bg-card border border-border p-6">
-          <div className="flex flex-wrap gap-2 justify-end mb-4">
-            <button onClick={() => downloadTextAsPdf("interview-scorecard.pdf", "Interview Scorecard", scorecard)} className={btn}>Download PDF</button>
+        <Card className="mt-6">
+          <div className="mb-4 flex flex-wrap justify-end gap-2">
+            <Button variant="outline" size="sm" onClick={() => downloadTextAsPdf("interview-scorecard.pdf", "Interview Scorecard", scorecard)}>Download PDF</Button>
             <EmailArtifact
               filename="interview-scorecard.pdf"
               subject="Your Concordance mock interview feedback"
               buildPdfBase64={() => textPdfBase64("Interview Scorecard", scorecard)}
             />
-            <button onClick={() => { setStarted(false); setScorecard(null); setTurns([]); }} className={btnAlt}>New Interview</button>
+            <Button variant="ghost" size="sm" onClick={() => { setStarted(false); setScorecard(null); setTurns([]); }}>New Interview</Button>
           </div>
           <Markdown>{scorecard}</Markdown>
-        </div>
+        </Card>
       )}
 
       <StepFooter step={7} done={!!scorecard} />
-    </div>
+    </PageShell>
   );
 }
 
 function Bubble({ side, name, children }: { side: "left" | "right"; name: string; children: React.ReactNode }) {
   return (
     <div className={`flex ${side === "right" ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[85%] px-3 py-2 text-sm ${side === "right" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
-        <div className="text-xs uppercase tracking-wider opacity-70">{name}</div>
+      <div className={`max-w-[85%] px-4 py-2 text-sm ${side === "right" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+        <div className="t-label text-xs opacity-70">{name}</div>
         <div className="whitespace-pre-wrap">{children}</div>
       </div>
     </div>
@@ -400,8 +400,13 @@ function Bubble({ side, name, children }: { side: "left" | "right"; name: string
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div><label className="text-sm font-medium block mb-1">{label}</label>{children}</div>;
+  return (
+    <div className="space-y-1">
+      <label className="block text-sm font-medium">{label}</label>
+      {children}
+    </div>
+  );
 }
-const inp = "w-full border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
-const btn = "inline-flex items-center gap-2 bg-primary text-primary-foreground px-3 py-2 text-sm hover:opacity-90 disabled:opacity-50";
-const btnAlt = "inline-flex items-center gap-2 border border-input bg-background px-3 py-2 text-sm hover:bg-accent";
+
+/** Selects and the odd raw input on this page share the canonical input skin. */
+const inp = inputClasses;
