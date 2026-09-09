@@ -18,9 +18,10 @@ import {
 /**
  * Know Your Rights.
  *
- * DELIBERATELY NOT IN THE MAIN NAVIGATION. This page is reachable by direct
- * URL only (/know-your-rights) until Concordance's legal team clears the
- * plain-language layer. Do not add it to `src/components/Layout.tsx`.
+ * Added to the main navigation under "Anytime" while keeping the in-review
+ * banner. The page is reachable from the menu and by direct URL
+ * (/know-your-rights). The review notice stays visible until Concordance's
+ * legal team clears the plain-language layer.
  *
  * Two content layers, never merged: Layer 1 is official language reproduced
  * character for character, Layer 2 is Concordance's plain-language version,
