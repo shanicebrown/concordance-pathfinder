@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
@@ -22,12 +23,16 @@ const cardVariants = cva(cn(radius.none, "border"), {
 
 export interface CardProps
   extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof cardVariants> {}
+    VariantProps<typeof cardVariants> {
+  /** Render the card's styling on the child element, e.g. a `<Link>` tile. */
+  asChild?: boolean;
+}
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, variant, pad, ...props }, ref) => (
-    <div ref={ref} className={cn(cardVariants({ variant, pad }), className)} {...props} />
-  ),
+  ({ className, variant, pad, asChild = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : "div";
+    return <Comp ref={ref} className={cn(cardVariants({ variant, pad }), className)} {...props} />;
+  },
 );
 Card.displayName = "Card";
 
