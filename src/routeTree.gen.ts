@@ -16,6 +16,7 @@ import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as PromptLibraryRouteImport } from './routes/prompt-library'
 import { Route as PrepRouteImport } from './routes/prep'
 import { Route as MockInterviewRouteImport } from './routes/mock-interview'
+import { Route as KnowYourRightsRouteImport } from './routes/know-your-rights'
 import { Route as CoverLetterRouteImport } from './routes/cover-letter'
 import { Route as CareerResearchRouteImport } from './routes/career-research'
 import { Route as CareerPlanRouteImport } from './routes/career-plan'
@@ -58,6 +59,11 @@ const PrepRoute = PrepRouteImport.update({
 const MockInterviewRoute = MockInterviewRouteImport.update({
   id: '/mock-interview',
   path: '/mock-interview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KnowYourRightsRoute = KnowYourRightsRouteImport.update({
+  id: '/know-your-rights',
+  path: '/know-your-rights',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CoverLetterRoute = CoverLetterRouteImport.update({
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/career-plan': typeof CareerPlanRoute
   '/career-research': typeof CareerResearchRoute
   '/cover-letter': typeof CoverLetterRoute
+  '/know-your-rights': typeof KnowYourRightsRoute
   '/mock-interview': typeof MockInterviewRoute
   '/prep': typeof PrepRoute
   '/prompt-library': typeof PromptLibraryRoute
@@ -126,6 +133,7 @@ export interface FileRoutesByTo {
   '/career-plan': typeof CareerPlanRoute
   '/career-research': typeof CareerResearchRoute
   '/cover-letter': typeof CoverLetterRoute
+  '/know-your-rights': typeof KnowYourRightsRoute
   '/mock-interview': typeof MockInterviewRoute
   '/prep': typeof PrepRoute
   '/prompt-library': typeof PromptLibraryRoute
@@ -144,6 +152,7 @@ export interface FileRoutesById {
   '/career-plan': typeof CareerPlanRoute
   '/career-research': typeof CareerResearchRoute
   '/cover-letter': typeof CoverLetterRoute
+  '/know-your-rights': typeof KnowYourRightsRoute
   '/mock-interview': typeof MockInterviewRoute
   '/prep': typeof PrepRoute
   '/prompt-library': typeof PromptLibraryRoute
@@ -163,6 +172,7 @@ export interface FileRouteTypes {
     | '/career-plan'
     | '/career-research'
     | '/cover-letter'
+    | '/know-your-rights'
     | '/mock-interview'
     | '/prep'
     | '/prompt-library'
@@ -180,6 +190,7 @@ export interface FileRouteTypes {
     | '/career-plan'
     | '/career-research'
     | '/cover-letter'
+    | '/know-your-rights'
     | '/mock-interview'
     | '/prep'
     | '/prompt-library'
@@ -197,6 +208,7 @@ export interface FileRouteTypes {
     | '/career-plan'
     | '/career-research'
     | '/cover-letter'
+    | '/know-your-rights'
     | '/mock-interview'
     | '/prep'
     | '/prompt-library'
@@ -215,6 +227,7 @@ export interface RootRouteChildren {
   CareerPlanRoute: typeof CareerPlanRoute
   CareerResearchRoute: typeof CareerResearchRoute
   CoverLetterRoute: typeof CoverLetterRoute
+  KnowYourRightsRoute: typeof KnowYourRightsRoute
   MockInterviewRoute: typeof MockInterviewRoute
   PrepRoute: typeof PrepRoute
   PromptLibraryRoute: typeof PromptLibraryRoute
@@ -274,6 +287,13 @@ declare module '@tanstack/react-router' {
       path: '/mock-interview'
       fullPath: '/mock-interview'
       preLoaderRoute: typeof MockInterviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/know-your-rights': {
+      id: '/know-your-rights'
+      path: '/know-your-rights'
+      fullPath: '/know-your-rights'
+      preLoaderRoute: typeof KnowYourRightsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cover-letter': {
@@ -343,6 +363,7 @@ const rootRouteChildren: RootRouteChildren = {
   CareerPlanRoute: CareerPlanRoute,
   CareerResearchRoute: CareerResearchRoute,
   CoverLetterRoute: CoverLetterRoute,
+  KnowYourRightsRoute: KnowYourRightsRoute,
   MockInterviewRoute: MockInterviewRoute,
   PrepRoute: PrepRoute,
   PromptLibraryRoute: PromptLibraryRoute,
