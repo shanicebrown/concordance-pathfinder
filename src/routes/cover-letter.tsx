@@ -176,13 +176,14 @@ function LetterPart({ label, children, last }: { label: string; children: React.
 
 function StepExample() {
   const s = C.example;
-  const blanks = s.body.filter((p): p is { blank: string } => typeof p !== "string");
+  const parts = s.body as readonly (string | { blank: string })[];
+  const blanks = parts.filter((p): p is { blank: string } => typeof p !== "string");
   const [values, setValues] = useState<Record<string, string>>({});
 
   const plainText = [
     s.greeting,
     "",
-    s.body
+    parts
       .map((p) => (typeof p === "string" ? p : values[p.blank]?.trim() || `_____`))
       .join(""),
     "",
@@ -194,7 +195,7 @@ function StepExample() {
       <div className="border border-border bg-background p-6">
         <p className="measure">{s.greeting}</p>
         <p className="measure mt-4 leading-loose">
-          {s.body.map((part, i) =>
+          {parts.map((part, i) =>
             typeof part === "string" ? (
               <span key={i}>{part}</span>
             ) : (
@@ -283,7 +284,7 @@ function StepWriteYours({ skippedGuide }: { skippedGuide: boolean }) {
         </Card>
       )}
 
-      <Heading level={3} size="h4" className="sr-only">
+      <Heading level={3} size="h3" className="sr-only">
         Cover letter writer
       </Heading>
     </div>

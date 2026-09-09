@@ -315,7 +315,7 @@ function StepTemplates() {
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {s.cards.map((card) => (
             <div key={card.title} className="border border-border p-5">
-              <Heading level={4} size="h4">
+              <Heading level={4} size="h3">
                 {card.title}
               </Heading>
               <Lines lines={card.lines} className="mt-2 text-sm" />
@@ -426,7 +426,7 @@ function StepSummary() {
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {[s.summaryCard, s.objectiveCard].map((card) => (
             <div key={card.title} className="border border-border p-5">
-              <Heading level={4} size="h4">
+              <Heading level={4} size="h3">
                 {card.title}
               </Heading>
               <Lines lines={card.lines} className="mt-2 text-sm" />
@@ -467,7 +467,7 @@ function StepSummary() {
         <div className="mt-4 space-y-4">
           {s.examples.map((ex) => (
             <div key={ex.title} className="border border-border p-5">
-              <Heading level={4} size="h4">
+              <Heading level={4} size="h3">
                 {ex.title}
               </Heading>
               {"note" in ex && ex.note && <p className="measure mt-2 text-sm">{ex.note}</p>}
@@ -587,7 +587,7 @@ function StepReferences() {
       <div className="grid gap-4 md:grid-cols-3">
         {s.cards.map((card, i) => (
           <div key={card.title} className="space-y-3 border border-border p-5">
-            <Heading level={3} size="h4">
+            <Heading level={3} size="h3">
               {card.title}
             </Heading>
             <p className="text-sm text-muted-foreground">{card.desc}</p>
