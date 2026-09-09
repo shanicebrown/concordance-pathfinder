@@ -59,7 +59,7 @@ export function WindingPath() {
                 <Link
                   to={s.to}
                   aria-label={`Step ${s.n}: ${s.label}`}
-                  className="relative grid h-16 w-16 place-items-center rounded-full border-2 border-[var(--cta)] bg-card text-lg font-semibold text-primary shadow-[0_6px_0_0_var(--border)] transition-transform duration-150 hover:-translate-y-1"
+                  className="relative grid h-16 w-16 place-items-center rounded-full border-2 border-cta bg-card text-lg font-semibold text-primary shadow-raised transition-transform duration-150 hover:-translate-y-1"
                 >
                   {s.n}
                 </Link>
@@ -69,7 +69,7 @@ export function WindingPath() {
                     above ? "bottom-full mb-3" : "top-full mt-3"
                   }`}
                 >
-                  <div className="t-label text-[11px] text-cta">{PHASE_LABEL[s.phase]}</div>
+                  <div className="t-label text-xs text-cta">{PHASE_LABEL[s.phase]}</div>
                   <div className="text-sm font-semibold">{s.label}</div>
                   <div className="text-sm text-muted-foreground">{s.blurb}</div>
                 </div>
@@ -92,12 +92,12 @@ export function WindingPath() {
             <Link
               to={s.to}
               aria-label={`Step ${s.n}: ${s.label}`}
-              className="z-10 grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-[var(--cta)] bg-card font-semibold text-primary"
+              className="z-10 grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-cta bg-card font-semibold text-primary"
             >
               {s.n}
             </Link>
             <div className="min-w-0">
-              <div className="t-label text-[11px] text-cta">{PHASE_LABEL[s.phase]}</div>
+              <div className="t-label text-xs text-cta">{PHASE_LABEL[s.phase]}</div>
               <div className="font-semibold">{s.label}</div>
               <div className="text-sm text-muted-foreground">{s.blurb}</div>
             </div>

@@ -26,7 +26,7 @@ function Page() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="flex items-start gap-4">
-        <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary grid place-items-center">
+        <div className="w-12 h-12 bg-primary/10 text-primary grid place-items-center">
           <GraduationCap className="w-6 h-6" />
         </div>
         <div>
@@ -55,7 +55,7 @@ function Page() {
         <h2 className="text-xl font-semibold flex items-center gap-2"><ListChecks className="w-5 h-5 text-primary" /> Learning Objectives</h2>
         <div className="mt-4 grid md:grid-cols-2 gap-3">
           {OBJECTIVES.map((o) => (
-            <div key={o.t} className="bg-card border border-border rounded-xl p-4">
+            <div key={o.t} className="bg-card border border-border p-4">
               <h3 className="font-semibold">{o.t}</h3>
               <p className="text-sm text-muted-foreground mt-2">{o.d}</p>
             </div>
@@ -74,7 +74,7 @@ function Page() {
         <div className="mt-4 space-y-3">
           {SCHEDULE.map((s, i) => (
             <div key={s.title}>
-              <div className="bg-card border border-border rounded-xl p-4">
+              <div className="bg-card border border-border p-4">
                 <div className="flex flex-col sm:flex-row sm:items-start gap-3">
                   <span className="inline-flex self-start text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 px-2 py-1 rounded">
                     {s.day}
@@ -102,12 +102,12 @@ function Page() {
           ))}
         </div>
 
-        <div className="mt-6 bg-primary/5 border border-primary/10 rounded-xl p-4">
+        <div className="mt-6 bg-primary/5 border border-primary/10 p-4">
           <h3 className="font-semibold text-primary">Didn't get through everything in class?</h3>
           <p className="text-sm text-muted-foreground mt-1">
             Every section of the workbook lives on this site. You can come back and work through anything your cohort didn't reach — on your own time, at your own pace.
           </p>
-          <Link to="/workbook" className="mt-4 inline-flex min-h-[48px] items-center bg-cta px-6 font-medium">
+          <Link to="/workbook" className="mt-4 inline-flex min-h-12 items-center bg-cta px-6 font-medium">
             Open the digital workbook
           </Link>
         </div>
@@ -128,18 +128,18 @@ function Page() {
         <p className="measure mt-3">
           Write down the career you're exploring and the questions you want to ask, then bring it to your coach.
         </p>
-        <Link to="/prep" className="mt-4 inline-flex min-h-[48px] items-center bg-cta px-6 font-medium">
+        <Link to="/prep" className="mt-4 inline-flex min-h-12 items-center bg-cta px-6 font-medium">
           Go to 1:1 Prep
         </Link>
       </section>
 
       {/* CTA */}
       <section className="mt-10 grid sm:grid-cols-2 gap-4">
-        <Link to="/assessment" className="block bg-primary text-primary-foreground rounded-xl p-5 hover:opacity-95">
+        <Link to="/assessment" className="block bg-primary text-primary-foreground p-5 hover:opacity-95">
           <div className="font-semibold">Start Your Career Assessment →</div>
           <div className="text-sm opacity-90 mt-1">Get matched to careers and pathways now.</div>
         </Link>
-        <Link to="/resources" className="block bg-card border border-border rounded-xl p-5 hover:bg-accent">
+        <Link to="/resources" className="block bg-card border border-border p-5 hover:bg-accent">
           <div className="font-semibold text-primary">Explore Employers & Resources →</div>
           <div className="text-sm text-muted-foreground mt-1">See the career ladders you can choose at Session 4.</div>
         </Link>
@@ -150,7 +150,7 @@ function Page() {
 
 function Highlight({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <div className="bg-card border border-border rounded-xl p-5">
+    <div className="bg-card border border-border p-5">
       <div className="flex items-center gap-2 text-primary">{icon}<h3 className="font-semibold text-foreground">{title}</h3></div>
       <p className="text-sm text-muted-foreground mt-2">{children}</p>
     </div>

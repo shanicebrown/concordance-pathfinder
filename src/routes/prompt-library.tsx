@@ -315,7 +315,7 @@ function Page() {
   }, [activeCategory]);
 
   return (
-    <div className="max-w-[1200px] mx-auto px-6 py-10">
+    <div className="max-w-shell mx-auto px-6 py-10">
       <div className="flex items-start gap-4">
         <div className="w-12 h-12 bg-secondary text-primary grid place-items-center shrink-0">
           <BookMarked className="w-6 h-6" />

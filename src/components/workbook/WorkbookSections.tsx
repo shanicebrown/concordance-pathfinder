@@ -142,7 +142,7 @@ function StoryCard({ s }: { s: Story }) {
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="mt-4 inline-flex min-h-[44px] items-center gap-2 border border-border px-4 text-sm font-medium"
+        className="mt-4 inline-flex min-h-11 items-center gap-2 border border-border px-4 text-sm font-medium"
       >
         {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         {open ? "Hide the full story" : "Read the full story"}
@@ -350,7 +350,7 @@ export function RankingGoalsPage({ data, setText, update }: Ctx) {
                 <span className="sr-only sm:not-sr-only">Position</span>
                 <select
                   aria-label={`Position for ${block.name}`}
-                  className="min-h-[44px] border border-input bg-background px-2"
+                  className="min-h-11 border border-input bg-background px-2"
                   value={i + 1}
                   onChange={(e) => move(i, Number(e.target.value) - 1)}
                 >
@@ -366,7 +366,7 @@ export function RankingGoalsPage({ data, setText, update }: Ctx) {
         })}
       </ol>
       {data.ranking.length !== 5 && (
-        <button type="button" onClick={() => update({ ranking: order })} className="mt-3 inline-flex min-h-[44px] items-center border border-border px-4 text-sm font-medium">
+        <button type="button" onClick={() => update({ ranking: order })} className="mt-3 inline-flex min-h-11 items-center border border-border px-4 text-sm font-medium">
           Save this order
         </button>
       )}
@@ -502,7 +502,7 @@ export function EducationExperiencePage({ data, update }: Ctx) {
                     type="button"
                     onClick={() => place(item, inEnjoy ? null : "enjoyable")}
                     aria-pressed={inEnjoy}
-                    className={`min-h-[44px] border px-4 text-sm font-medium ${inEnjoy ? "border-primary bg-secondary text-primary" : "border-border"}`}
+                    className={`min-h-11 border px-4 text-sm font-medium ${inEnjoy ? "border-primary bg-secondary text-primary" : "border-border"}`}
                   >
                     Enjoyable
                   </button>
@@ -510,7 +510,7 @@ export function EducationExperiencePage({ data, update }: Ctx) {
                     type="button"
                     onClick={() => place(item, inNot ? null : "didNot")}
                     aria-pressed={inNot}
-                    className={`min-h-[44px] border px-4 text-sm font-medium ${inNot ? "border-cta bg-purple-50 text-cta" : "border-border"}`}
+                    className={`min-h-11 border px-4 text-sm font-medium ${inNot ? "border-cta bg-cta/5 text-cta" : "border-border"}`}
                   >
                     Did not enjoy
                   </button>
@@ -631,7 +631,7 @@ export function CareerFieldsPage({ onAddToWorksheet }: { onAddToWorksheet: (row:
                               salary: "",
                             })
                           }
-                          className="mt-3 inline-flex min-h-[44px] items-center border border-border px-4 text-sm font-medium"
+                          className="mt-3 inline-flex min-h-11 items-center border border-border px-4 text-sm font-medium"
                         >
                           Add to my Career Research Worksheet
                         </button>

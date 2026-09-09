@@ -102,7 +102,7 @@ function Page() {
       </p>
 
       {!report && (
-        <div className="mt-8 space-y-5 bg-card border border-border rounded-xl p-6">
+        <div className="mt-8 space-y-5 bg-card border border-border p-6">
           <Field label="What jobs have you worked before?">
             <textarea className={inp} rows={2} value={form.pastJobs} onChange={(e) => setForm({ ...form, pastJobs: e.target.value })} />
           </Field>
@@ -112,7 +112,7 @@ function Page() {
           <Field label="Select what energizes you (choose any)">
             <div className="grid sm:grid-cols-2 gap-2">
               {INTERESTS.map((i) => (
-                <label key={i} className={`flex items-center gap-2 p-3 rounded-md border cursor-pointer ${form.interests.includes(i) ? "border-primary bg-primary/5" : "border-border"}`}>
+                <label key={i} className={`flex items-center gap-2 p-3 border cursor-pointer ${form.interests.includes(i) ? "border-primary bg-primary/5" : "border-border"}`}>
                   <input type="checkbox" checked={form.interests.includes(i)} onChange={() => toggle(i)} />
                   <span className="text-sm">{i}</span>
                 </label>
@@ -161,7 +161,7 @@ function Page() {
           <button
             disabled={busy}
             onClick={submit}
-            className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50"
+            className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50"
           >
             {busy && <Loader2 className="w-4 h-4 animate-spin" />}
             {busy ? "Building your assessment…" : "Generate My Career Assessment"}
@@ -204,7 +204,7 @@ function RelatedQuestions() {
   const pathway = data.text[RELATED_FIELD_IDS.pathway] || "";
 
   return (
-    <section className="mt-8 bg-card border border-border rounded-xl p-6">
+    <section className="mt-8 bg-card border border-border p-6">
       <div className="text-xs uppercase tracking-wider text-primary font-semibold">Workbook p. 27</div>
       <h2 className="text-xl font-semibold mt-1">Related Questions</h2>
       <p className="text-sm text-muted-foreground mt-1">
@@ -221,7 +221,7 @@ function RelatedQuestions() {
                 type="button"
                 aria-pressed={invest === v}
                 onClick={() => setText(RELATED_FIELD_IDS.invest, invest === v ? "" : v)}
-                className={`min-h-[44px] rounded-md border px-5 text-sm font-medium ${invest === v ? "border-primary bg-primary/5 text-primary" : "border-input"}`}
+                className={`min-h-11 border px-5 text-sm font-medium ${invest === v ? "border-primary bg-primary/5 text-primary" : "border-input"}`}
               >
                 {v}
               </button>
@@ -247,7 +247,7 @@ function RelatedQuestions() {
                 type="button"
                 aria-pressed={pathway === o}
                 onClick={() => setText(RELATED_FIELD_IDS.pathway, pathway === o ? "" : o)}
-                className={`min-h-[44px] rounded-md border px-4 text-sm font-medium ${pathway === o ? "border-primary bg-primary/5 text-primary" : "border-input"}`}
+                className={`min-h-11 border px-4 text-sm font-medium ${pathway === o ? "border-primary bg-primary/5 text-primary" : "border-input"}`}
               >
                 {o}
               </button>
@@ -259,9 +259,9 @@ function RelatedQuestions() {
   );
 }
 
-const inp = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
-const btn = "inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm hover:opacity-90";
-const btnAlt = "inline-flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm hover:bg-accent";
+const inp = "w-full border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
+const btn = "inline-flex items-center gap-2 bg-primary text-primary-foreground px-3 py-2 text-sm hover:opacity-90";
+const btnAlt = "inline-flex items-center gap-2 border border-input bg-background px-3 py-2 text-sm hover:bg-accent";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

@@ -84,7 +84,7 @@ export function CoachConversationPrep() {
 
   return (
     <section className="mt-16">
-      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-primary">Finish here</div>
+      <div className="text-xs font-semibold uppercase tracking-wider text-primary">Finish here</div>
       <h2 className="mt-1 font-display text-3xl">Prepare for your one-on-one</h2>
       <p className="mt-3 max-w-[68ch] border-l-2 border-primary pl-4 text-ink-muted">
         This is not the finish line. Bring this to your one-on-one — it is the starting point for that conversation.
@@ -117,7 +117,7 @@ export function CoachConversationPrep() {
                   set("questions", [...add, ...p.questions]);
                   setFromWorkbook([]);
                 }}
-                className="mt-3 inline-flex min-h-[44px] items-center border border-border bg-background px-4 text-sm font-medium"
+                className="mt-3 inline-flex min-h-11 items-center border border-border bg-background px-4 text-sm font-medium"
               >
                 Add them to my prep sheet
               </button>
@@ -161,7 +161,7 @@ export function CoachConversationPrep() {
           <Block title="What I already have" body={p.have} />
           <Block title="What I don't have yet" body={p.gaps} />
 
-          <h3 className="mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted">Questions for my coach</h3>
+          <h3 className="mt-5 text-xs font-semibold uppercase tracking-wider text-ink-muted">Questions for my coach</h3>
           {p.questions.length ? (
             <ol className="mt-1 list-decimal space-y-2 pl-5">
               {p.questions.map((q, i) => (
@@ -182,7 +182,7 @@ export function CoachConversationPrep() {
 function Block({ title, body }: { title: string; body: string }) {
   return (
     <div className="mt-5">
-      <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted">{title}</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{title}</h3>
       <p className="mt-1 whitespace-pre-line">{body || "—"}</p>
     </div>
   );

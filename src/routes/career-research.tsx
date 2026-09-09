@@ -118,7 +118,7 @@ function Page() {
           <input id="cr-loc" className={inp} value={location} onChange={(e) => setLocation(e.target.value)} />
         </div>
         <div className="flex items-end">
-          <button type="submit" disabled={busy} className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 bg-cta px-6 font-medium disabled:opacity-50">
+          <button type="submit" disabled={busy} className="inline-flex min-h-12 w-full items-center justify-center gap-2 bg-cta px-6 font-medium disabled:opacity-50">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Look it up
           </button>
         </div>
@@ -136,7 +136,7 @@ function Page() {
                 key={f.id}
                 type="button"
                 onClick={() => chooseField(f)}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-input bg-background px-4 text-sm font-medium hover:border-primary"
+                className="inline-flex min-h-11 items-center rounded-full border border-input bg-background px-4 text-sm font-medium hover:border-primary"
               >
                 {f.name}
               </button>
@@ -164,7 +164,7 @@ function Page() {
                   onClick={() => openRole(r.role)}
                   className="h-full w-full border border-border bg-card p-5 text-left hover:border-primary"
                 >
-                  <div className="t-label text-[11px] text-primary">{r.fieldName}</div>
+                  <div className="t-label text-xs text-primary">{r.fieldName}</div>
                   <div className="mt-1 font-display text-xl">{r.role}</div>
                   <div className="mt-2 text-sm text-muted-foreground">Training takes about {r.duration}.</div>
                 </button>
@@ -186,7 +186,7 @@ function Page() {
             href={`https://www.careeronestop.org/Toolkit/Careers/careers-search.aspx?keyword=${encodeURIComponent(searched)}&location=${encodeURIComponent(location)}`}
             target="_blank"
             rel="noreferrer"
-            className="mt-4 inline-flex min-h-[48px] items-center gap-2 border border-input bg-background px-5 text-sm font-medium"
+            className="mt-4 inline-flex min-h-12 items-center gap-2 border border-input bg-background px-5 text-sm font-medium"
           >
             Look up “{searched}” on CareerOneStop <ExternalLink className="h-4 w-4" />
           </a>
@@ -243,7 +243,7 @@ function Detail({ occ, onOpen }: { occ: Occupation; onOpen: (role: string) => vo
                 href={occ.wageLookupUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 border border-input bg-background px-4 text-sm font-medium"
+                className="inline-flex min-h-11 items-center gap-2 border border-input bg-background px-4 text-sm font-medium"
               >
                 Look up current pay for this job in your area — U.S. Department of Labor <ExternalLink className="h-4 w-4" />
               </a>
@@ -264,7 +264,7 @@ function Detail({ occ, onOpen }: { occ: Occupation; onOpen: (role: string) => vo
                 key={r}
                 type="button"
                 onClick={() => onOpen(r)}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-input bg-background px-4 text-sm font-medium hover:border-primary"
+                className="inline-flex min-h-11 items-center rounded-full border border-input bg-background px-4 text-sm font-medium hover:border-primary"
               >
                 {r}
               </button>
@@ -293,4 +293,4 @@ function Box({ icon, title, children }: { icon: React.ReactNode; title: string; 
   );
 }
 
-const inp = "w-full min-h-[48px] border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
+const inp = "w-full min-h-12 border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring";

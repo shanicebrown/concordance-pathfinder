@@ -214,7 +214,7 @@ function Page() {
       </p>
 
       {!started && (
-        <div className="mt-6 bg-card border border-border rounded-xl p-6 space-y-5">
+        <div className="mt-6 bg-card border border-border p-6 space-y-5">
           <div className="grid sm:grid-cols-2 gap-4">
             <Field label="Job Title"><input className={inp} value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="e.g., Warehouse Associate" /></Field>
             <Field label="Industry"><input className={inp} value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="e.g., Logistics" /></Field>
@@ -258,7 +258,7 @@ function Page() {
             <textarea className={inp} rows={4} value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} placeholder="Paste the posting and the questions will match it." />
           </Field>
 
-          <label className="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer">
+          <label className="flex items-start gap-3 border border-border p-3 cursor-pointer">
             <input type="checkbox" checked={allowBackground} onChange={(e) => setAllowBackground(e.target.checked)} className="mt-1" />
             <span>
               <span className="font-medium text-sm block">Practice background questions</span>
@@ -268,7 +268,7 @@ function Page() {
             </span>
           </label>
 
-          <label className="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer">
+          <label className="flex items-start gap-3 border border-border p-3 cursor-pointer">
             <input
               type="checkbox"
               checked={videoMode}
@@ -283,7 +283,7 @@ function Page() {
             </span>
           </label>
 
-          <button onClick={start} disabled={!jobTitle.trim()} className="inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
+          <button onClick={start} disabled={!jobTitle.trim()} className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
             Start Interview
           </button>
         </div>
@@ -292,8 +292,8 @@ function Page() {
       {started && !scorecard && (
         <div className="mt-6 space-y-4">
           {videoMode && (
-            <ClientOnly fallback={<div className="aspect-video rounded-xl bg-muted" />}>
-              <Suspense fallback={<div className="aspect-video rounded-xl bg-muted" />}>
+            <ClientOnly fallback={<div className="aspect-video bg-muted" />}>
+              <Suspense fallback={<div className="aspect-video bg-muted" />}>
                 <AvatarInterviewer
                   active={videoMode}
                   personaName={INTERVIEWER.who}
@@ -321,7 +321,7 @@ function Page() {
 
           {aiError && <AiErrorNotice message={aiError} onRetry={() => askNext(turns)} />}
 
-          <div className="bg-card border border-border rounded-xl p-5">
+          <div className="bg-card border border-border p-5">
             <div className="text-xs uppercase text-muted-foreground">{INTERVIEWER.who} asks</div>
             <div className="text-lg font-medium mt-1 min-h-[3em]">
               {busy === "q" ? <span className="text-muted-foreground animate-pulse">{INTERVIEWER.who} is thinking…</span> : currentQ}
@@ -356,7 +356,7 @@ function Page() {
               {showFeedback && (
                 <div className="mt-3 space-y-3">
                   {turns.map((t, i) => t.feedback && (
-                    <div key={i} className="bg-card border border-border rounded-xl p-4">
+                    <div key={i} className="bg-card border border-border p-4">
                       <div className="text-xs text-muted-foreground">On your answer to: "{t.q.slice(0, 80)}…"</div>
                       <div className="mt-2"><Markdown>{t.feedback}</Markdown></div>
                     </div>
@@ -369,7 +369,7 @@ function Page() {
       )}
 
       {scorecard && (
-        <div className="mt-6 bg-card border border-border rounded-xl p-6">
+        <div className="mt-6 bg-card border border-border p-6">
           <div className="flex flex-wrap gap-2 justify-end mb-4">
             <button onClick={() => downloadTextAsPdf("interview-scorecard.pdf", "Interview Scorecard", scorecard)} className={btn}>Download PDF</button>
             <EmailArtifact
@@ -391,8 +391,8 @@ function Page() {
 function Bubble({ side, name, children }: { side: "left" | "right"; name: string; children: React.ReactNode }) {
   return (
     <div className={`flex ${side === "right" ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${side === "right" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
-        <div className="text-[10px] uppercase tracking-wider opacity-70">{name}</div>
+      <div className={`max-w-[85%] px-3 py-2 text-sm ${side === "right" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+        <div className="text-xs uppercase tracking-wider opacity-70">{name}</div>
         <div className="whitespace-pre-wrap">{children}</div>
       </div>
     </div>
@@ -402,6 +402,6 @@ function Bubble({ side, name, children }: { side: "left" | "right"; name: string
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <div><label className="text-sm font-medium block mb-1">{label}</label>{children}</div>;
 }
-const inp = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
-const btn = "inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm hover:opacity-90 disabled:opacity-50";
-const btnAlt = "inline-flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm hover:bg-accent";
+const inp = "w-full border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
+const btn = "inline-flex items-center gap-2 bg-primary text-primary-foreground px-3 py-2 text-sm hover:opacity-90 disabled:opacity-50";
+const btnAlt = "inline-flex items-center gap-2 border border-input bg-background px-3 py-2 text-sm hover:bg-accent";

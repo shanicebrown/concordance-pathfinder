@@ -56,7 +56,7 @@ function Home() {
         />
       </section>
 
-      <section className="max-w-[1200px] mx-auto px-6 section-rhythm">
+      <section className="max-w-shell mx-auto px-6 section-rhythm">
         <h2 className="t-h2">Where to begin</h2>
         <p className="text-muted-foreground mt-4 measure">
           Here's the whole road, in the order the program runs. Nothing is locked — start wherever you are. Hover a stop
@@ -82,7 +82,7 @@ function Home() {
       </section>
 
 
-      <section className="max-w-[1200px] mx-auto px-6 pb-24">
+      <section className="max-w-shell mx-auto px-6 pb-24">
         <hr className="border-0 border-t border-border" />
         <div className="mt-10 grid md:grid-cols-[auto_1fr] gap-10 items-start">
           <div className="t-stat">8</div>
@@ -93,7 +93,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="max-w-[1200px] mx-auto px-6 pb-24">
+      <section className="max-w-shell mx-auto px-6 pb-24">
         <div className="bg-card border border-border p-8 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center gap-10 justify-between">
           <div>
             <h2 className="t-h2">Talk to your Career Coach anytime</h2>

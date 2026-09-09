@@ -188,10 +188,10 @@ function toBase64(buf: ArrayBuffer) {
         </div>
         {!showBuilder && (
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button type="button" onClick={() => setShowBuilder(true)} className="min-h-[48px] bg-cta px-6 font-medium">
+            <button type="button" onClick={() => setShowBuilder(true)} className="min-h-12 bg-cta px-6 font-medium">
               I've read this — build my resume
             </button>
-            <button type="button" onClick={() => setShowBuilder(true)} className="min-h-[48px] px-2 text-sm underline">
+            <button type="button" onClick={() => setShowBuilder(true)} className="min-h-12 px-2 text-sm underline">
               Skip ahead to the builder
             </button>
           </div>
@@ -214,10 +214,10 @@ function toBase64(buf: ArrayBuffer) {
             {workbookImport.experience.length} experience {workbookImport.experience.length === 1 ? "entry" : "entries"}. Nothing is added unless you say so.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" onClick={applyWorkbookImport} className="min-h-[44px] rounded-md bg-primary text-primary-foreground px-5 text-sm font-medium">
+            <button type="button" onClick={applyWorkbookImport} className="min-h-11 bg-primary text-primary-foreground px-5 text-sm font-medium">
               Bring them in
             </button>
-            <button type="button" onClick={() => setWorkbookImport(null)} className="min-h-[44px] rounded-md border border-input px-5 text-sm font-medium">
+            <button type="button" onClick={() => setWorkbookImport(null)} className="min-h-11 border border-input px-5 text-sm font-medium">
               No thanks
             </button>
           </div>
@@ -226,9 +226,9 @@ function toBase64(buf: ArrayBuffer) {
 
       {showBuilder && (
       <div className="mt-6 grid lg:grid-cols-[1fr_1.1fr] gap-6">
-        <div className="bg-card border border-border rounded-xl p-5 space-y-5">
+        <div className="bg-card border border-border p-5 space-y-5">
           <div>
-            <label className="inline-flex items-center gap-2 rounded-md border border-input px-3 py-2 cursor-pointer hover:bg-accent text-sm">
+            <label className="inline-flex items-center gap-2 border border-input px-3 py-2 cursor-pointer hover:bg-accent text-sm">
               <Upload className="w-4 h-4" />
               {busy === "parse" ? "Parsing…" : "Upload PDF / DOCX / TXT"}
               <input type="file" hidden accept=".pdf,.docx,.txt" onChange={onFile} disabled={busy === "parse"} />
@@ -288,13 +288,13 @@ function toBase64(buf: ArrayBuffer) {
           <TaCsv label="Skills (comma separated)" value={resume.skills || []} on={(v) => update("skills", v)} placeholder="Forklift operation, OSHA 10, inventory counts, team communication" />
           <TaCsv label="Certifications & Licenses (comma separated)" value={resume.certifications || []} on={(v) => update("certifications", v)} placeholder="OSHA 10, CDL Class A, ServSafe" />
 
-          <button onClick={() => build()} disabled={busy === "generate"} className="w-full inline-flex justify-center items-center gap-2 rounded-md bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
+          <button onClick={() => build()} disabled={busy === "generate"} className="w-full inline-flex justify-center items-center gap-2 bg-primary text-primary-foreground px-5 py-3 font-medium hover:opacity-90 disabled:opacity-50">
             {busy === "generate" && <Loader2 className="w-4 h-4 animate-spin" />}
             {busy === "generate" ? "Writing your resume…" : "Generate AI Resume"}
           </button>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-card border border-border p-5">
           <h2 className="font-semibold">AI Resume Output</h2>
           {!output && !aiError && <p className="text-sm text-muted-foreground mt-2">Fill in the form and click Generate. Your resume will appear here, ready to download.</p>}
           {aiError && <AiErrorNotice message={aiError} onRetry={() => build()} />}
@@ -313,7 +313,7 @@ function toBase64(buf: ArrayBuffer) {
                   <Download className="w-4 h-4" /> Word
                 </button>
               </div>
-              <div className="bg-background border border-border rounded-lg p-4 max-h-[70vh] overflow-y-auto">
+              <div className="bg-background border border-border p-4 max-h-[70vh] overflow-y-auto">
                 <Markdown>{output}</Markdown>
               </div>
             </>
@@ -344,10 +344,10 @@ function toBase64(buf: ArrayBuffer) {
                       <p className="mt-1">{e.change}</p>
                       <p className="mt-1 text-muted-foreground">{e.why}</p>
                       <div className="mt-3 flex gap-2">
-                        <button onClick={() => acceptEdit(e.change)} disabled={busy === "generate"} className="min-h-[44px] bg-primary text-primary-foreground px-4 text-sm font-medium disabled:opacity-50">
+                        <button onClick={() => acceptEdit(e.change)} disabled={busy === "generate"} className="min-h-11 bg-primary text-primary-foreground px-4 text-sm font-medium disabled:opacity-50">
                           Use this
                         </button>
-                        <button onClick={() => setRejectedEdits((r) => [...r, e.id])} className="min-h-[44px] border border-input px-4 text-sm font-medium">
+                        <button onClick={() => setRejectedEdits((r) => [...r, e.id])} className="min-h-11 border border-input px-4 text-sm font-medium">
                           No thanks
                         </button>
                       </div>
@@ -370,7 +370,7 @@ function toBase64(buf: ArrayBuffer) {
 function ResumeGuide() {
   return (
     <div className="mt-8 space-y-4">
-      <details open className="bg-card border border-border rounded-xl p-5">
+      <details open className="bg-card border border-border p-5">
         <summary className="font-semibold cursor-pointer">The anatomy of a resume</summary>
         <div className="mt-4 space-y-3 text-sm measure">
           <p>Every resume is the same six parts, in this order:</p>
@@ -389,7 +389,7 @@ function ResumeGuide() {
       <FormatEducation />
       <AprExplainer />
 
-      <details className="bg-card border border-border rounded-xl p-5">
+      <details className="bg-card border border-border p-5">
         <summary className="font-semibold cursor-pointer">What counts as experience</summary>
         <div className="mt-4 space-y-3 text-sm measure">
           <p>More than you think. All of this counts and belongs on a resume:</p>
@@ -422,7 +422,7 @@ function FormatPicker({ format, setFormat }: { format: string; setFormat: (s: an
       <label className="text-sm font-medium block mb-1">Resume format</label>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {opts.map((o) => (
-          <button key={o.v} onClick={() => setFormat(o.v)} className={`text-sm rounded-md border px-3 py-2 ${format === o.v ? "border-primary bg-primary/5 text-primary" : "border-border hover:bg-accent"}`}>
+          <button key={o.v} onClick={() => setFormat(o.v)} className={`text-sm border px-3 py-2 ${format === o.v ? "border-primary bg-primary/5 text-primary" : "border-border hover:bg-accent"}`}>
             {o.l}
           </button>
         ))}
@@ -464,7 +464,7 @@ function TaCsv({ label, value, on, placeholder }: { label: string; value: string
 /** Plain-language explainer for the APR bullet framework used above. */
 function AprExplainer() {
   return (
-    <details className="mt-8 bg-card border border-border rounded-xl p-5">
+    <details className="mt-8 bg-card border border-border p-5">
       <summary className="font-semibold cursor-pointer">What does APR mean?</summary>
       <div className="mt-4 text-sm space-y-3">
         <p>APR is the way we write each line under a job. It stands for <strong>Action + Project + Result</strong>.</p>
@@ -473,7 +473,7 @@ function AprExplainer() {
           <li><strong>Project</strong> — what it was for: the job, the area, the team.</li>
           <li><strong>Result</strong> — what changed because you did it, with a number when you have one.</li>
         </ul>
-        <div className="border border-border rounded-md p-4">
+        <div className="border border-border p-4">
           <div className="text-xs uppercase tracking-wider text-muted-foreground">Instead of</div>
           <p>Worked in the warehouse.</p>
           <div className="text-xs uppercase tracking-wider text-muted-foreground mt-3">Write</div>
@@ -486,7 +486,7 @@ function AprExplainer() {
 
 function FormatEducation() {
   return (
-    <details className="mt-8 bg-card border border-border rounded-xl p-5">
+    <details className="mt-8 bg-card border border-border p-5">
       <summary className="font-semibold cursor-pointer">Resume format guide</summary>
       <div className="mt-4 grid md:grid-cols-3 gap-4 text-sm">
         {[
@@ -494,7 +494,7 @@ function FormatEducation() {
           { t: "Functional", a: ["Hides gaps", "Highlights skills & strengths", "Great after reentry or career change"], d: ["Some recruiters skeptical", "Less common for blue-collar roles"] },
           { t: "Hybrid", a: ["Strong skills section + brief history", "Great balance for reentry", "Best for transferable skills"], d: ["Slightly longer", "Needs careful editing"] },
         ].map((f) => (
-          <div key={f.t} className="border border-border rounded-lg p-4">
+          <div key={f.t} className="border border-border p-4">
             <div className="font-semibold text-primary">{f.t}</div>
             <div className="mt-2 text-xs uppercase text-muted-foreground">Advantages</div>
             <ul className="list-disc pl-5">{f.a.map((x) => <li key={x}>{x}</li>)}</ul>
@@ -541,7 +541,7 @@ function Section<T>({ title, items, onChange, empty, render }: {
       </div>
       <div className="space-y-3">
         {items.map((item, i) => (
-          <div key={i} className="border border-border rounded-md p-3 space-y-2 relative">
+          <div key={i} className="border border-border p-3 space-y-2 relative">
             <button onClick={() => onChange(items.filter((_, j) => j !== i))} className="absolute top-2 right-2 text-muted-foreground hover:text-destructive" aria-label="Remove">
               <Trash2 className="w-4 h-4" />
             </button>
@@ -554,5 +554,5 @@ function Section<T>({ title, items, onChange, empty, render }: {
   );
 }
 
-const inp = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
-const btn = "inline-flex items-center gap-2 rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm hover:opacity-90";
+const inp = "w-full border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
+const btn = "inline-flex items-center gap-2 bg-primary text-primary-foreground px-3 py-2 text-sm hover:opacity-90";

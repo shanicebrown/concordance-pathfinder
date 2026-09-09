@@ -149,7 +149,7 @@ function WorkbookPage() {
               type="button"
               disabled={answered === 0}
               onClick={() => downloadWorkbookPdf(wb.data)}
-              className="inline-flex min-h-[48px] items-center gap-2 bg-cta px-6 font-medium disabled:opacity-50"
+              className="inline-flex min-h-12 items-center gap-2 bg-cta px-6 font-medium disabled:opacity-50"
             >
               <Download className="h-4 w-4" /> Download my workbook
             </button>
@@ -158,7 +158,7 @@ function WorkbookPage() {
               subject="Your Concordance career exploration workbook"
               buildPdfBase64={() => workbookPdfBase64(wb.data)}
             />
-            <button type="button" onClick={downloadBlankWorkbook} className="inline-flex min-h-[48px] items-center gap-2 border border-border bg-background px-6 font-medium">
+            <button type="button" onClick={downloadBlankWorkbook} className="inline-flex min-h-12 items-center gap-2 border border-border bg-background px-6 font-medium">
               <FileDown className="h-4 w-4" /> Download blank workbook
             </button>
           </div>
@@ -221,7 +221,7 @@ function Landing({
             type="button"
             onClick={() => setMode(m)}
             aria-pressed={mode === m}
-            className={`min-h-[48px] px-6 text-sm font-medium ${mode === m ? "bg-primary text-primary-foreground" : "bg-background"}`}
+            className={`min-h-12 px-6 text-sm font-medium ${mode === m ? "bg-primary text-primary-foreground" : "bg-background"}`}
           >
             {m === "section" ? "By section" : "By session"}
           </button>
@@ -265,7 +265,7 @@ function Landing({
               <p className="mt-1 text-ink-muted">{s.desc}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {s.sections.map((id) => (
-                  <button key={id} type="button" onClick={() => onOpen(id)} className="inline-flex min-h-[44px] items-center gap-2 border border-border px-4 text-sm font-medium">
+                  <button key={id} type="button" onClick={() => onOpen(id)} className="inline-flex min-h-11 items-center gap-2 border border-border px-4 text-sm font-medium">
                     <BookOpen className="h-4 w-4" /> Section {id}
                   </button>
                 ))}
@@ -284,7 +284,7 @@ function Landing({
           onClick={() => {
             if (window.confirm("Clear every answer in your workbook on this computer? This can't be undone.")) onReset();
           }}
-          className="inline-flex min-h-[44px] items-center gap-2 text-sm text-ink-muted underline underline-offset-4"
+          className="inline-flex min-h-11 items-center gap-2 text-sm text-ink-muted underline underline-offset-4"
         >
           <RotateCcw className="h-4 w-4" /> Start over
         </button>
@@ -327,7 +327,7 @@ function SectionView({
 
   return (
     <div>
-      <button type="button" onClick={onExit} className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium">
+      <button type="button" onClick={onExit} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium">
         <ArrowLeft className="h-4 w-4" /> All sections
       </button>
 
@@ -347,10 +347,10 @@ function SectionView({
       </div>
 
       <div className="mt-12 flex flex-wrap items-center gap-3 border-t border-border pt-6">
-        <button type="button" onClick={prev} className="inline-flex min-h-[48px] items-center gap-2 border border-border px-5 font-medium">
+        <button type="button" onClick={prev} className="inline-flex min-h-12 items-center gap-2 border border-border px-5 font-medium">
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
-        <button type="button" onClick={next} className="inline-flex min-h-[48px] items-center gap-2 bg-cta px-6 font-medium">
+        <button type="button" onClick={next} className="inline-flex min-h-12 items-center gap-2 bg-cta px-6 font-medium">
           Next <ArrowRight className="h-4 w-4" />
         </button>
       </div>

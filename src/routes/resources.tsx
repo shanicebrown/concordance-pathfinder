@@ -149,7 +149,7 @@ function Page() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="flex items-start gap-4">
-        <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary grid place-items-center">
+        <div className="w-12 h-12 bg-primary/10 text-primary grid place-items-center">
           <Briefcase className="w-6 h-6" />
         </div>
         <div>
@@ -180,7 +180,7 @@ function Page() {
 
       <div className="mt-6 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {region.cats.map((c) => (
-          <div key={c.name} className="bg-card border border-border rounded-xl p-5">
+          <div key={c.name} className="bg-card border border-border p-5">
             <h2 className="font-semibold text-primary flex items-center gap-2">
               <GraduationCap className="w-4 h-4" /> {c.name}
             </h2>
@@ -221,7 +221,7 @@ function Meta({ r }: { r: R }) {
       {r.phone && <div className="text-xs text-foreground/70 mt-1">{r.phone}</div>}
       {r.askCoach && <div className="text-xs text-foreground/70 mt-1">Ask your career coach for an introduction.</div>}
       {r.cert && (
-        <span className="inline-block mt-1 text-[10px] uppercase tracking-wider bg-primary/10 text-primary px-2 py-0.5 rounded">
+        <span className="inline-block mt-1 text-xs uppercase tracking-wider bg-primary/10 text-primary px-2 py-0.5 rounded">
           Certifications offered
         </span>
       )}
