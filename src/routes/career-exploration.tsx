@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, Target, Compass, ListChecks, GraduationCap } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 import { SCHEDULE } from "@/data/curriculum";
 
 export const Route = createFileRoute("/career-exploration")({
