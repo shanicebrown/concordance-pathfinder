@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { parseResume } from "@/lib/ai.functions";
 import { buildResume } from "@/lib/concordance-ai.functions";
@@ -22,7 +22,22 @@ import { Card } from "@/components/ui/card";
 import { Callout } from "@/components/ui/callout";
 import { Heading } from "@/components/ui/heading";
 import { TextAreaField, TextField } from "@/components/ui/field";
-
+import { RESUME_CURRICULUM as C, RESUME_STEPS } from "@/data/curriculum";
+import { StepIndicator } from "@/components/curriculum/StepIndicator";
+import { StepSection } from "@/components/curriculum/StepSection";
+import { TrueFalse } from "@/components/curriculum/TrueFalse";
+import { CopyButton } from "@/components/curriculum/CopyButton";
+import { SlideFigure } from "@/components/curriculum/SlideFigure";
+import {
+  filledReferences,
+  filledSkills,
+  getCurriculumNotes,
+  referencesBlock,
+  saveNamedSkills,
+  saveReferences,
+  type NamedSkill,
+  type ReferenceEntry,
+} from "@/lib/curriculum-store";
 
 export const Route = createFileRoute("/resume")({
   head: () => ({ meta: [{ title: "Resume Builder — Concordance" }] }),
@@ -30,6 +45,612 @@ export const Route = createFileRoute("/resume")({
 });
 
 function Page() {
+  const [open, setOpen] = useState(RESUME_STEPS[0].id);
+  const [visited, setVisited] = useState<string[]>([RESUME_STEPS[0].id]);
+
+  function goTo(id: string) {
+    setOpen(id);
+    setVisited((v) => (v.includes(id) ? v : [...v, id]));
+    window.requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+  }
+
+  function next(i: number) {
+    const step = RESUME_STEPS[i + 1];
+    if (step) goTo(step.id);
+  }
+
+  const guideStepIds = RESUME_STEPS.slice(0, 7).map((s) => s.id);
+  const skippedGuide = guideStepIds.some((id) => !visited.includes(id));
+
+  const body: Record<string, React.ReactNode> = {
+    skills: <StepSkills />,
+    "what-a-resume-is": <StepWhatAResumeIs />,
+    templates: <StepTemplates />,
+    "writing-well": <StepWritingWell />,
+    summary: <StepSummary />,
+    "google-docs": <StepGoogleDocs />,
+    references: <StepReferences />,
+    "build-yours": <StepBuildYours skippedGuide={skippedGuide} />,
+  };
+
+  return (
+    <PageShell>
+      <PageHeader
+        eyebrow="Weeks 2–4 — Career Readiness Training"
+        title="Resume"
+        intro="Work through the guide first. Each step is short. The builder is waiting at the end."
+      />
+      <KioskBanner />
+
+      <StepIndicator steps={RESUME_STEPS} activeId={open} visited={visited} onSelect={goTo} />
+
+      <div className="mt-6 space-y-4">
+        {RESUME_STEPS.map((s, i) => (
+          <StepSection
+            key={s.id}
+            id={s.id}
+            index={i + 1}
+            total={RESUME_STEPS.length}
+            title={stepTitle(s.id)}
+            open={open === s.id}
+            onToggle={() => (open === s.id ? setOpen("") : goTo(s.id))}
+            onNext={i < RESUME_STEPS.length - 1 ? () => next(i) : undefined}
+          >
+            {body[s.id]}
+          </StepSection>
+        ))}
+      </div>
+    </PageShell>
+  );
+}
+
+function stepTitle(id: string) {
+  switch (id) {
+    case "skills":
+      return C.skills.title;
+    case "what-a-resume-is":
+      return C.whatAResumeIs.title;
+    case "templates":
+      return C.templates.title;
+    case "writing-well":
+      return C.writingWell.title;
+    case "summary":
+      return C.summary.title;
+    case "google-docs":
+      return C.googleDocs.title;
+    case "references":
+      return C.references.title;
+    default:
+      return C.buildYours.title;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Step 1 — Know Your Skills                                         */
+/* ---------------------------------------------------------------- */
+
+function ChipList({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="mt-3 flex flex-wrap gap-2">
+      {items.map((x) => (
+        <li key={x} className="border border-border bg-background px-3 py-1 text-sm">
+          {x}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Lines({ lines, className }: { lines: readonly string[]; className?: string }) {
+  return (
+    <div className={className}>
+      {lines.map((l, i) => (
+        <p key={i} className="measure mt-2 first:mt-0">
+          {l}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function StepSkills() {
+  const s = C.skills;
+  const [rows, setRows] = useState<NamedSkill[]>(() => getCurriculumNotes().skills);
+  const [saved, setSaved] = useState(false);
+
+  function set(i: number, patch: Partial<NamedSkill>) {
+    setRows((r) => r.map((row, j) => (j === i ? { ...row, ...patch } : row)));
+    setSaved(false);
+  }
+
+  function save() {
+    saveNamedSkills(rows);
+    const named = rows.map((r) => r.skill.trim()).filter(Boolean);
+    if (named.length) {
+      const current = loadResume() ?? emptyResume();
+      const skills = [...(current.skills ?? [])];
+      for (const n of named) if (!skills.includes(n)) skills.push(n);
+      saveResume({ ...current, skills });
+    }
+    setSaved(true);
+  }
+
+  return (
+    <div className="space-y-8">
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="border border-border p-5">
+          <Heading level={3} size="h3">
+            {s.hard.title}
+          </Heading>
+          <Lines lines={s.hard.lines} className="mt-3 text-sm" />
+          <ChipList items={s.hard.examples} />
+        </div>
+        <div className="border border-border p-5">
+          <Heading level={3} size="h3">
+            {s.soft.title}
+          </Heading>
+          <Lines lines={s.soft.lines} className="mt-3 text-sm" />
+          <ChipList items={s.soft.examples} />
+        </div>
+      </div>
+
+      <div className="border border-border p-5">
+        <Heading level={3} size="h3">
+          {s.transferrable.title}
+        </Heading>
+        <Lines lines={s.transferrable.lines} className="mt-3 text-sm" />
+        <ChipList items={s.transferrable.examples} />
+      </div>
+
+      <Callout variant="action">
+        <p className="pull-quote !pl-0 !border-0">&ldquo;{s.name.quote}&rdquo;</p>
+        <Lines lines={s.name.lines} className="mt-3 text-sm" />
+
+        <div className="mt-5 space-y-3">
+          {rows.map((row, i) => (
+            <div key={i} className="grid gap-3 sm:grid-cols-2">
+              <TextField
+                label={`${s.name.skillLabel} ${i + 1}`}
+                value={row.skill}
+                onChange={(e) => set(i, { skill: e.target.value })}
+              />
+              <TextField
+                label={s.name.howLabel}
+                value={row.how}
+                onChange={(e) => set(i, { how: e.target.value })}
+              />
+            </div>
+          ))}
+        </div>
+
+        <div className="no-print mt-4 flex flex-wrap items-center gap-3">
+          <Button variant="solid" size="md" onClick={save}>
+            Save to my notes
+          </Button>
+          {saved && <span className="text-sm font-medium text-primary">Saved for this session.</span>}
+        </div>
+      </Callout>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Step 2 — What a Resume Actually Is                                */
+/* ---------------------------------------------------------------- */
+
+function StepWhatAResumeIs() {
+  const s = C.whatAResumeIs;
+  return (
+    <div className="space-y-8">
+      <TrueFalse items={s.quiz} />
+
+      <blockquote className="border-l-4 border-cta bg-secondary p-6">
+        {s.pullQuote.map((p, i) => (
+          <p key={i} className={i === 0 ? "pull-quote !border-0 !pl-0" : "mt-4 font-display text-xl text-primary"}>
+            {p}
+          </p>
+        ))}
+      </blockquote>
+
+      <div>
+        <Heading level={3} size="h3">
+          {s.hacksTitle}
+        </Heading>
+        <ul className="mt-3 space-y-3">
+          {s.hacks.map((hack, i) => (
+            <li key={i} className="border border-border p-4">
+              <Lines lines={hack} className="text-sm" />
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <Callout variant="info">
+        <p className="font-medium">{s.careerPlan.title}</p>
+        <ol className="measure mt-2 list-decimal space-y-1 pl-5 text-sm">
+          {s.careerPlan.questions.map((q) => (
+            <li key={q}>{q}</li>
+          ))}
+        </ol>
+        <p className="measure mt-3 text-sm">{s.careerPlan.note}</p>
+        <Link to={s.careerPlan.linkTo} className="mt-3 inline-block text-primary underline">
+          {s.careerPlan.linkLabel}
+        </Link>
+      </Callout>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Step 3 — Templates                                                */
+/* ---------------------------------------------------------------- */
+
+function StepTemplates() {
+  const s = C.templates;
+  return (
+    <div className="space-y-8">
+      <div>
+        <Heading level={3} size="h3">
+          {s.whereTitle}
+        </Heading>
+        <ul className="measure mt-3 list-disc space-y-1 pl-5">
+          {s.where.map((w) => (
+            <li key={w}>{w}</li>
+          ))}
+        </ul>
+        <Lines lines={s.whereNote} className="mt-3 text-sm" />
+      </div>
+
+      <Callout variant="action">
+        <p className="font-medium">{s.recommendation.title}</p>
+        <p className="measure mt-1 text-sm">{s.recommendation.body}</p>
+      </Callout>
+
+      <div>
+        <Heading level={3} size="h3">
+          {s.concordanceTitle}
+        </Heading>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          {s.cards.map((card) => (
+            <div key={card.title} className="border border-border p-5">
+              <Heading level={4} size="h3">
+                {card.title}
+              </Heading>
+              <Lines lines={card.lines} className="mt-2 text-sm" />
+              <p className="mt-3 text-sm">
+                <span className="font-medium">Best for:</span> {card.bestFor}
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="measure mt-4 text-sm">{s.footnote}</p>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Step 4 — Writing Well                                             */
+/* ---------------------------------------------------------------- */
+
+function StepWritingWell() {
+  const s = C.writingWell;
+  return (
+    <div className="space-y-8">
+      <div>
+        <Heading level={3} size="h3">
+          {s.tipsTitle}
+        </Heading>
+        <ul className="measure mt-3 list-disc space-y-1 pl-5">
+          {s.tips.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <Heading level={3} size="h3">
+          {s.verbsTitle}
+        </Heading>
+        <p className="mt-1 text-sm text-muted-foreground">{s.verbsNote}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {s.verbs.map((v) => (
+            <CopyButton key={v} text={v} label={v} variant="outline" />
+          ))}
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="border border-border p-5">
+          <Heading level={3} size="h3">
+            {s.strong.title}
+          </Heading>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+            {s.strong.items.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="border border-border p-5">
+          <Heading level={3} size="h3">
+            {s.weak.title}
+          </Heading>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+            {s.weak.items.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <Heading level={3} size="h3">
+          {s.grammarTitle}
+        </Heading>
+        <ul className="mt-3 space-y-3">
+          {s.grammar.map((g) => (
+            <li key={g.rule} className="border border-border p-4">
+              <p className="measure font-medium">{g.rule}</p>
+              {g.examples.map((ex) => (
+                <p key={ex} className="measure mt-2 border-l-4 border-primary pl-4 text-sm italic">
+                  &ldquo;{ex}&rdquo;
+                </p>
+              ))}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Step 5 — Your Summary                                             */
+/* ---------------------------------------------------------------- */
+
+function StepSummary() {
+  const s = C.summary;
+  const ex1 = s.examples[0];
+  const [guess, setGuess] = useState({ hard: "", soft: "" });
+  const [revealed, setRevealed] = useState(false);
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <Heading level={3} size="h3">
+          {s.introTitle}
+        </Heading>
+        <Lines lines={s.intro} className="mt-3 text-sm" />
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          {[s.summaryCard, s.objectiveCard].map((card) => (
+            <div key={card.title} className="border border-border p-5">
+              <Heading level={4} size="h3">
+                {card.title}
+              </Heading>
+              <Lines lines={card.lines} className="mt-2 text-sm" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <TrueFalse items={s.quiz} />
+        <Lines lines={s.quizFollowUp} className="mt-3 text-sm" />
+        <Callout variant="info" className="mt-3">
+          <p className="text-sm">{s.noSummaryCaption}</p>
+        </Callout>
+      </div>
+
+      <Callout variant="action">
+        <p className="font-medium">{s.whoTitle}</p>
+        <ul className="measure mt-2 list-disc space-y-1 pl-5 text-sm">
+          {s.who.map((w) => (
+            <li key={w}>{w}</li>
+          ))}
+        </ul>
+      </Callout>
+
+      <div>
+        <Heading level={3} size="h3">
+          {s.placementTitle}
+        </Heading>
+        <Lines lines={s.placement} className="mt-3 text-sm" />
+        <p className="measure mt-3 text-sm text-muted-foreground">{s.placementNote}</p>
+      </div>
+
+      <div>
+        <Heading level={3} size="h3">
+          {s.examplesTitle}
+        </Heading>
+        <div className="mt-4 space-y-4">
+          {s.examples.map((ex) => (
+            <div key={ex.title} className="border border-border p-5">
+              <Heading level={4} size="h3">
+                {ex.title}
+              </Heading>
+              {"note" in ex && ex.note && <p className="measure mt-2 text-sm">{ex.note}</p>}
+              <p className="measure mt-3 italic">&ldquo;{ex.text}&rdquo;</p>
+              <div className="no-print mt-3">
+                <CopyButton text={ex.text} label="Copy example" />
+              </div>
+
+              {ex.title === ex1.title && ex1.exercise && (
+                <div className="mt-5 border-t border-border pt-4">
+                  <p className="font-medium">{ex1.exercise.prompt}</p>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <TextField
+                      label={ex1.exercise.hardLabel}
+                      value={guess.hard}
+                      onChange={(e) => setGuess((g) => ({ ...g, hard: e.target.value }))}
+                    />
+                    <TextField
+                      label={ex1.exercise.softLabel}
+                      value={guess.soft}
+                      onChange={(e) => setGuess((g) => ({ ...g, soft: e.target.value }))}
+                    />
+                  </div>
+                  <div className="no-print mt-3">
+                    <Button variant="outline" size="md" onClick={() => setRevealed(!revealed)}>
+                      {revealed ? "Hide the answer" : "Show the answer"}
+                    </Button>
+                  </div>
+                  {revealed && (
+                    <Callout variant="info" className="mt-3">
+                      <p className="text-sm">
+                        <span className="font-medium">{ex1.exercise.hardLabel}:</span> {ex1.exercise.hardAnswer}
+                      </p>
+                      <p className="mt-1 text-sm">
+                        <span className="font-medium">{ex1.exercise.softLabel}:</span> {ex1.exercise.softAnswer}
+                      </p>
+                    </Callout>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Step 6 — Google Docs                                              */
+/* ---------------------------------------------------------------- */
+
+function StepGoogleDocs() {
+  const s = C.googleDocs;
+  return (
+    <div className="space-y-8">
+      <div>
+        <Lines lines={s.intro} className="text-sm" />
+        <ul className="measure mt-3 list-disc space-y-1 pl-5">
+          {s.bullets.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
+      </div>
+
+      <Callout variant="action">
+        <p className="font-medium">{s.goodNews.title}</p>
+        <Lines lines={s.goodNews.lines} className="mt-2 text-sm" />
+      </Callout>
+
+      <ol className="space-y-6">
+        {s.walkthrough.map((step, i) => (
+          <li key={step.title} className="border border-border p-5">
+            <div className="flex items-baseline gap-3">
+              <span aria-hidden className="font-display text-2xl text-primary">
+                {i + 1}
+              </span>
+              <Heading level={3} size="h3">
+                {step.title}
+              </Heading>
+            </div>
+            <Lines lines={step.lines} className="mt-3 text-sm" />
+            <SlideFigure src={step.image} alt={step.alt} />
+          </li>
+        ))}
+      </ol>
+
+      <Callout variant="info">
+        <p className="measure text-sm font-medium">{s.closingNote}</p>
+      </Callout>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Step 7 — References                                               */
+/* ---------------------------------------------------------------- */
+
+function StepReferences() {
+  const s = C.references;
+  const [rows, setRows] = useState<ReferenceEntry[]>(() => getCurriculumNotes().references);
+  const [saved, setSaved] = useState(false);
+
+  function set(i: number, patch: Partial<ReferenceEntry>) {
+    const next = rows.map((r, j) => (j === i ? { ...r, ...patch } : r));
+    setRows(next);
+    saveReferences(next);
+    setSaved(true);
+  }
+
+  const scriptText = s.script.map((l) => `${l.speaker}: "${l.line}"`).join("\n\n");
+
+  return (
+    <div className="space-y-8">
+      <Lines lines={s.intro} className="text-sm" />
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {s.cards.map((card, i) => (
+          <div key={card.title} className="space-y-3 border border-border p-5">
+            <Heading level={3} size="h3">
+              {card.title}
+            </Heading>
+            <p className="text-sm text-muted-foreground">{card.desc}</p>
+            <TextField label="Name" value={rows[i].name} onChange={(e) => set(i, { name: e.target.value })} />
+            <TextField label="Title" value={rows[i].title} onChange={(e) => set(i, { title: e.target.value })} />
+            <TextField label="Email" type="email" value={rows[i].email} onChange={(e) => set(i, { email: e.target.value })} />
+            <TextField label="Phone" type="tel" value={rows[i].phone} onChange={(e) => set(i, { phone: e.target.value })} />
+          </div>
+        ))}
+      </div>
+      {saved && <p className="text-sm text-muted-foreground">Kept for this session only.</p>}
+
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Heading level={3} size="h3">
+            {s.scriptTitle}
+          </Heading>
+          <div className="no-print">
+            <CopyButton text={scriptText} label="Copy script" />
+          </div>
+        </div>
+        <div className="mt-4 space-y-3">
+          {s.script.map((line, i) => (
+            <div key={i} className={`flex ${line.speaker === "You" ? "justify-start" : "justify-end"}`}>
+              <div
+                className={`max-w-[85%] px-4 py-3 text-sm ${line.speaker === "You" ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+              >
+                <div className="t-label text-xs opacity-70">{line.speaker}</div>
+                <p className="mt-1">&ldquo;{line.line}&rdquo;</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Step 8 — Build Yours (the existing builder, unchanged)            */
+/* ---------------------------------------------------------------- */
+
+function StepBuildYours({ skippedGuide }: { skippedGuide: boolean }) {
+  const [dismissed, setDismissed] = useState(false);
+  return (
+    <div className="space-y-6">
+      {skippedGuide && !dismissed && (
+        <Callout variant="info">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <p className="measure text-sm">{C.buildYours.softGate}</p>
+            <Button variant="ghost" size="sm" onClick={() => setDismissed(true)}>
+              Dismiss
+            </Button>
+          </div>
+        </Callout>
+      )}
+      <p className="measure font-display text-xl">{C.buildYours.bridge}</p>
+      <Builder />
+    </div>
+  );
+}
+
+function Builder() {
   const parse = useServerFn(parseResume);
   const generate = useServerFn(buildResume);
   const [resume, setResume] = useState<ResumeData>(emptyResume());
@@ -37,27 +658,33 @@ function Page() {
   const [output, setOutput] = useState<string | null>(null);
   const [draft, setDraft] = useState<ResumeDraft | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
-  const [showBuilder, setShowBuilder] = useState(false);
   const [acceptedEdits, setAcceptedEdits] = useState<string[]>([]);
   const [rejectedEdits, setRejectedEdits] = useState<string[]>([]);
   const [jobDescription, setJobDescription] = useState("");
   const [format, setFormat] = useState<"auto" | "chronological" | "functional" | "hybrid">("auto");
   const [targetRole, setTargetRole] = useState("");
+  const refsCarried = useRef(filledReferences());
 
   const [workbookImport, setWorkbookImport] = useState<{ education: ResumeData["education"]; experience: string[] } | null>(null);
 
   useEffect(() => {
     const saved = loadResume();
-    if (saved) setResume(saved);
+    const base = saved ?? emptyResume();
 
-    // A job saved on the Job Board becomes the posting this resume speaks to.
+    // Skills named back in Step 1 come forward into the builder.
+    const named = filledSkills().map((s) => s.skill.trim());
+    const skills = [...(base.skills ?? [])];
+    for (const n of named) if (n && !skills.includes(n)) skills.push(n);
+    const merged = { ...base, skills };
+    setResume(merged);
+    saveResume(merged);
+
+    // A job saved earlier becomes the posting this resume speaks to.
     const target = loadJobTarget();
     if (target) {
       setTargetRole((t) => t || target.jobTitle);
       setJobDescription((d) => d || target.jobDescription);
     }
-
-
 
     // Offer — never force — the education and experience typed in the workbook.
     const wb = getWorkbook();
@@ -120,23 +747,12 @@ function Page() {
         alert("We couldn't read any resume details from that file. Try a PDF or DOCX export, or fill the fields in manually.");
       }
     } catch (err) {
-      console.error(err);
       alert("Upload failed: " + (err as Error).message);
     } finally {
       setBusy(null);
       e.target.value = "";
     }
   }
-
-function toBase64(buf: ArrayBuffer) {
-  const bytes = new Uint8Array(buf);
-  let bin = "";
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  }
-  return btoa(bin);
-}
 
   async function build(accepted = acceptedEdits) {
     setBusy("generate");
@@ -172,45 +788,13 @@ function toBase64(buf: ArrayBuffer) {
     void build(next);
   }
 
+  /** References named in Step 7 ride along on the download. */
+  const forDownload = output ? output + referencesBlock() : "";
 
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow="Weeks 2–4 — Career Readiness Training"
-        title="Resume"
-        intro="Before you build one, it helps to know what a resume is doing and why. Read this part first — it takes a few minutes and it makes the builder much easier."
-      />
-      <KioskBanner />
-
-      <ResumeGuide />
-
-      <Card className="mt-8">
-        <div className="text-sm font-medium">
-          {showBuilder ? "Step 2 of 2 — Build your resume" : "Step 1 of 2 — Learn how a resume works"}
-        </div>
-        <div className="mt-2 h-2 w-full bg-secondary">
-          <div className="h-2 bg-cta transition-all duration-150" style={{ width: showBuilder ? "100%" : "50%" }} />
-        </div>
-        {!showBuilder && (
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button onClick={() => setShowBuilder(true)}>I've read this — build my resume</Button>
-            <Button variant="link" onClick={() => setShowBuilder(true)}>
-              Skip ahead to the builder
-            </Button>
-          </div>
-        )}
-      </Card>
-
-      <Callout variant="info" className="mt-8">
-        <p className="font-medium">Stuck on any of this?</p>
-        <p className="measure mt-1 text-sm">
-          Your career coach does this with people every day. Bring what you have — even a half-finished page — to your
-          next one-on-one and work through it together.
-        </p>
-      </Callout>
-
-      {showBuilder && workbookImport && (
-        <Callout variant="info" className="mt-6">
+    <div>
+      {workbookImport && (
+        <Callout variant="info" className="mb-6">
           <p className="font-medium">You already typed education and experience in your workbook.</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {(workbookImport.education?.length ?? 0)} education {(workbookImport.education?.length ?? 0) === 1 ? "entry" : "entries"} and{" "}
@@ -227,8 +811,16 @@ function toBase64(buf: ArrayBuffer) {
         </Callout>
       )}
 
-      {showBuilder && (
-      <div className="mt-6 grid lg:grid-cols-[1fr_1.1fr] gap-6">
+      {refsCarried.current.length > 0 && (
+        <Callout variant="info" className="mb-6">
+          <p className="text-sm">
+            <span className="font-medium">{refsCarried.current.length}</span> reference
+            {refsCarried.current.length === 1 ? "" : "s"} from Step 7 will be added to your download.
+          </p>
+        </Callout>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
         <Card className="space-y-5">
           <div>
             <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 border border-input px-4 text-sm font-medium hover:border-primary">
@@ -255,7 +847,7 @@ function toBase64(buf: ArrayBuffer) {
             placeholder="Paste the posting here and your resume will speak to it."
           />
 
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <In label="Full Name" v={resume.name} on={(v) => update("name", v)} />
             <In label="Email" v={resume.email} on={(v) => update("email", v)} />
             <In label="Phone" v={resume.phone} on={(v) => update("phone", v)} />
@@ -303,25 +895,25 @@ function toBase64(buf: ArrayBuffer) {
         </Card>
 
         <Card>
-          <Heading level={2} size="h3">AI Resume Output</Heading>
+          <Heading level={3} size="h3">AI Resume Output</Heading>
           {!output && !aiError && <p className="mt-2 text-sm text-muted-foreground">Fill in the form and click Generate. Your resume will appear here, ready to download.</p>}
           {aiError && <AiErrorNotice message={aiError} onRetry={() => build()} />}
           {output && (
             <>
-              <div className="flex flex-wrap gap-2 my-4">
-                <Button variant="outline" size="sm" onClick={() => downloadTextAsPdf("resume.pdf", resume.name || "Resume", output)}>
+              <div className="my-4 flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={() => downloadTextAsPdf("resume.pdf", resume.name || "Resume", forDownload)}>
                   <Download className="h-4 w-4" /> PDF
                 </Button>
                 <EmailArtifact
                   filename="resume.pdf"
                   subject="Your Concordance resume"
-                  buildPdfBase64={() => textPdfBase64(resume.name || "Resume", output)}
+                  buildPdfBase64={() => textPdfBase64(resume.name || "Resume", forDownload)}
                 />
-                <Button variant="outline" size="sm" onClick={() => downloadDocx("resume.doc", resume.name || "Resume", output)}>
+                <Button variant="outline" size="sm" onClick={() => downloadDocx("resume.doc", resume.name || "Resume", forDownload)}>
                   <Download className="h-4 w-4" /> Word
                 </Button>
               </div>
-              <div className="bg-background border border-border p-4 max-h-[70dvh] overflow-y-auto">
+              <div className="max-h-[70dvh] overflow-y-auto border border-border bg-background p-4">
                 <Markdown>{output}</Markdown>
               </div>
             </>
@@ -342,7 +934,7 @@ function toBase64(buf: ArrayBuffer) {
 
           {draft && draft.suggestedEdits.filter((e) => !acceptedEdits.includes(e.change) && !rejectedEdits.includes(e.id)).length > 0 && (
             <div className="mt-5">
-              <p className="font-medium text-sm">Suggested changes — you decide on each one</p>
+              <p className="text-sm font-medium">Suggested changes — you decide on each one</p>
               <ul className="mt-2 space-y-3">
                 {draft.suggestedEdits
                   .filter((e) => !acceptedEdits.includes(e.change) && !rejectedEdits.includes(e.id))
@@ -364,58 +956,22 @@ function toBase64(buf: ArrayBuffer) {
               </ul>
             </div>
           )}
-
         </Card>
       </div>
-      )}
 
-      {showBuilder && output && <CoverLetterOffer resume={resume} />}
-    </PageShell>
+      {output && <CoverLetterOffer resume={resume} />}
+    </div>
   );
 }
 
-/** The teaching half of this page: what a resume is, before you write one. */
-function ResumeGuide() {
-  return (
-    <div className="mt-8 space-y-4">
-      <details open className="border border-border bg-card p-6">
-        <summary className="font-semibold cursor-pointer">The anatomy of a resume</summary>
-        <div className="mt-4 space-y-3 text-sm measure">
-          <p>Every resume is the same six parts, in this order:</p>
-          <ol className="list-decimal space-y-1 pl-5">
-            <li><strong>Your name and how to reach you</strong> — phone and email at the top.</li>
-            <li><strong>A short summary</strong> — two or three lines on what you do and what you're after.</li>
-            <li><strong>Skills</strong> — the things you can actually do, in plain words.</li>
-            <li><strong>Experience</strong> — where you worked, when, and what you did there.</li>
-            <li><strong>Education and training</strong> — school, GED, certificates, classes.</li>
-            <li><strong>Certifications and licenses</strong> — anything with a card or a number.</li>
-          </ol>
-          <p>One page is plenty. Two is fine if you've genuinely got two pages of work.</p>
-        </div>
-      </details>
-
-      <FormatEducation />
-      <AprExplainer />
-
-      <details className="border border-border bg-card p-6">
-        <summary className="font-semibold cursor-pointer">What counts as experience</summary>
-        <div className="mt-4 space-y-3 text-sm measure">
-          <p>More than you think. All of this counts and belongs on a resume:</p>
-          <ul className="list-disc space-y-1 pl-5">
-            <li>Work you did while incarcerated — kitchen, laundry, maintenance, grounds, clerk work.</li>
-            <li>Trades and vocational programs, whether or not you finished.</li>
-            <li>Volunteer work, church work, coaching, mentoring.</li>
-            <li>Side work — hauling, lawn care, moving, repairs, hair, childcare.</li>
-            <li>Running a household, caring for a family member, managing a budget.</li>
-          </ul>
-          <p>
-            You do not have to explain where the work happened on the resume itself. Write the job title, the work, and the
-            result. Your career coach will help you prepare for the conversation about your record.
-          </p>
-        </div>
-      </details>
-    </div>
-  );
+function toBase64(buf: ArrayBuffer) {
+  const bytes = new Uint8Array(buf);
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
 }
 
 function FormatPicker({ format, setFormat }: { format: string; setFormat: (s: any) => void }) {
@@ -473,52 +1029,6 @@ function TaCsv({ label, value, on, placeholder }: { label: string; value: string
   );
 }
 
-/** Plain-language explainer for the APR bullet framework used above. */
-function AprExplainer() {
-  return (
-    <details className="mt-8 border border-border bg-card p-6">
-      <summary className="font-semibold cursor-pointer">What does APR mean?</summary>
-      <div className="mt-4 text-sm space-y-3">
-        <p>APR is the way we write each line under a job. It stands for <strong>Action + Project + Result</strong>.</p>
-        <ul className="space-y-1">
-          <li><strong>Action</strong> — what you did, starting with a doing word (loaded, trained, tracked).</li>
-          <li><strong>Project</strong> — what it was for: the job, the area, the team.</li>
-          <li><strong>Result</strong> — what changed because you did it, with a number when you have one.</li>
-        </ul>
-        <div className="border border-border p-4">
-          <div className="text-xs uppercase tracking-wider text-muted-foreground">Instead of</div>
-          <p>Worked in the warehouse.</p>
-          <div className="text-xs uppercase tracking-wider text-muted-foreground mt-3">Write</div>
-          <p>Loaded and staged 40+ pallets a shift (Action) for outbound freight (Project), keeping trucks on schedule with zero missed loads in six months (Result).</p>
-        </div>
-      </div>
-    </details>
-  );
-}
-
-function FormatEducation() {
-  return (
-    <details className="mt-8 border border-border bg-card p-6">
-      <summary className="font-semibold cursor-pointer">Resume format guide</summary>
-      <div className="mt-4 grid md:grid-cols-3 gap-4 text-sm">
-        {[
-          { t: "Chronological", a: ["Most common, recruiters expect it", "Shows clear career growth", "Works for steady work history"], d: ["Highlights gaps", "Less ideal after long breaks"] },
-          { t: "Functional", a: ["Hides gaps", "Highlights skills & strengths", "Great after reentry or career change"], d: ["Some recruiters skeptical", "Less common for blue-collar roles"] },
-          { t: "Hybrid", a: ["Strong skills section + brief history", "Great balance for reentry", "Best for transferable skills"], d: ["Slightly longer", "Needs careful editing"] },
-        ].map((f) => (
-          <div key={f.t} className="border border-border p-4">
-            <div className="font-semibold text-primary">{f.t}</div>
-            <div className="mt-2 text-xs uppercase text-muted-foreground">Advantages</div>
-            <ul className="list-disc pl-5">{f.a.map((x) => <li key={x}>{x}</li>)}</ul>
-            <div className="mt-2 text-xs uppercase text-muted-foreground">Disadvantages</div>
-            <ul className="list-disc pl-5">{f.d.map((x) => <li key={x}>{x}</li>)}</ul>
-          </div>
-        ))}
-      </div>
-    </details>
-  );
-}
-
 function In({ label, v, on }: { label: string; v?: string; on: (v: string) => void }) {
   return <TextField label={label} value={v || ""} onChange={(e) => on(e.target.value)} />;
 }
@@ -535,7 +1045,7 @@ function Section<T>({ title, items, onChange, empty, render }: {
 }) {
   return (
     <div>
-      <div className="flex items-center justify-between mb-2">
+      <div className="mb-2 flex items-center justify-between">
         <div className="text-sm font-medium">{title}</div>
         <Button variant="link" size="sm" flush onClick={() => onChange([...items, structuredClone(empty)])}>
           <Plus className="h-4 w-4" /> Add
@@ -561,5 +1071,3 @@ function Section<T>({ title, items, onChange, empty, render }: {
     </div>
   );
 }
-
-

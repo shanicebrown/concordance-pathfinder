@@ -658,3 +658,502 @@ export const RELATED_FIELD_IDS = { invest: "p27_invest", future: "p27_future_edu
 
 export const SAVE_BANNER = "Nothing you type here is saved. Your answers stay on this screen only until you close or refresh the page — download your workbook before you finish.";
 
+
+/* ------------------------------------------------------------------ */
+/* Career Readiness Training — Resume curriculum                       */
+/*                                                                     */
+/* Source: Concordance CRT deck. Wording belongs to Concordance staff. */
+/* Edit the strings here; the components read from this file only.     */
+/* ------------------------------------------------------------------ */
+
+export type CurriculumStep = { id: string; label: string };
+
+export const RESUME_STEPS: CurriculumStep[] = [
+  { id: "skills", label: "Skills" },
+  { id: "what-a-resume-is", label: "What a Resume Is" },
+  { id: "templates", label: "Templates" },
+  { id: "writing-well", label: "Writing Well" },
+  { id: "summary", label: "Summary" },
+  { id: "google-docs", label: "Google Docs" },
+  { id: "references", label: "References" },
+  { id: "build-yours", label: "Build Yours" },
+];
+
+export const RESUME_CURRICULUM = {
+  skills: {
+    title: "Know Your Skills",
+    hard: {
+      title: "Hard skills",
+      lines: [
+        "Hard skills are industry-specific.",
+        "They define what you can do in a specific job.",
+        "Workers are usually trained on hard skills on the job.",
+      ],
+      examples: ["Certifications", "Microsoft Office", "Typing", "Forklift Operating", "Welding"],
+    },
+    soft: {
+      title: "Soft skills",
+      lines: [
+        "Soft skills are relational.",
+        "They define how you work with a team, or in school.",
+      ],
+      examples: ["Punctual", "Adaptable", "Team Player", "Collaborative", "Creative Problem-Solving"],
+    },
+    transferrable: {
+      title: "Transferrable skills",
+      lines: [
+        "These are skills that can be applied to different industries.",
+        "A skill you learn somewhere may benefit your work in a totally different industry.",
+      ],
+      examples: [
+        "Teamwork",
+        "Leadership",
+        "Communication",
+        "Critical thinking",
+        "Adaptability and flexibility",
+        "Project management",
+        "Writing",
+        "Creativity",
+        "Organization",
+      ],
+    },
+    name: {
+      title: "Name your skills",
+      quote: "What people don't know, they just don't know.",
+      lines: [
+        "You should know at least 3 to 5 of your own skills.",
+        "You should also know how you have used or practiced each one.",
+        "This will help you prepare for your interview.",
+      ],
+      skillLabel: "A skill of mine",
+      howLabel: "How I've used it",
+      rows: 5,
+    },
+  },
+
+  whatAResumeIs: {
+    title: "What a Resume Actually Is",
+    quiz: [
+      {
+        q: "A résumé is a tool to help you find work and stay organized throughout your career.",
+        answer: true,
+      },
+      { q: "A résumé should include every work experience we've ever had.", answer: false },
+      {
+        q: "A résumé is more important to write when applying for a job than a cover letter.",
+        answer: false,
+      },
+    ],
+    pullQuote: [
+      "A résumé tells us where we've invested our time and energy and what we've learned along the way. But unless we reflect on our investments, experiences and accomplishments, how will we know where we want to go next?",
+      "A résumé is a tool for reflection.",
+    ],
+    hacksTitle: "Résumé hacks",
+    hacks: [
+      [
+        "Keep track of your accomplishments and successes at work.",
+        "Save these for your résumé, and for when you want to ask for a raise.",
+      ],
+      [
+        "Your education counts as experience, of a different kind.",
+        "Do not sell yourself short by devaluing your education on your résumé.",
+        "If you are in school to learn a new trade and do not yet have work experience in that industry, move your education to the top of your résumé under the \u201CEducation\u201D section.",
+      ],
+    ],
+    careerPlan: {
+      title: "Questions for my career plan",
+      questions: [
+        "What education, skills and qualifications does my top job preference require? (Refer to your Career Exploration workbook.)",
+        "Which of these are not yet on my résumé?",
+      ],
+      note: "Talk with your Career Coach about the Career Plan you made in Career Exploration to decide your next steps.",
+      linkTo: "/career-exploration",
+      linkLabel: "Go to Career Exploration",
+    },
+  },
+
+  templates: {
+    title: "Templates",
+    whereTitle: "Where people build resumes",
+    where: ["Canva Resume Builder", "Google Docs", "My Career Advisor (powered by Goodwill)", "EarnBetter"],
+    whereNote: [
+      "These are popular résumé-building sites.",
+      "Some may help you make a résumé quickly, but not let you edit it easily.",
+    ],
+    recommendation: {
+      title: "We use Google Docs in this class.",
+      body: "It is free, it saves automatically, and you can edit it any time.",
+    },
+    concordanceTitle: "Concordance's own templates",
+    cards: [
+      {
+        title: "Career Transitioner's Resume",
+        lines: [
+          "Made by Concordance in Google Docs.",
+          "Notice the education and skills sections are front and center.",
+        ],
+        bestFor: "Someone changing industries, or with more education than work experience.",
+      },
+      {
+        title: "Traditional Resume",
+        lines: ["Made by Concordance in Google Docs.", "Notice the education is front and center."],
+        bestFor: "Someone with steady work history in the field they are applying to.",
+      },
+    ],
+    footnote: "Google Docs also has free résumé templates built in.",
+  },
+
+  writingWell: {
+    title: "Writing Well",
+    tipsTitle: "Résumé tips",
+    tips: [
+      "Use a variety of verbs. Verbs tell the story.",
+      "Be specific about what you did in each role. Include numbers where you can. If you improved something, say what.",
+      "The font should never be too small.",
+      "Avoid making the résumé too crowded.",
+    ],
+    verbsTitle: "Example verbs",
+    verbsNote: "Click a verb to copy it.",
+    verbs: [
+      "Handled",
+      "Exceeded",
+      "Organized",
+      "Troubleshot",
+      "Coordinated",
+      "Managed",
+      "Problem-solved",
+      "Maintained",
+      "Supervised",
+      "Orchestrated",
+      "Led",
+      "Trained",
+      "Mentored",
+      "Communicated",
+      "Inspected",
+      "Supported",
+    ],
+    strong: {
+      title: "Strong writing",
+      items: [
+        "Concise",
+        "Formal",
+        "Enthusiastic",
+        "Sheds light on your relevant skills and experience",
+        "Includes relevant numbers and data",
+      ],
+    },
+    weak: { title: "Weak writing", items: ["Vague", "Generic", "Unenthusiastic"] },
+    grammarTitle: "Grammar and tense",
+    grammar: [
+      { rule: "Spell check. Then spell check again.", examples: [] as string[] },
+      {
+        rule: "Use past tense for past work and volunteer experience.",
+        examples: [
+          "Managed a team of\u2026",
+          "Supported formerly incarcerated individuals in recovery with peer-to-peer mentorship and trauma-informed\u2026",
+        ],
+      },
+      {
+        rule: "Use present tense for positions you still hold.",
+        examples: ["Operated heavy equipment including a forklift under time pressure\u2026"],
+      },
+      { rule: "Use different verbs. Expand beyond your position title for each role.", examples: [] as string[] },
+    ],
+  },
+
+  summary: {
+    title: "Your Summary",
+    introTitle: "Summary vs objective",
+    intro: [
+      "Both go at the top of your résumé, under your name.",
+      "Summaries are recommended over objectives.",
+      "Objectives are considered more outdated.",
+    ],
+    summaryCard: {
+      title: "Summary",
+      lines: [
+        "A short description of you, your career goals, and your qualifications.",
+        "It explains why you are a great fit for the role.",
+        "It can include skills, education, awards and achievements, relevant experience, numbers and data.",
+        "When making a career change, emphasize soft skills.",
+        "You can use bold text for emphasis.",
+        "Mention your current job title if relevant.",
+      ],
+    },
+    objectiveCard: {
+      title: "Objective",
+      lines: [
+        "A brief statement communicating your career goals.",
+        "Career goals may include skills you would like to learn, or the industry you'd like to work in.",
+      ],
+    },
+    quiz: [
+      {
+        q: "Every résumé needs a summary section to summarize the career of the job applicant for the employer.",
+        answer: false,
+      },
+    ],
+    quizFollowUp: [
+      "Not all résumés need summaries.",
+      "Résumés with significant specialized experience may not require one.",
+    ],
+    noSummaryCaption: "Notice this résumé has no summary section. That's okay.",
+    whoTitle: "Who summaries help most",
+    who: [
+      "Summaries can greatly benefit students and career transitioners.",
+      "Those with \u201Cmeandering\u201D work histories may benefit from a summary to clarify their experience \u2014 education AND work \u2014 quickly for the employer.",
+      "Those transitioning to new fields may greatly benefit, since a summary provides space to show passion, enthusiasm, and TRANSFERRABLE skills.",
+    ],
+    placementTitle: "Placement",
+    placement: [
+      "Place your objective or summary at the top of your résumé.",
+      "It introduces you as a job candidate.",
+    ],
+    placementNote:
+      "Note: résumé summaries are not always written in grammatically correct English with complete sentences. That's okay.",
+    examplesTitle: "Three worked examples",
+    examples: [
+      {
+        title: "Example 1 — Someone with industry experience",
+        text: "Experienced marketing assistant with a passion for challenging the status quo. Over five-year track record of running email marketing campaigns and implementing marketing strategies that have resulted in a 15% increase in leads. Proficient in graphic design and social media marketing strategies. Creative, innovative and collaborative.",
+        exercise: {
+          prompt: "Can you name the soft and hard skills in this example?",
+          hardLabel: "Hard skills",
+          softLabel: "Soft skills",
+          hardAnswer: "email marketing campaigns, marketing strategy, graphic design, social media marketing",
+          softAnswer: "passion, creative, innovative, collaborative",
+        },
+      },
+      {
+        title: "Example 2 — Breaking into welding",
+        text: "Welding student currently finishing my second semester at St. Louis Community College seeking to fill the (insert position name) at (insert company name). Hands-on experience through TIG welding courses. Reliable, hardworking and punctual with the desire to continually exceed expectations.",
+      },
+      {
+        title: "Example 3 — More experience, changing roles",
+        note: "This person has experience in car detailing and wants a porter position.",
+        text: "Passionate, experienced car detailer with over six years of experience in car detailing seeking to fill the porter position at (insert company). Extensive experience cleaning car interiors and exteriors and a passion for treating cars with excellence. Team player, organized and dependable.",
+      },
+    ],
+  },
+
+  googleDocs: {
+    title: "Google Docs, Step by Step",
+    intro: [
+      "We will use Google Docs.",
+      "You'll need to sign in to your Gmail, or make a new one.",
+      "Talk to your instructor if you don't have a Gmail yet.",
+    ],
+    bullets: [
+      "Google Docs is free with your Gmail account.",
+      "It comes with free résumé and cover letter templates.",
+      "You can use it on a phone or a computer. In this class, we use the laptops.",
+      "It's a good idea to download the app on your phone too.",
+    ],
+    goodNews: {
+      title: "Good news",
+      lines: [
+        "Google Docs saves your work automatically.",
+        "Tip: make a separate document listing ALL your education, work history and accomplishments.",
+        "Pull from it whenever you need to make a different résumé.",
+      ],
+    },
+    walkthrough: [
+      {
+        title: "Get into Google Docs",
+        lines: [
+          "Create a Gmail if you don't have one. Your instructor will help you.",
+          "Sign into your Gmail. Click the 9 dots in the top right corner.",
+          "Select \u201CDocs\u201D — the blue icon.",
+        ],
+        image: "/curriculum/step1_open_docs.svg",
+        alt: "Gmail with the nine-dot app menu circled in the top right corner.",
+      },
+      {
+        title: "Pick a template",
+        lines: [
+          "Open Google Docs and select a document.",
+          "Google has résumé templates, and so does Concordance — all in Google Docs.",
+        ],
+        image: "/curriculum/step2_pick_template.svg",
+        alt: "The Google Docs template gallery with a resume template highlighted.",
+      },
+      {
+        title: "Click Share",
+        lines: ["Click the Share button in the top right."],
+        image: "/curriculum/step3_click_share.svg",
+        alt: "A Google Doc with the Share button circled in the top right.",
+      },
+      {
+        title: "Enter the email address",
+        lines: [
+          "Enter the email address you'd like to share it with: education.concordance@gmail.com",
+        ],
+        image: "/curriculum/step4_enter_email.svg",
+        alt: "The Google Docs share box with education.concordance@gmail.com typed in.",
+      },
+      {
+        title: "Give permission and send",
+        lines: [
+          "Give education.concordance@gmail.com permission to EDIT by selecting \u201CEditor,\u201D then click Send.",
+        ],
+        image: "/curriculum/step5_editor_send.svg",
+        alt: "The share box with the Editor permission selected and the Send button circled.",
+      },
+      {
+        title: "Name your file",
+        lines: [
+          "Click the top left corner near the blue icon and type a file name.",
+          "Use this format: \u201CYour Name + Resume\u201D",
+        ],
+        image: "/curriculum/step6_name_file.svg",
+        alt: "The document title box in the top left with a file name typed in.",
+      },
+    ],
+    closingNote:
+      "Remember: you cannot copy and paste on these computers. Type your work directly into the Google Doc.",
+  },
+
+  references: {
+    title: "References",
+    intro: [
+      "Always have at least three references ready.",
+      "Ideally one is professional. One can be personal. One can be educational.",
+      "Always ask permission before using someone as a reference.",
+      "Give them a friendly reminder that you are including them.",
+      "References are usually checked after you have applied and are waiting on an interview.",
+    ],
+    cards: [
+      { title: "Reference 1 — Professional", desc: "Usually a former supervisor or senior employee." },
+      { title: "Reference 2 — Personal", desc: "A neighbor or mentor. Not someone from your immediate family." },
+      { title: "Reference 3 — Educational", desc: "A current or former teacher, professor or tutor." },
+    ],
+    scriptTitle: "Reference request script",
+    script: [
+      {
+        speaker: "You",
+        line: "Hello! It's [your name]. I hope you're well. I'm applying for (position name) at (company name). Would it be all right with you if I used you as a reference?",
+      },
+      { speaker: "Them", line: "Of course! That's exciting." },
+      { speaker: "You", line: "Thank you! Would it be okay to include your title, phone number and email?" },
+      { speaker: "Them", line: "Sure, that's fine." },
+    ],
+  },
+
+  buildYours: {
+    title: "Build Yours",
+    bridge: "You've got the pieces. Now put them together.",
+    softGate: "We'd recommend working through the guide above first. It'll make your résumé better.",
+  },
+} as const;
+
+/* ------------------------------------------------------------------ */
+/* Career Readiness Training — Cover letter curriculum                 */
+/* ------------------------------------------------------------------ */
+
+export const COVER_LETTER_STEPS: CurriculumStep[] = [
+  { id: "what-it-is", label: "What It Is" },
+  { id: "what-goes-in-it", label: "What Goes In It" },
+  { id: "example", label: "Example" },
+  { id: "write-yours", label: "Write Yours" },
+];
+
+export const COVER_LETTER_CURRICULUM = {
+  whatItIs: {
+    title: "What a Cover Letter Is",
+    points: [
+      "Cover letters explain and elaborate on your résumé.",
+      "Write in your own voice while staying professional.",
+      "Keep an editable copy — use Google Docs through your Gmail account.",
+      "Concordance teaches \u201Cthe rule of three\u201D from French business writing: three paragraphs.",
+    ],
+  },
+  whatGoesInIt: {
+    title: "What Goes In It",
+    topBlock: {
+      label: "Heading",
+      lines: [
+        "Your first and last name",
+        "Your street address",
+        "City, state, zip code",
+        "Today's date",
+        "Hiring manager name",
+        "Company name",
+        "Company address",
+      ],
+    },
+    greeting: {
+      label: "Greeting",
+      note: "Choose one:",
+      options: ["To whom it may concern:", "Dear Human Resources Manager:", "Dear team at [company]:"],
+    },
+    paragraphs: [
+      {
+        label: "Paragraph 1",
+        headline: "ZOOM OUT",
+        lines: [
+          "Introduce your name and the position you're applying for.",
+          "Why are you interested in this position and this company?",
+          "If you meet all the basic qualifications, say so here.",
+        ],
+      },
+      {
+        label: "Paragraph 2",
+        headline: "ZOOM IN",
+        lines: [
+          "Describe why you are the best fit.",
+          "List your relevant work, education and other experience, plus your soft and hard skills.",
+          "Describe how those skills line up with the position.",
+          "You can use bullet points or paragraphs.",
+        ],
+      },
+      {
+        label: "Paragraph 3",
+        headline: "CLOSE",
+        lines: [
+          "Thank them for their time.",
+          "Give the best way to contact you, including phone and email.",
+        ],
+      },
+    ],
+    signOff: {
+      label: "Sign-off",
+      note: "Choose one:",
+      options: ["Sincerely", "Thank you", "Kindly", "Warmly", "Best regards"],
+      after: "Then your first and last name.",
+    },
+  },
+  example: {
+    title: "A Short Example",
+    greeting: "Dear hiring manager / To whom it may concern / Hello!",
+    /** Text split around editable blanks. */
+    body: [
+      "My name is ",
+      { blank: "your name" },
+      ", and I'm writing you with strong interest in applying for the ",
+      { blank: "position" },
+      " position at ",
+      { blank: "company" },
+      ". With a background in ",
+      { blank: "background" },
+      " and ",
+      { blank: "background 2" },
+      ", I'm skilled in and passionate about ",
+      { blank: "skill" },
+      " and ",
+      { blank: "skill 2" },
+      ". I'm looking forward to hearing from you about the possibility of an interview. Please feel free to reach me at the email and number below.",
+    ],
+    closing: ["Thank you,", "[Your name]", "[Phone]", "[Email]"],
+    note: {
+      title: "Applying on Indeed",
+      lines: [
+        "When applying on Indeed, you will see \u201CAdd Supporting Documents.\u201D",
+        "Clicking it will prompt you to write a cover letter for the employer.",
+      ],
+    },
+  },
+  writeYours: {
+    title: "Write Yours",
+    softGate: "We'd recommend working through the guide above first. It'll make your letter better.",
+  },
+} as const;
