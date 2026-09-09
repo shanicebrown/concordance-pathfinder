@@ -52,7 +52,7 @@ function buildTextPdf(title: string, content: string): jsPDF {
       y += isHeading ? 18 : 15;
     }
   }
-  doc.save(filename);
+  return doc;
 }
 
 export function downloadTextFile(filename: string, content: string) {
