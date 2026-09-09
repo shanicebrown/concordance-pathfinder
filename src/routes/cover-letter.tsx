@@ -4,6 +4,9 @@ import { loadResume, type ResumeData } from "@/lib/resume-store";
 import { CoverLetterOffer } from "@/components/CoverLetterOffer";
 import { KioskBanner } from "@/components/KioskBanner";
 import { StepFooter } from "@/components/StepFooter";
+import { PageHeader, PageShell } from "@/components/ui/page-shell";
+import { Card } from "@/components/ui/card";
+import { Heading } from "@/components/ui/heading";
 
 export const Route = createFileRoute("/cover-letter")({
   head: () => ({
@@ -27,17 +30,16 @@ function Page() {
   useEffect(() => setResume(loadResume()), []);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <div className="t-label text-primary">Weeks 2–4 — Career Readiness Training</div>
-      <h1 className="t-h1 mt-2">Cover Letter</h1>
+    <PageShell>
+      <PageHeader eyebrow="Weeks 2–4 — Career Readiness Training" title="Cover Letter" />
 
-      <div className="mt-6">
-        <KioskBanner />
-      </div>
+      <KioskBanner />
 
-      <section className="mt-10 space-y-6 border border-border bg-card p-6 sm:p-8">
+      <Card pad="lg" className="mt-10 space-y-6">
         <div>
-          <h2 className="font-display text-2xl">What a cover letter actually does</h2>
+          <Heading level={2} size="h3">
+            What a cover letter actually does
+          </Heading>
           <p className="measure mt-3">
             Your resume says what you have done. Your cover letter says why you want this job, at this place, and what you
             would bring to it. It is short — three or four short paragraphs on one page.
@@ -66,22 +68,26 @@ function Page() {
             coach will help you prepare for it.
           </p>
         </div>
-      </section>
+      </Card>
 
       <div className="mt-10">
         <p className="measure text-muted-foreground">
-          Build your resume first — the letter is written from it. <Link to="/resume" className="text-primary underline">Go to the Resume page</Link>.
+          Build your resume first — the letter is written from it.{" "}
+          <Link to="/resume" className="text-primary underline">
+            Go to the Resume page
+          </Link>
+          .
         </p>
         {resume ? (
           <CoverLetterOffer resume={resume} />
         ) : (
-          <p className="mt-6 border border-border bg-card p-5 measure">
+          <Card className="measure mt-6">
             Once you've built a resume in this session, the cover letter writer opens up right here.
-          </p>
+          </Card>
         )}
       </div>
 
       <StepFooter step={6} done={false} />
-    </div>
+    </PageShell>
   );
 }

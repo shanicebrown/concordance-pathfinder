@@ -87,7 +87,7 @@ export function CoverLetterOffer({ resume }: { resume: ResumeData }) {
       {letter && (
         <div className="mt-5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-ink-muted">This is a draft — edit it freely.</p>
+            <p className="text-sm text-ink-muted">This is a draft — edit it freely. Changes save as you type.</p>
             <div className="flex flex-wrap gap-2">
               <Button
                 variant="outline"
