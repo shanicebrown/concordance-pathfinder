@@ -1,14 +1,13 @@
 /**
  * The ONLY place workbook answers are read or written.
  *
- * Storage is browser localStorage today. Whether participant answers may be
- * kept on a server has not been approved, so swapping this for a database
- * later must be a change to this file alone — nothing else touches storage.
+ * KIOSK RULE: answers live in memory for this browsing session only. Nothing
+ * is written to localStorage, disk, or a server, so the next person on a
+ * shared computer never sees the previous person's answers. Refreshing or
+ * closing the page clears everything.
  */
 import { useCallback, useEffect, useState } from "react";
 import { INPUT_FIELD_IDS, SECTION_FIELDS, type SectionId } from "@/data/curriculum";
-
-const KEY = "workbookProgress";
 
 export type EducationRow = { school: string; received: string; dates: string };
 export type ExperienceRow = { what: string };
@@ -44,51 +43,26 @@ export const EMPTY: WorkbookProgress = {
   updatedAt: "",
 };
 
-let storageOk = true;
-/** False once a read or write has thrown (private mode, locked-down browser). */
-export function isStorageAvailable() {
-  return storageOk;
-}
-
-/** In-memory fallback so the workbook keeps working for the session. */
+/** Session memory only — never persisted. */
 let memory: WorkbookProgress | null = null;
 
 export function get(): WorkbookProgress {
-  if (memory) return memory;
-  if (typeof window === "undefined") return EMPTY;
-  try {
-    const raw = window.localStorage.getItem(KEY);
-    const parsed = raw ? (JSON.parse(raw) as Partial<WorkbookProgress>) : {};
-    memory = { ...EMPTY, ...parsed, isv: { ...EMPTY.isv, ...parsed.isv }, sort: { ...EMPTY.sort, ...parsed.sort } };
-  } catch {
-    storageOk = false;
-    memory = { ...EMPTY };
-  }
+  if (!memory) memory = { ...EMPTY };
   return memory;
 }
 
 export function set(patch: Partial<WorkbookProgress>): WorkbookProgress {
   const next = { ...get(), ...patch, updatedAt: new Date().toISOString() };
   memory = next;
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    storageOk = false;
-  }
   return next;
 }
 
 export function clear(): WorkbookProgress {
   memory = { ...EMPTY };
-  try {
-    window.localStorage.removeItem(KEY);
-  } catch {
-    storageOk = false;
-  }
   return memory;
 }
 
-/** Plain object for download / handoff to a future backend. */
+/** Plain object for download. */
 export function exportData(): WorkbookProgress {
   return get();
 }
@@ -143,34 +117,25 @@ export const STATUS_LABEL: Record<Status, string> = {
 export function useWorkbook() {
   const [data, setData] = useState<WorkbookProgress>(EMPTY);
   const [ready, setReady] = useState(false);
-  const [ok, setOk] = useState(true);
 
   useEffect(() => {
     setData(get());
-    setOk(isStorageAvailable());
     setReady(true);
   }, []);
 
   const update = useCallback((patch: Partial<WorkbookProgress>) => {
-    const next = set(patch);
-    setData({ ...next });
-    setOk(isStorageAvailable());
+    setData({ ...set(patch) });
   }, []);
 
-  const setText = useCallback(
-    (id: string, value: string) => {
-      const next = set({ text: { ...get().text, [id]: value } });
-      setData({ ...next });
-      setOk(isStorageAvailable());
-    },
-    [],
-  );
+  const setText = useCallback((id: string, value: string) => {
+    setData({ ...set({ text: { ...get().text, [id]: value } }) });
+  }, []);
 
   const reset = useCallback(() => {
     setData({ ...clear() });
   }, []);
 
-  return { data, ready, storageOk: ok, update, setText, reset };
+  return { data, ready, update, setText, reset };
 }
 
 /** Single shared value: p.13 coach questions, reused by the coach prep sheet. */
