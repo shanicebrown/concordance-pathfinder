@@ -85,7 +85,7 @@ function Page() {
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between items-start gap-3">
                       <h3 className="font-medium">{s.title}</h3>
-                      <Badge variant="muted" className="shrink-0">{s.time}</Badge>
+                      <Badge variant="subtle" className="shrink-0">{s.time}</Badge>
                     </div>
                     <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
                   </div>
