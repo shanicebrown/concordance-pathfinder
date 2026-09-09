@@ -2,6 +2,10 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { emailDocument } from "@/lib/email.functions";
 import { Loader2, Mail } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { Card } from "@/components/ui/card";
+import { TextField } from "@/components/ui/field";
 
 /**
  * "Email this to me" — sits beside every download button.
@@ -48,51 +52,47 @@ export function EmailArtifact({
 
   if (!open) {
     return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="inline-flex min-h-[44px] items-center gap-2 border border-input bg-background px-4 text-sm font-medium"
-      >
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         <Mail className="h-4 w-4" /> {label}
-      </button>
+      </Button>
     );
   }
 
   return (
-    <form onSubmit={go} className="w-full border border-border bg-card p-4">
-      <label htmlFor={`email-${filename}`} className="block text-sm font-medium">
-        Your email address
-      </label>
-      <div className="mt-2 flex flex-wrap gap-2">
-        <input
-          id={`email-${filename}`}
-          type="email"
-          required
-          value={to}
-          onChange={(e) => {
-            setTo(e.target.value);
-            if (state !== "idle") setState("idle");
-          }}
-          className="min-h-[48px] flex-1 min-w-[220px] border border-input bg-background px-3 text-sm"
-        />
-        <button
-          type="submit"
-          disabled={state === "sending" || !to.includes("@")}
-          className="inline-flex min-h-[48px] items-center gap-2 bg-cta px-5 text-sm font-medium disabled:opacity-50"
-        >
-          {state === "sending" && <Loader2 className="h-4 w-4 animate-spin" />}
-          {state === "sending" ? "Sending…" : "Send it"}
-        </button>
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground">We use your email to send this one document. We don't save it.</p>
-      {state === "sent" && (
-        <p className="mt-3 border-l-4 border-primary bg-secondary p-3 text-sm font-medium">
-          Sent. Check your inbox — the file is attached. We've already forgotten your address.
+    <Card asChild={false} pad="sm" className="w-full">
+      <form onSubmit={go}>
+        <div className="flex flex-wrap items-end gap-2">
+          <TextField
+            id={`email-${filename}`}
+            label="Your email address"
+            type="email"
+            required
+            value={to}
+            className="min-w-[220px] flex-1"
+            onChange={(e) => {
+              setTo(e.target.value);
+              if (state !== "idle") setState("idle");
+            }}
+          />
+          <Button type="submit" disabled={state === "sending" || !to.includes("@")}>
+            {state === "sending" && <Loader2 className="h-4 w-4 animate-spin" />}
+            {state === "sending" ? "Sending…" : "Send it"}
+          </Button>
+        </div>
+        <p className="mt-2 text-sm text-muted-foreground">
+          We use your email to send this one document. We don't save it.
         </p>
-      )}
-      {state === "error" && error && (
-        <p className="mt-3 border-l-4 border-destructive bg-destructive/5 p-3 text-sm">{error} Your download button still works.</p>
-      )}
-    </form>
+        {state === "sent" && (
+          <Callout variant="success" className="mt-3 text-sm">
+            Sent. Check your inbox — the file is attached. We've already forgotten your address.
+          </Callout>
+        )}
+        {state === "error" && error && (
+          <Callout variant="error" className="mt-3 text-sm">
+            {error} Your download button still works.
+          </Callout>
+        )}
+      </form>
+    </Card>
   );
 }
