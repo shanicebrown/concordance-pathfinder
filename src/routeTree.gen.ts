@@ -16,6 +16,7 @@ import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as PromptLibraryRouteImport } from './routes/prompt-library'
 import { Route as MockInterviewRouteImport } from './routes/mock-interview'
 import { Route as CoverLetterRouteImport } from './routes/cover-letter'
+import { Route as CareerResearchRouteImport } from './routes/career-research'
 import { Route as CareerPlanRouteImport } from './routes/career-plan'
 import { Route as CareerExplorationRouteImport } from './routes/career-exploration'
 import { Route as AssessmentRouteImport } from './routes/assessment'
@@ -58,6 +59,11 @@ const CoverLetterRoute = CoverLetterRouteImport.update({
   path: '/cover-letter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CareerResearchRoute = CareerResearchRouteImport.update({
+  id: '/career-research',
+  path: '/career-research',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CareerPlanRoute = CareerPlanRouteImport.update({
   id: '/career-plan',
   path: '/career-plan',
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/assessment': typeof AssessmentRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/career-plan': typeof CareerPlanRoute
+  '/career-research': typeof CareerResearchRoute
   '/cover-letter': typeof CoverLetterRoute
   '/mock-interview': typeof MockInterviewRoute
   '/prompt-library': typeof PromptLibraryRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/assessment': typeof AssessmentRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/career-plan': typeof CareerPlanRoute
+  '/career-research': typeof CareerResearchRoute
   '/cover-letter': typeof CoverLetterRoute
   '/mock-interview': typeof MockInterviewRoute
   '/prompt-library': typeof PromptLibraryRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/assessment': typeof AssessmentRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/career-plan': typeof CareerPlanRoute
+  '/career-research': typeof CareerResearchRoute
   '/cover-letter': typeof CoverLetterRoute
   '/mock-interview': typeof MockInterviewRoute
   '/prompt-library': typeof PromptLibraryRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/career-exploration'
     | '/career-plan'
+    | '/career-research'
     | '/cover-letter'
     | '/mock-interview'
     | '/prompt-library'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/career-exploration'
     | '/career-plan'
+    | '/career-research'
     | '/cover-letter'
     | '/mock-interview'
     | '/prompt-library'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/career-exploration'
     | '/career-plan'
+    | '/career-research'
     | '/cover-letter'
     | '/mock-interview'
     | '/prompt-library'
@@ -189,6 +201,7 @@ export interface RootRouteChildren {
   AssessmentRoute: typeof AssessmentRoute
   CareerExplorationRoute: typeof CareerExplorationRoute
   CareerPlanRoute: typeof CareerPlanRoute
+  CareerResearchRoute: typeof CareerResearchRoute
   CoverLetterRoute: typeof CoverLetterRoute
   MockInterviewRoute: typeof MockInterviewRoute
   PromptLibraryRoute: typeof PromptLibraryRoute
@@ -250,6 +263,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoverLetterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/career-research': {
+      id: '/career-research'
+      path: '/career-research'
+      fullPath: '/career-research'
+      preLoaderRoute: typeof CareerResearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/career-plan': {
       id: '/career-plan'
       path: '/career-plan'
@@ -301,6 +321,7 @@ const rootRouteChildren: RootRouteChildren = {
   AssessmentRoute: AssessmentRoute,
   CareerExplorationRoute: CareerExplorationRoute,
   CareerPlanRoute: CareerPlanRoute,
+  CareerResearchRoute: CareerResearchRoute,
   CoverLetterRoute: CoverLetterRoute,
   MockInterviewRoute: MockInterviewRoute,
   PromptLibraryRoute: PromptLibraryRoute,
