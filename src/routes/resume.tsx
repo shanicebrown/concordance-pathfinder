@@ -31,6 +31,7 @@ function Page() {
   const [output, setOutput] = useState<string | null>(null);
   const [draft, setDraft] = useState<ResumeDraft | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [showBuilder, setShowBuilder] = useState(false);
   const [acceptedEdits, setAcceptedEdits] = useState<string[]>([]);
   const [rejectedEdits, setRejectedEdits] = useState<string[]>([]);
   const [jobDescription, setJobDescription] = useState("");
@@ -168,11 +169,44 @@ function toBase64(buf: ArrayBuffer) {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
-      <h1 className="text-3xl font-bold">Resume Builder</h1>
+      <div className="t-label text-primary">Weeks 2–4 — Career Readiness Training</div>
+      <h1 className="text-3xl font-bold">Resume</h1>
       <div className="mt-6"><KioskBanner /></div>
-      <p className="text-muted-foreground mt-2">Upload your existing resume or build from scratch. AI rewrites bullets using the APR method (Action + Project + Result) for ATS-friendly impact.</p>
+      <p className="text-muted-foreground mt-2 measure">
+        Before you build one, it helps to know what a resume is doing and why. Read this part first — it takes a few
+        minutes and it makes the builder much easier.
+      </p>
 
-      {workbookImport && (
+      <ResumeGuide />
+
+      <div className="mt-8 border border-border bg-card p-6">
+        <div className="text-sm font-medium">
+          {showBuilder ? "Step 2 of 2 — Build your resume" : "Step 1 of 2 — Learn how a resume works"}
+        </div>
+        <div className="mt-2 h-2 w-full bg-secondary">
+          <div className="h-2 bg-cta transition-all duration-150" style={{ width: showBuilder ? "100%" : "50%" }} />
+        </div>
+        {!showBuilder && (
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={() => setShowBuilder(true)} className="min-h-[48px] bg-cta px-6 font-medium">
+              I've read this — build my resume
+            </button>
+            <button type="button" onClick={() => setShowBuilder(true)} className="min-h-[48px] px-2 text-sm underline">
+              Skip ahead to the builder
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-8 border-l-4 border-primary bg-secondary p-5">
+        <p className="font-medium">Stuck on any of this?</p>
+        <p className="mt-1 text-sm measure">
+          Your career coach does this with people every day. Bring what you have — even a half-finished page — to your
+          next one-on-one and work through it together.
+        </p>
+      </div>
+
+      {showBuilder && workbookImport && (
         <div className="mt-6 border-l-4 border-primary bg-secondary p-4">
           <p className="font-medium">You already typed education and experience in your workbook.</p>
           <p className="text-sm text-muted-foreground mt-1">
@@ -190,6 +224,7 @@ function toBase64(buf: ArrayBuffer) {
         </div>
       )}
 
+      {showBuilder && (
       <div className="mt-6 grid lg:grid-cols-[1fr_1.1fr] gap-6">
         <div className="bg-card border border-border rounded-xl p-5 space-y-5">
           <div>
@@ -324,11 +359,53 @@ function toBase64(buf: ArrayBuffer) {
 
         </div>
       </div>
+      )}
 
-      {output && <CoverLetterOffer resume={resume} />}
+      {showBuilder && output && <CoverLetterOffer resume={resume} />}
+    </div>
+  );
+}
 
-      <AprExplainer />
+/** The teaching half of this page: what a resume is, before you write one. */
+function ResumeGuide() {
+  return (
+    <div className="mt-8 space-y-4">
+      <details open className="bg-card border border-border rounded-xl p-5">
+        <summary className="font-semibold cursor-pointer">The anatomy of a resume</summary>
+        <div className="mt-4 space-y-3 text-sm measure">
+          <p>Every resume is the same six parts, in this order:</p>
+          <ol className="list-decimal space-y-1 pl-5">
+            <li><strong>Your name and how to reach you</strong> — phone and email at the top.</li>
+            <li><strong>A short summary</strong> — two or three lines on what you do and what you're after.</li>
+            <li><strong>Skills</strong> — the things you can actually do, in plain words.</li>
+            <li><strong>Experience</strong> — where you worked, when, and what you did there.</li>
+            <li><strong>Education and training</strong> — school, GED, certificates, classes.</li>
+            <li><strong>Certifications and licenses</strong> — anything with a card or a number.</li>
+          </ol>
+          <p>One page is plenty. Two is fine if you've genuinely got two pages of work.</p>
+        </div>
+      </details>
+
       <FormatEducation />
+      <AprExplainer />
+
+      <details className="bg-card border border-border rounded-xl p-5">
+        <summary className="font-semibold cursor-pointer">What counts as experience</summary>
+        <div className="mt-4 space-y-3 text-sm measure">
+          <p>More than you think. All of this counts and belongs on a resume:</p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Work you did while incarcerated — kitchen, laundry, maintenance, grounds, clerk work.</li>
+            <li>Trades and vocational programs, whether or not you finished.</li>
+            <li>Volunteer work, church work, coaching, mentoring.</li>
+            <li>Side work — hauling, lawn care, moving, repairs, hair, childcare.</li>
+            <li>Running a household, caring for a family member, managing a budget.</li>
+          </ul>
+          <p>
+            You do not have to explain where the work happened on the resume itself. Write the job title, the work, and the
+            result. Your career coach will help you prepare for the conversation about your record.
+          </p>
+        </div>
+      </details>
     </div>
   );
 }
