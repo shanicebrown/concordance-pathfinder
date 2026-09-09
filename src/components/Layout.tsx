@@ -92,7 +92,7 @@ export function Layout() {
               <Link
                 to="/"
                 onClick={() => setOpen(false)}
-                className="flex min-h-12 items-center px-3 py-3 text-[15px] hover:text-primary"
+                className="flex min-h-12 items-center px-3 py-3 t-caption hover:text-primary"
               >
                 Home
               </Link>
@@ -105,8 +105,8 @@ export function Layout() {
                         key={n.to}
                         to={n.to}
                         onClick={() => setOpen(false)}
-                        className="px-3 py-3 text-[15px] min-h-12 flex items-center hover:text-primary"
-                        activeProps={{ className: "px-3 py-3 text-[15px] min-h-12 flex items-center text-primary font-medium" }}
+                        className="px-3 py-3 t-caption min-h-12 flex items-center hover:text-primary"
+                        activeProps={{ className: "px-3 py-3 t-caption min-h-12 flex items-center text-primary font-medium" }}
                       >
                         {n.label}
                       </Link>
@@ -116,7 +116,7 @@ export function Layout() {
               ))}
               <button
                 onClick={() => { setCoachOpen(true); setOpen(false); }}
-                className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-cta text-[15px]"
+                className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-cta t-caption"
               >
                 <MessageCircle className="w-4 h-4" /> Career Coach
               </button>
@@ -130,7 +130,7 @@ export function Layout() {
       </main>
 
       <footer className="border-t border-border bg-background mt-16">
-        <div className="max-w-shell mx-auto px-6 py-10 text-[15px] text-muted-foreground flex flex-col sm:flex-row gap-2 justify-between">
+        <div className="max-w-shell mx-auto px-6 py-10 t-caption text-muted-foreground flex flex-col sm:flex-row gap-2 justify-between">
           <div>© {new Date().getFullYear()} Concordance — Career Navigator AI</div>
           <div>Healing · Equity · Hope</div>
         </div>
