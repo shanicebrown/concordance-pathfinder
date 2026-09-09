@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ClipboardList, FileText, Mic, Map, BookOpen, Target, Upload } from "lucide-react";
+import { ClipboardList, FileText, Mic, BookOpen, Target, Upload } from "lucide-react";
 import heroImage from "@/assets/hero-workshop.jpg";
 import { WindingPath } from "@/components/WindingPath";
 
@@ -24,7 +24,6 @@ const FEATURES = [
   
   { to: "/mock-interview", icon: Mic, title: "Mock Interview Practice", desc: "Voice-ready practice with coaching feedback and a final scorecard." },
   { to: "/resources", icon: BookOpen, title: "Fair-Chance Employers & Resources", desc: "Fair-chance employers, apprenticeships, unions, and trades." },
-  { to: "/job-board", icon: Map, title: "Job Board", desc: "Search live openings from Honest Jobs and Indeed." },
   { to: "/action-plan", icon: Target, title: "Career Action Plan", desc: "Personalized 30/60/90-day plan to keep you moving forward." },
 ] as const;
 
