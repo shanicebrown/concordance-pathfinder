@@ -175,7 +175,12 @@
     .t-h2 { font-size: 32px; }
     .t-stat { font-size: 88px; }
   }
+  /* Know Your Rights: the two content layers are visually distinct on purpose */
+  .t-legal { font-family: var(--font-display); font-size: 16px; line-height: 1.6; }
+  .t-plain { font-family: var(--font-sans); font-size: 18px; line-height: 1.65; }
+  .write-line { border-bottom: 1px solid var(--foreground); min-height: 34px; }
   .measure { max-width: 68ch; }
+
   .section-rhythm { padding-top: 64px; padding-bottom: 64px; }
   @media (min-width: 768px) {
     .section-rhythm { padding-top: 96px; padding-bottom: 96px; }
