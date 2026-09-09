@@ -3,6 +3,9 @@ import { DefaultChatTransport } from "ai";
 import { useEffect, useRef, useState } from "react";
 import { Send, X, Sparkles } from "lucide-react";
 import { Markdown } from "./Markdown";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { shadow } from "@/styles/tokens";
 
 const QUICK_REPLIES: string[] = [
   "Give me an example",
@@ -10,6 +13,12 @@ const QUICK_REPLIES: string[] = [
   "What should I say instead?",
   "What do I do today?",
   "Explain that more simply",
+];
+
+const STARTERS = [
+  "How do I explain a gap in my resume after incarceration?",
+  "What are the best apprenticeship programs for someone starting out?",
+  "How do I prepare for a warehouse interview?",
 ];
 
 export function CoachPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -41,48 +50,48 @@ export function CoachPanel({ open, onClose }: { open: boolean; onClose: () => vo
 
   return (
     <>
-      {open && <div className="fixed inset-0 bg-black/40 z-40" onClick={onClose} />}
+      {open && <div className="fixed inset-0 z-40 bg-ink/40" onClick={onClose} />}
       <aside
-        className={`fixed top-0 right-0 h-full w-full sm:w-[420px] bg-card border-l border-border z-50 flex flex-col transition-transform ${open ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed right-0 top-0 z-50 flex h-full w-full flex-col border-l border-border bg-card sm:w-96 ${shadow.panel} transition-transform ${
+          open ? "translate-x-0" : "translate-x-full"
+        }`}
       >
-        <div className="flex items-center justify-between p-4 border-b border-border">
+        <div className="flex items-center justify-between border-b border-border p-4">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-lg bg-brand-grad grid place-items-center text-primary-foreground">
-              <Sparkles className="w-5 h-5" />
+            <div className="grid h-9 w-9 place-items-center bg-brand-grad text-primary-foreground">
+              <Sparkles className="h-5 w-5" />
             </div>
             <div>
               <div className="font-semibold leading-tight">Career Coach</div>
               <div className="text-xs text-muted-foreground">Concordance AI</div>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-accent rounded-md" aria-label="Close">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+            <X className="h-5 w-5" />
+          </Button>
         </div>
 
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4">
           {messages.length === 0 && (
-            <div className="text-sm text-muted-foreground space-y-3">
+            <div className="space-y-3 text-sm text-muted-foreground">
               <p>Hi — I'm your Concordance Career Coach. Ask me anything about:</p>
-              <ul className="list-disc pl-5 space-y-1">
+              <ul className="list-disc space-y-1 pl-5">
                 <li>Resumes, cover letters, interviews</li>
-                <li>Second-chance employers & felony-friendly hiring</li>
+                <li>Second-chance employers &amp; felony-friendly hiring</li>
                 <li>Apprenticeships, unions, trades, CDL</li>
-                <li>Career growth & workplace success</li>
+                <li>Career growth &amp; workplace success</li>
               </ul>
               <div className="grid gap-2 pt-2">
-                {[
-                  "How do I explain a gap in my resume after incarceration?",
-                  "What are the best apprenticeship programs for someone starting out?",
-                  "How do I prepare for a warehouse interview?",
-                ].map((s) => (
-                  <button
+                {STARTERS.map((s) => (
+                  <Button
                     key={s}
+                    variant="outline"
+                    size="sm"
                     onClick={() => sendMessage({ text: s })}
-                    className="text-left text-sm border border-border rounded-md p-2 hover:bg-accent"
+                    className="h-auto justify-start whitespace-normal py-2 text-left"
                   >
                     {s}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -93,7 +102,7 @@ export function CoachPanel({ open, onClose }: { open: boolean; onClose: () => vo
             return (
               <div key={m.id} className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
                 <div
-                  className={`max-w-[88%] rounded-xl px-3 py-2 text-sm ${
+                  className={`max-w-[88%] px-3 py-2 text-sm ${
                     isUser ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
                   }`}
                 >
@@ -102,28 +111,27 @@ export function CoachPanel({ open, onClose }: { open: boolean; onClose: () => vo
               </div>
             );
           })}
-          {busy && (
-            <div className="text-xs text-muted-foreground animate-pulse">Coach is thinking…</div>
-          )}
+          {busy && <div className="animate-pulse text-xs text-muted-foreground">Coach is thinking…</div>}
           {!busy && messages.length > 0 && (
             <div className="flex flex-wrap gap-2 pt-1">
               {QUICK_REPLIES.map((q) => (
-                <button
+                <Button
                   key={q}
+                  variant="outline"
+                  size="sm"
                   onClick={() => sendMessage({ text: q })}
-                  className="rounded-full border border-border bg-background px-3 py-1.5 text-xs hover:bg-accent hover:border-primary transition"
+                  className="min-h-0 px-3 py-1.5 text-xs"
                 >
                   {q}
-                </button>
+                </Button>
               ))}
             </div>
           )}
         </div>
 
-
         <div className="border-t border-border p-3">
           <div className="flex items-end gap-2">
-            <textarea
+            <Textarea
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -135,16 +143,18 @@ export function CoachPanel({ open, onClose }: { open: boolean; onClose: () => vo
               }}
               rows={2}
               placeholder="Ask your career coach…"
-              className="flex-1 resize-none rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              aria-label="Ask your career coach"
+              className="flex-1 resize-none text-sm"
             />
-            <button
+            <Button
+              variant="solid"
+              size="icon"
               onClick={submit}
               disabled={busy || !input.trim()}
-              className="rounded-md bg-primary text-primary-foreground p-2 disabled:opacity-50"
               aria-label="Send"
             >
-              <Send className="w-4 h-4" />
-            </button>
+              <Send className="h-4 w-4" />
+            </Button>
           </div>
         </div>
       </aside>

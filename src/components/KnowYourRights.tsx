@@ -46,10 +46,10 @@ export function OtherPlacesToLook() {
     <section className="mt-12 border-t border-border pt-6">
       <h2 className="font-display text-xl">Other places to look</h2>
       <div className="mt-3 flex flex-wrap gap-3">
-        <a href="https://www.indeed.com/" target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center gap-2 border border-input bg-background px-4 text-sm">
+        <a href="https://www.indeed.com/" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 border border-input bg-background px-4 text-sm">
           Indeed <ExternalLink className="h-4 w-4" />
         </a>
-        <a href="https://www.honestjobs.com/" target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center gap-2 border border-input bg-background px-4 text-sm">
+        <a href="https://www.honestjobs.com/" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 border border-input bg-background px-4 text-sm">
           Honest Jobs <ExternalLink className="h-4 w-4" />
         </a>
       </div>

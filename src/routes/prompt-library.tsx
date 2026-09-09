@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { Copy, Check, BookMarked } from "lucide-react";
+import { PageHeader, PageShell } from "@/components/ui/page-shell";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/prompt-library")({
   head: () => ({
@@ -315,37 +319,32 @@ function Page() {
   }, [activeCategory]);
 
   return (
-    <div className="max-w-[1200px] mx-auto px-6 py-10">
-      <div className="flex items-start gap-4">
-        <div className="w-12 h-12 bg-secondary text-primary grid place-items-center shrink-0">
-          <BookMarked className="w-6 h-6" />
+    <PageShell>
+      <PageHeader
+        title="Grab a Ready-Made Prompt"
+        intro="Copy-and-paste prompts for real life — finding a place to live, getting a job, reconnecting with family, and staying well. Fill in the parts in brackets with your own info, then paste it into any AI tool."
+      >
+        <div className="mt-6 grid h-12 w-12 shrink-0 place-items-center bg-secondary text-primary">
+          <BookMarked className="h-6 w-6" />
         </div>
-        <div>
-          <h1 className="text-3xl font-bold">Grab a Ready-Made Prompt</h1>
-          <p className="text-muted-foreground mt-2 max-w-3xl">
-            Copy-and-paste prompts for real life — finding a place to live, getting a job, reconnecting with family, and staying well. Fill in the parts in brackets with your own info, then paste it into any AI tool.
-          </p>
-        </div>
-      </div>
+      </PageHeader>
 
       {/* Category filters */}
-      <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Filter prompts by category">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter prompts by category">
         {(["All", ...CATEGORIES] as const).map((cat) => {
           const active = activeCategory === cat;
           return (
-            <button
+            <Button
               key={cat}
+              variant="outline"
+              size="sm"
               onClick={() => setActiveCategory(cat)}
               role="tab"
               aria-selected={active}
-              className={`min-h-11 px-4 py-2 text-sm font-medium border transition-colors ${
-                active
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-card border-border text-foreground hover:border-primary hover:text-primary"
-              }`}
+              className={active ? "border-primary bg-primary/5 text-primary" : ""}
             >
               {cat}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -364,11 +363,11 @@ function Page() {
       </div>
 
       {filtered.length === 0 && (
-        <div className="mt-10 text-center py-16 border border-dashed border-border bg-card">
+        <Card className="mt-10 border-dashed py-16 text-center">
           <p className="text-muted-foreground">No prompts found in this category.</p>
-        </div>
+        </Card>
       )}
-    </div>
+    </PageShell>
   );
 }
 
@@ -387,24 +386,19 @@ function PromptCard({ prompt }: { prompt: Prompt }) {
   }
 
   return (
-    <article className="bg-card border border-border p-6 flex flex-col">
+    <Card asChild>
+      <article className="flex flex-col">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 px-2 py-1">
-          {prompt.category}
-        </span>
+        <Badge>{prompt.category}</Badge>
       </div>
 
-      <h2 className="text-lg font-semibold mt-3">{prompt.title}</h2>
+      <h2 className="t-h3 mt-3">{prompt.title}</h2>
 
       <div className="mt-3 flex flex-wrap gap-2">
         {prompt.elements.map((el) => (
-          <span
-            key={el}
-            className="text-xs px-2 py-1 border border-border text-muted-foreground"
-            title={ELEMENT_LABELS[el]}
-          >
+          <Badge key={el} variant="outline" title={ELEMENT_LABELS[el]}>
             {ELEMENT_LABELS[el]}
-          </span>
+          </Badge>
         ))}
       </div>
 
@@ -419,23 +413,16 @@ function PromptCard({ prompt }: { prompt: Prompt }) {
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button
-          onClick={() => setExpanded((v) => !v)}
-          className="min-h-11 px-4 py-2 text-sm font-medium border border-border hover:bg-accent transition-colors"
-          aria-expanded={expanded}
-        >
+        <Button variant="outline" size="sm" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
           {expanded ? "Show less" : "Show full prompt"}
-        </button>
+        </Button>
 
-        <button
-          onClick={copy}
-          className="min-h-11 inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-colors"
-          aria-live="polite"
-        >
-          {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+        <Button variant="solid" size="sm" onClick={copy} aria-live="polite">
+          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied ? "Copied!" : "Copy Prompt"}
-        </button>
+        </Button>
       </div>
-    </article>
+      </article>
+    </Card>
   );
 }

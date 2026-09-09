@@ -129,7 +129,7 @@ export function AvatarInterviewer({
   if (!active) return null;
 
   return (
-    <div className="bg-card border border-border rounded-xl overflow-hidden">
+    <div className="bg-card border border-border overflow-hidden">
       <div className="relative aspect-video bg-muted">
         <video ref={videoRef} playsInline autoPlay className="w-full h-full object-cover" />
         {status !== "live" && (

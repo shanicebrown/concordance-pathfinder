@@ -16,7 +16,7 @@ export function TierBadge({ tier }: { tier: Tier }) {
   // Concordance does not claim official partnerships — tier 1 renders no badge.
   if (tier === 3)
     return (
-      <span className="shrink-0 border border-rule px-2 py-0.5 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+      <span className="shrink-0 border border-rule px-2 py-0.5 text-xs uppercase tracking-wider text-ink-muted">
         Not yet verified
       </span>
     );
@@ -65,7 +65,7 @@ export function TieredResults({
             </div>
             {r.detail && <p className="mt-1 text-sm text-ink-muted">{r.detail}</p>}
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
-              {r.kind && <span className="uppercase tracking-[0.08em]">{r.kind}</span>}
+              {r.kind && <span className="uppercase tracking-wider">{r.kind}</span>}
               {r.address && <span>{r.address}</span>}
               {r.cost && <span>Cost: {r.cost}</span>}
               {r.timeline && <span>Timeline: {r.timeline}</span>}

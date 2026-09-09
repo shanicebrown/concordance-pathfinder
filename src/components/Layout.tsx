@@ -41,19 +41,19 @@ export function Layout() {
   return (
     <div className="min-h-screen flex flex-col">
       <header className="border-b border-border bg-background sticky top-0 z-30">
-        <div className="max-w-[1200px] mx-auto px-6 py-4 flex items-center justify-between gap-4">
+        <div className="max-w-shell mx-auto px-6 py-4 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2 group">
             <div className="w-10 h-10 bg-brand-grad grid place-items-center text-primary-foreground font-bold">C</div>
             <div className="leading-tight">
               <div className="font-display text-lg font-bold">Concordance</div>
-              <div className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Healing · Equity · Hope</div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground">Healing · Equity · Hope</div>
             </div>
           </Link>
           <nav className="hidden 2xl:flex flex-1 flex-wrap items-center justify-center gap-x-1">
             <Link
               to="/"
-              className="px-2 py-2 text-[14px] whitespace-nowrap text-foreground/80 hover:text-primary"
-              activeProps={{ className: "px-2 py-2 text-[14px] whitespace-nowrap text-primary font-medium border-b-2 border-primary" }}
+              className="px-2 py-2 text-sm whitespace-nowrap text-foreground/80 hover:text-primary"
+              activeProps={{ className: "px-2 py-2 text-sm whitespace-nowrap text-primary font-medium border-b-2 border-primary" }}
               activeOptions={{ exact: true }}
             >
               Home
@@ -64,8 +64,8 @@ export function Layout() {
                   <Link
                     key={n.to}
                     to={n.to}
-                    className="px-2 py-2 text-[14px] whitespace-nowrap text-foreground/80 hover:text-primary"
-                    activeProps={{ className: "px-2 py-2 text-[14px] whitespace-nowrap text-primary font-medium border-b-2 border-primary" }}
+                    className="px-2 py-2 text-sm whitespace-nowrap text-foreground/80 hover:text-primary"
+                    activeProps={{ className: "px-2 py-2 text-sm whitespace-nowrap text-primary font-medium border-b-2 border-primary" }}
                     activeOptions={{ exact: true }}
                   >
                     {n.label}
@@ -77,7 +77,7 @@ export function Layout() {
          <div className="flex items-center gap-2">
             <button
               onClick={() => setCoachOpen(true)}
-              className="hidden sm:inline-flex shrink-0 items-center gap-2 bg-cta text-[14px]"
+              className="hidden sm:inline-flex shrink-0 items-center gap-2 bg-cta text-sm"
             >
               <MessageCircle className="w-4 h-4" /> Career Coach
             </button>
@@ -88,25 +88,25 @@ export function Layout() {
         </div>
         {open && (
           <div className="2xl:hidden border-t border-border bg-background">
-            <div className="max-w-[1200px] mx-auto px-6 py-4">
+            <div className="max-w-shell mx-auto px-6 py-4">
               <Link
                 to="/"
                 onClick={() => setOpen(false)}
-                className="flex min-h-12 items-center px-3 py-3 text-[15px] hover:text-primary"
+                className="flex min-h-12 items-center px-3 py-3 t-caption hover:text-primary"
               >
                 Home
               </Link>
               {NAV_GROUPS.map((g) => (
                 <div key={g.label} className="mt-4">
-                  <div className="px-3 text-[11px] uppercase tracking-[0.08em] text-muted-foreground">{g.label}</div>
+                  <div className="px-3 text-xs uppercase tracking-wider text-muted-foreground">{g.label}</div>
                   <div className="mt-1 grid grid-cols-2 gap-1">
                     {g.items.map((n) => (
                       <Link
                         key={n.to}
                         to={n.to}
                         onClick={() => setOpen(false)}
-                        className="px-3 py-3 text-[15px] min-h-12 flex items-center hover:text-primary"
-                        activeProps={{ className: "px-3 py-3 text-[15px] min-h-12 flex items-center text-primary font-medium" }}
+                        className="px-3 py-3 t-caption min-h-12 flex items-center hover:text-primary"
+                        activeProps={{ className: "px-3 py-3 t-caption min-h-12 flex items-center text-primary font-medium" }}
                       >
                         {n.label}
                       </Link>
@@ -116,7 +116,7 @@ export function Layout() {
               ))}
               <button
                 onClick={() => { setCoachOpen(true); setOpen(false); }}
-                className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-cta text-[15px]"
+                className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-cta t-caption"
               >
                 <MessageCircle className="w-4 h-4" /> Career Coach
               </button>
@@ -130,7 +130,7 @@ export function Layout() {
       </main>
 
       <footer className="border-t border-border bg-background mt-16">
-        <div className="max-w-[1200px] mx-auto px-6 py-10 text-[15px] text-muted-foreground flex flex-col sm:flex-row gap-2 justify-between">
+        <div className="max-w-shell mx-auto px-6 py-10 t-caption text-muted-foreground flex flex-col sm:flex-row gap-2 justify-between">
           <div>© {new Date().getFullYear()} Concordance — Career Navigator AI</div>
           <div>Healing · Equity · Hope</div>
         </div>

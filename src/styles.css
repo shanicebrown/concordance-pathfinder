@@ -37,6 +37,13 @@
   --color-cta-strong: var(--cta-strong);
   --font-sans: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Playfair Display", Georgia, serif;
+
+  /* The one page width — `max-w-shell`. See src/styles/tokens.ts. */
+  --container-shell: 1200px;
+
+  /* Three shadows. Nothing else. */
+  --shadow-panel: 0 8px 24px rgb(23 32 27 / 0.12);
+  --shadow-raised: 0 6px 0 0 var(--rule);
 }
 
 :root {

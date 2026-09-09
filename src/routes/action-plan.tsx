@@ -15,6 +15,12 @@ import { downloadDocx, downloadTextAsPdf, textPdfBase64 } from "@/lib/pdf";
 import { EmailArtifact } from "@/components/EmailArtifact";
 import { KioskBanner } from "@/components/KioskBanner";
 import { AlertTriangle, Check, Download, Loader2 } from "lucide-react";
+import { PageHeader, PageShell } from "@/components/ui/page-shell";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Callout } from "@/components/ui/callout";
+import { Heading } from "@/components/ui/heading";
+import { TextAreaField, TextField } from "@/components/ui/field";
 
 export const Route = createFileRoute("/action-plan")({
   head: () => ({
@@ -133,15 +139,15 @@ function Page() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10">
-      <h1 className="font-display text-4xl">Action Plan</h1>
-      <div className="mt-6"><KioskBanner /></div>
-      <p className="mt-2 max-w-[68ch] text-ink-muted">
-        Your 30 / 60 / 90-day plan, researched against real programs and employers and built from your assessment,
-        your resume and your career exploration prep sheet.
-      </p>
+    <PageShell>
+      <PageHeader
+        eyebrow="Weeks 2–4 — Career Readiness Training"
+        title="Action Plan"
+        intro="Your 30 / 60 / 90-day plan, researched against real programs and employers and built from your assessment, your resume and your career exploration prep sheet."
+      />
+      <KioskBanner />
 
-      <div className="mt-4 text-xs text-ink-muted">
+      <div className="mt-6 text-sm text-ink-muted">
         {hasResume ? "✓ Resume on file" : "○ No resume yet"} · {hasAssess ? "✓ Assessment on file" : "○ No assessment yet"} ·{" "}
         {hasPrep ? "✓ Coach prep sheet on file" : "○ No career exploration prep sheet yet"}
       </div>
@@ -151,34 +157,32 @@ function Page() {
         </Link>
       )}
 
-      <div className="mt-6 space-y-3 border border-border bg-card p-5">
-        <label className="block text-sm font-medium">Your top career goal right now</label>
-        <textarea
+      <Card className="mt-6 space-y-4">
+        <TextAreaField
+          label="Your top career goal right now"
           rows={3}
-          className="w-full border border-input bg-background p-3 text-sm"
           value={goal}
           onChange={(e) => setGoal(e.target.value)}
           placeholder="e.g., Get hired as a forklift operator within 60 days and earn a CDL within 12 months."
         />
-        <label className="block text-sm font-medium">Your city / area (so we can look for programs near you)</label>
-        <input
-          className="w-full border border-input bg-background p-3 text-sm"
+        <TextField
+          label="Your city / area (so we can look for programs near you)"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
           placeholder="e.g., St. Louis, MO"
         />
-        <button onClick={go} disabled={busy || !goal.trim()} className="inline-flex items-center gap-2 bg-cta disabled:opacity-50">
+        <Button onClick={go} disabled={busy || !goal.trim()}>
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
           {busy ? "Researching…" : plan ? "Regenerate Action Plan" : "Generate Action Plan"}
-        </button>
-        <p className="text-xs text-ink-muted">
+        </Button>
+        <p className="text-sm text-ink-muted">
           This does real research across several steps, so it usually takes one to three minutes. You'll see each step
           finish below as it goes.
         </p>
-      </div>
+      </Card>
 
       {stage !== "idle" && (
-        <ol className="mt-6 space-y-2 border border-border bg-card p-5 text-sm">
+        <ol className="mt-6 space-y-2 border border-border bg-card p-6 text-sm">
           {STAGES.map((s, i) => {
             const order = ["research", "plan", "narrative"];
             const current = order.indexOf(stage);
@@ -205,43 +209,42 @@ function Page() {
       {planError && <AiErrorNotice message={planError} onRetry={go} />}
 
       {researchFailed && (
-        <div className="mt-6 flex gap-3 border border-border bg-secondary p-4 text-sm">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+        <Callout variant="info" className="mt-6 text-sm" icon={<AlertTriangle className="h-5 w-5 text-primary" />}>
           <p>
             The research portion is unavailable right now. Everything below is built from the information already saved
             on this device — the named programs, costs and timelines are missing from this run. Try again later, or ask
             your coach to fill in the specifics.
           </p>
-        </div>
+        </Callout>
       )}
 
       {options.length > 0 && <TieredResults options={options} source="Action Plan" role={goal} />}
 
       {plan && (
-        <div className="mt-6 border border-border bg-card p-6">
+        <Card className="mt-6">
           <div className="mb-4 flex flex-wrap justify-end gap-2">
-            <button onClick={() => downloadTextAsPdf("action-plan.pdf", "Action Plan", plan)} className="inline-flex items-center gap-2 bg-primary px-3 py-2 text-sm text-primary-foreground">
+            <Button variant="outline" size="sm" onClick={() => downloadTextAsPdf("action-plan.pdf", "Action Plan", plan)}>
               <Download className="h-4 w-4" /> PDF
-            </button>
+            </Button>
             <EmailArtifact
               filename="action-plan.pdf"
               subject="Your Concordance action plan"
               buildPdfBase64={() => textPdfBase64("Action Plan", plan)}
             />
-            <button onClick={() => downloadDocx("action-plan.doc", "Action Plan", plan)} className="inline-flex items-center gap-2 bg-primary px-3 py-2 text-sm text-primary-foreground">
+            <Button variant="outline" size="sm" onClick={() => downloadDocx("action-plan.doc", "Action Plan", plan)}>
               <Download className="h-4 w-4" /> Word
-            </button>
+            </Button>
           </div>
           <Markdown>{plan}</Markdown>
 
           {narrative && (
             <div className="mt-8 border-t border-rule pt-6">
-              <h2 className="font-display text-2xl">Why these steps, in this order</h2>
-              <p className="mt-3 max-w-[68ch] whitespace-pre-line">{narrative}</p>
+              <Heading level={2} size="h3">Why these steps, in this order</Heading>
+              <p className="mt-3 measure whitespace-pre-line">{narrative}</p>
             </div>
           )}
-        </div>
+        </Card>
       )}
-    </div>
+    </PageShell>
   );
 }

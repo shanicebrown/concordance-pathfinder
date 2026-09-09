@@ -5,10 +5,10 @@ export function CareerMatchResults({ match }: { match: CareerMatch }) {
   return (
     <div className="mt-8 space-y-4">
       {match.topFields.map((f, i) => (
-        <article key={f.field + i} className="bg-card border border-border rounded-xl p-6">
+        <article key={f.field + i} className="bg-card border border-border p-6">
           <div className="text-xs uppercase tracking-wider text-primary font-semibold">Career field</div>
           <h3 className="text-2xl font-semibold mt-1">{f.field}</h3>
-          <p className="mt-3 max-w-[68ch]">{f.whyItFits}</p>
+          <p className="mt-3 measure">{f.whyItFits}</p>
 
           <dl className="mt-4 grid gap-3 sm:grid-cols-3 text-sm">
             <div>
@@ -34,7 +34,7 @@ export function CareerMatchResults({ match }: { match: CareerMatch }) {
       ))}
 
       {match.thingsToConsider.length > 0 && (
-        <section className="bg-card border border-border rounded-xl p-6">
+        <section className="bg-card border border-border p-6">
           <h3 className="text-xl font-semibold">Things to consider</h3>
           <ul className="mt-3 space-y-1 text-sm">
             {match.thingsToConsider.map((t, i) => (

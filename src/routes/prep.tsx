@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CoachConversationPrep } from "@/components/CoachConversationPrep";
 import { KioskBanner } from "@/components/KioskBanner";
 import { StepFooter } from "@/components/StepFooter";
+import { PageHeader, PageShell } from "@/components/ui/page-shell";
 
 export const Route = createFileRoute("/prep")({
   head: () => ({
@@ -22,14 +23,11 @@ export const Route = createFileRoute("/prep")({
 
 function Page() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <div className="t-label text-primary">Week 1 — Career Exploration</div>
-      <h1 className="t-h1 mt-2">Prepare for your 1:1</h1>
-      <div className="mt-6">
-        <KioskBanner />
-      </div>
+    <PageShell>
+      <PageHeader eyebrow="Week 1 — Career Exploration" title="Prepare for your 1:1" />
+      <KioskBanner />
       <CoachConversationPrep />
       <StepFooter step={4} done={false} />
-    </div>
+    </PageShell>
   );
 }
