@@ -2,6 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ClipboardList, FileText, Mic, BookOpen, Target, Upload } from "lucide-react";
 import heroImage from "@/assets/hero-workshop.jpg";
 import { WindingPath } from "@/components/WindingPath";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Heading } from "@/components/ui/heading";
 
 
 export const Route = createFileRoute("/")({
@@ -40,9 +43,9 @@ function Home() {
               interviewing out loud.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
-              <Link to="/assessment" className="bg-cta">Start My Action Plan</Link>
-              <Link to="/resume" className="btn-secondary-invert">
-                <Upload className="w-4 h-4" /> Upload Existing Resume
+              <Link to="/assessment" className={buttonVariants()}>Start My Action Plan</Link>
+              <Link to="/resume" className={buttonVariants({ variant: "invert" })}>
+                <Upload className="h-4 w-4" /> Upload Existing Resume
               </Link>
             </div>
           </div>
@@ -57,7 +60,7 @@ function Home() {
       </section>
 
       <section className="max-w-shell mx-auto px-6 section-rhythm">
-        <h2 className="t-h2">Where to begin</h2>
+        <Heading level={2}>Where to begin</Heading>
         <p className="text-muted-foreground mt-4 measure">
           Here's the whole road, in the order the program runs. Nothing is locked — start wherever you are. Hover a stop
           to see what happens there.
@@ -66,17 +69,15 @@ function Home() {
         <WindingPath />
         <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {FEATURES.map((f) => (
-            <Link
-              key={f.to}
-              to={f.to}
-              className="group border border-border bg-card p-8 hover:border-primary"
-            >
-              <div className="w-12 h-12 bg-secondary text-primary grid place-items-center">
-                <f.icon className="w-5 h-5" />
-              </div>
-              <div className="mt-6 t-h3">{f.title}</div>
-              <div className="text-muted-foreground mt-4">{f.desc}</div>
-            </Link>
+            <Card key={f.to} variant="interactive" pad="lg" asChild>
+              <Link to={f.to}>
+                <div className="grid h-12 w-12 place-items-center bg-secondary text-primary">
+                  <f.icon className="h-5 w-5" />
+                </div>
+                <div className="t-h3 mt-6">{f.title}</div>
+                <div className="mt-4 text-muted-foreground">{f.desc}</div>
+              </Link>
+            </Card>
           ))}
         </div>
       </section>
@@ -94,15 +95,15 @@ function Home() {
       </section>
 
       <section className="max-w-shell mx-auto px-6 pb-24">
-        <div className="bg-card border border-border p-8 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center gap-10 justify-between">
+        <Card pad="lg" className="flex flex-col justify-between gap-10 sm:flex-row sm:items-center">
           <div>
-            <h2 className="t-h2">Talk to your Career Coach anytime</h2>
+            <Heading level={2}>Talk to your Career Coach anytime</Heading>
             <p className="text-muted-foreground mt-4 measure">
               A trauma-informed AI coach trained on reentry, apprenticeships, and second chance hiring. Available on every page.
             </p>
           </div>
-          <Link to="/action-plan" className="bg-cta shrink-0">Create My Action Plan</Link>
-        </div>
+          <Link to="/action-plan" className={buttonVariants({ className: "shrink-0" })}>Create My Action Plan</Link>
+        </Card>
       </section>
     </div>
   );
