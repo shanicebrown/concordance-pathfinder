@@ -45,3 +45,9 @@ export function emptyResume(): ResumeData {
     certifications: [],
   };
 }
+
+/** Wipes the resume and assessment for this session. */
+export function clearResumeStore() {
+  resume = null;
+  assessment = null;
+}
