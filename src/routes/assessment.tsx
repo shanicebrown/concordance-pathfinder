@@ -96,6 +96,7 @@ function Page() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold">Career Assessment</h1>
+      <div className="mt-6"><KioskBanner /></div>
       <p className="text-muted-foreground mt-2">
         Answer a few questions. Concordance AI will recommend careers, certifications, apprenticeships, and pathways.
       </p>

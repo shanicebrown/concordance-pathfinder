@@ -169,6 +169,7 @@ function toBase64(buf: ArrayBuffer) {
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold">Resume Builder</h1>
+      <div className="mt-6"><KioskBanner /></div>
       <p className="text-muted-foreground mt-2">Upload your existing resume or build from scratch. AI rewrites bullets using the APR method (Action + Project + Result) for ATS-friendly impact.</p>
 
       {workbookImport && (

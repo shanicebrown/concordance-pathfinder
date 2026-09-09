@@ -127,6 +127,7 @@ function WorkbookPage() {
         <div className="max-w-6xl mx-auto px-4 py-10 md:py-14">
           <div className="t-label text-primary">Concordance</div>
           <h1 className="t-h1 mt-2">Career Exploration Workbook</h1>
+      <div className="mt-6"><KioskBanner /></div>
           <p className="measure mt-4 t-body-lg">
             The same workbook you use in class, page by page. Answer what you want, skip what you don't, and download it whenever you like.
           </p>

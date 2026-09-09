@@ -206,6 +206,7 @@ function Page() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold">Mock Interview Practice</h1>
+      <div className="mt-6"><KioskBanner /></div>
       <p className="text-muted-foreground mt-2">
         A real back-and-forth. Your interviewer asks one question at a time, listens to your answer, and follows up on what you actually said.
       </p>
