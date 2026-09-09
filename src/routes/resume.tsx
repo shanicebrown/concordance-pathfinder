@@ -22,8 +22,6 @@ import { Card } from "@/components/ui/card";
 import { Callout } from "@/components/ui/callout";
 import { Heading } from "@/components/ui/heading";
 import { TextAreaField, TextField } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 
 
 export const Route = createFileRoute("/resume")({
