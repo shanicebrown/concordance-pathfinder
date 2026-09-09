@@ -3,18 +3,37 @@ import { useState } from "react";
 import { MessageCircle, Menu, X } from "lucide-react";
 import { CoachPanel } from "./CoachPanel";
 
-const NAV = [
-  { to: "/", label: "Home" },
-  { to: "/assessment", label: "Assessment" },
-  { to: "/career-exploration", label: "Career Exploration" },
-  { to: "/workbook", label: "Workbook" },
-  { to: "/resume", label: "Resume" },
-  
-  { to: "/mock-interview", label: "Mock Interview" },
-  { to: "/prompt-library", label: "Prompt Library" },
-  { to: "/resources", label: "Resources" },
-  { to: "/action-plan", label: "Action Plan" },
+/** Grouped the way the program actually runs, so people can see where they are. */
+const NAV_GROUPS = [
+  {
+    label: "Week 1 — Career Exploration",
+    items: [
+      { to: "/career-exploration", label: "Career Exploration" },
+      { to: "/assessment", label: "Assessment" },
+      { to: "/career-research", label: "Career Research" },
+      { to: "/prep", label: "1:1 Prep" },
+    ],
+  },
+  {
+    label: "Weeks 2–4 — Career Readiness Training",
+    items: [
+      { to: "/resume", label: "Resume" },
+      { to: "/cover-letter", label: "Cover Letter" },
+      { to: "/mock-interview", label: "Mock Interview" },
+    ],
+  },
+  {
+    label: "Anytime",
+    items: [
+      { to: "/workbook", label: "Workbook" },
+      { to: "/action-plan", label: "Action Plan" },
+      { to: "/prompt-library", label: "Prompt Library" },
+      { to: "/resources", label: "Resources" },
+    ],
+  },
 ] as const;
+
+const NAV = [{ to: "/", label: "Home" }, ...NAV_GROUPS.flatMap((g) => g.items)] as const;
 
 export function Layout() {
   const [open, setOpen] = useState(false);
@@ -58,21 +77,35 @@ export function Layout() {
         </div>
         {open && (
           <div className="2xl:hidden border-t border-border bg-background">
-            <div className="max-w-[1200px] mx-auto px-6 py-4 grid grid-cols-2 gap-2">
-              {NAV.map((n) => (
-                <Link
-                  key={n.to}
-                  to={n.to}
-                  onClick={() => setOpen(false)}
-                  className="px-3 py-3 text-[15px] min-h-12 flex items-center hover:text-primary"
-                  activeProps={{ className: "px-3 py-3 text-[15px] min-h-12 flex items-center text-primary font-medium" }}
-                >
-                  {n.label}
-                </Link>
+            <div className="max-w-[1200px] mx-auto px-6 py-4">
+              <Link
+                to="/"
+                onClick={() => setOpen(false)}
+                className="flex min-h-12 items-center px-3 py-3 text-[15px] hover:text-primary"
+              >
+                Home
+              </Link>
+              {NAV_GROUPS.map((g) => (
+                <div key={g.label} className="mt-4">
+                  <div className="px-3 text-[11px] uppercase tracking-[0.08em] text-muted-foreground">{g.label}</div>
+                  <div className="mt-1 grid grid-cols-2 gap-1">
+                    {g.items.map((n) => (
+                      <Link
+                        key={n.to}
+                        to={n.to}
+                        onClick={() => setOpen(false)}
+                        className="px-3 py-3 text-[15px] min-h-12 flex items-center hover:text-primary"
+                        activeProps={{ className: "px-3 py-3 text-[15px] min-h-12 flex items-center text-primary font-medium" }}
+                      >
+                        {n.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               ))}
               <button
                 onClick={() => { setCoachOpen(true); setOpen(false); }}
-                className="col-span-2 mt-2 inline-flex items-center justify-center gap-2 bg-cta text-[15px]"
+                className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-cta text-[15px]"
               >
                 <MessageCircle className="w-4 h-4" /> Career Coach
               </button>

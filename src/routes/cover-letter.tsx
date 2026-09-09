@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { loadResume, type ResumeData } from "@/lib/resume-store";
 import { CoverLetterOffer } from "@/components/CoverLetterOffer";
 import { KioskBanner } from "@/components/KioskBanner";
 import { StepFooter } from "@/components/StepFooter";
@@ -21,6 +23,9 @@ export const Route = createFileRoute("/cover-letter")({
 });
 
 function Page() {
+  const [resume, setResume] = useState<ResumeData | null>(null);
+  useEffect(() => setResume(loadResume()), []);
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <div className="t-label text-primary">Weeks 2–4 — Career Readiness Training</div>
@@ -67,7 +72,13 @@ function Page() {
         <p className="measure text-muted-foreground">
           Build your resume first — the letter is written from it. <Link to="/resume" className="text-primary underline">Go to the Resume page</Link>.
         </p>
-        <CoverLetterOffer />
+        {resume ? (
+          <CoverLetterOffer resume={resume} />
+        ) : (
+          <p className="mt-6 border border-border bg-card p-5 measure">
+            Once you've built a resume in this session, the cover letter writer opens up right here.
+          </p>
+        )}
       </div>
 
       <StepFooter step={6} done={false} />
