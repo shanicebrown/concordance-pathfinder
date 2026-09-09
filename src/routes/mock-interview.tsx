@@ -43,17 +43,14 @@ const STYLES = [
 
 const INTERVIEWER = { name: "Concordance Interviewer", who: "Interviewer" };
 
+/**
+ * Three voices, on purpose. More choices slowed people down without making the
+ * practice any better. The warmest voice is first and is the default.
+ */
 const VOICES = [
   { id: "EXAVITQu4vr4xnSDxMaL", label: "Sarah — warm, friendly (default)" },
-  { id: "FGY2WhTYpPnrIDTdsKH5", label: "Laura — upbeat, approachable" },
-  { id: "Xb7hH8MSUJpSbSDYk0k2", label: "Alice — clear, professional" },
-  { id: "cgSgspJ2msm6clMCkdW9", label: "Jessica — calm, steady" },
-  { id: "pFZP5JQG7iQjIQuC4Bku", label: "Lily — soft, gentle" },
   { id: "JBFqnCBsd6RMkjVDRZzb", label: "George — deep, formal" },
-  { id: "nPczCjzI2devNBz1zQrb", label: "Brian — confident, corporate" },
-  { id: "cjVigY5qzO86Huf0OWal", label: "Eric — friendly, conversational" },
-  { id: "onwK4e9ZLuTAKqWW03F9", label: "Daniel — authoritative, news-anchor" },
-  { id: "iP95p4xoKVk53GoZ742B", label: "Chris — casual, relaxed" },
+  { id: "cgSgspJ2msm6clMCkdW9", label: "Jessica — calm, steady" },
 ];
 
 
@@ -205,7 +202,12 @@ function Page() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
+      <div className="t-label text-primary">Weeks 2–4 — Career Readiness Training</div>
       <h1 className="text-3xl font-bold">Mock Interview Practice</h1>
+      <p className="measure mt-3 text-muted-foreground">
+        Interview practice happens during Career Readiness Training, after your resume is done. Practice here as many
+        times as you want — nothing you say is recorded or saved.
+      </p>
       <div className="mt-6"><KioskBanner /></div>
       <p className="text-muted-foreground mt-2">
         A real back-and-forth. Your interviewer asks one question at a time, listens to your answer, and follows up on what you actually said.
