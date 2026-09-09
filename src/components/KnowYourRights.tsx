@@ -2,8 +2,8 @@ import { useState } from "react";
 import { ChevronDown, ExternalLink } from "lucide-react";
 
 /**
- * Preserved from the retired Job Board so Part B can place it in its new
- * section. Copy is unchanged. Not rendered anywhere yet.
+ * Carried over from the retired Job Board, unchanged. Used by Career Research
+ * and by the standalone Know Your Rights page.
  */
 export function KnowYourRights() {
   const [open, setOpen] = useState(true);
@@ -29,6 +29,10 @@ export function KnowYourRights() {
           <p>
             An employer may still ask later in the process, and may still run a background check. Your career coach can help
             you prepare for that conversation.
+          </p>
+          <p className="font-medium">
+            Rules can be different depending on where you're applying. Ask your career coach about the city and state where
+            the job is.
           </p>
         </div>
       )}

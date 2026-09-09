@@ -14,8 +14,10 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as PromptLibraryRouteImport } from './routes/prompt-library'
+import { Route as PrepRouteImport } from './routes/prep'
 import { Route as MockInterviewRouteImport } from './routes/mock-interview'
 import { Route as CoverLetterRouteImport } from './routes/cover-letter'
+import { Route as CareerResearchRouteImport } from './routes/career-research'
 import { Route as CareerPlanRouteImport } from './routes/career-plan'
 import { Route as CareerExplorationRouteImport } from './routes/career-exploration'
 import { Route as AssessmentRouteImport } from './routes/assessment'
@@ -48,6 +50,11 @@ const PromptLibraryRoute = PromptLibraryRouteImport.update({
   path: '/prompt-library',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrepRoute = PrepRouteImport.update({
+  id: '/prep',
+  path: '/prep',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MockInterviewRoute = MockInterviewRouteImport.update({
   id: '/mock-interview',
   path: '/mock-interview',
@@ -56,6 +63,11 @@ const MockInterviewRoute = MockInterviewRouteImport.update({
 const CoverLetterRoute = CoverLetterRouteImport.update({
   id: '/cover-letter',
   path: '/cover-letter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareerResearchRoute = CareerResearchRouteImport.update({
+  id: '/career-research',
+  path: '/career-research',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CareerPlanRoute = CareerPlanRouteImport.update({
@@ -95,8 +107,10 @@ export interface FileRoutesByFullPath {
   '/assessment': typeof AssessmentRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/career-plan': typeof CareerPlanRoute
+  '/career-research': typeof CareerResearchRoute
   '/cover-letter': typeof CoverLetterRoute
   '/mock-interview': typeof MockInterviewRoute
+  '/prep': typeof PrepRoute
   '/prompt-library': typeof PromptLibraryRoute
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
@@ -110,8 +124,10 @@ export interface FileRoutesByTo {
   '/assessment': typeof AssessmentRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/career-plan': typeof CareerPlanRoute
+  '/career-research': typeof CareerResearchRoute
   '/cover-letter': typeof CoverLetterRoute
   '/mock-interview': typeof MockInterviewRoute
+  '/prep': typeof PrepRoute
   '/prompt-library': typeof PromptLibraryRoute
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
@@ -126,8 +142,10 @@ export interface FileRoutesById {
   '/assessment': typeof AssessmentRoute
   '/career-exploration': typeof CareerExplorationRoute
   '/career-plan': typeof CareerPlanRoute
+  '/career-research': typeof CareerResearchRoute
   '/cover-letter': typeof CoverLetterRoute
   '/mock-interview': typeof MockInterviewRoute
+  '/prep': typeof PrepRoute
   '/prompt-library': typeof PromptLibraryRoute
   '/resources': typeof ResourcesRoute
   '/resume': typeof ResumeRoute
@@ -143,8 +161,10 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/career-exploration'
     | '/career-plan'
+    | '/career-research'
     | '/cover-letter'
     | '/mock-interview'
+    | '/prep'
     | '/prompt-library'
     | '/resources'
     | '/resume'
@@ -158,8 +178,10 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/career-exploration'
     | '/career-plan'
+    | '/career-research'
     | '/cover-letter'
     | '/mock-interview'
+    | '/prep'
     | '/prompt-library'
     | '/resources'
     | '/resume'
@@ -173,8 +195,10 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/career-exploration'
     | '/career-plan'
+    | '/career-research'
     | '/cover-letter'
     | '/mock-interview'
+    | '/prep'
     | '/prompt-library'
     | '/resources'
     | '/resume'
@@ -189,8 +213,10 @@ export interface RootRouteChildren {
   AssessmentRoute: typeof AssessmentRoute
   CareerExplorationRoute: typeof CareerExplorationRoute
   CareerPlanRoute: typeof CareerPlanRoute
+  CareerResearchRoute: typeof CareerResearchRoute
   CoverLetterRoute: typeof CoverLetterRoute
   MockInterviewRoute: typeof MockInterviewRoute
+  PrepRoute: typeof PrepRoute
   PromptLibraryRoute: typeof PromptLibraryRoute
   ResourcesRoute: typeof ResourcesRoute
   ResumeRoute: typeof ResumeRoute
@@ -236,6 +262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PromptLibraryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/prep': {
+      id: '/prep'
+      path: '/prep'
+      fullPath: '/prep'
+      preLoaderRoute: typeof PrepRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mock-interview': {
       id: '/mock-interview'
       path: '/mock-interview'
@@ -248,6 +281,13 @@ declare module '@tanstack/react-router' {
       path: '/cover-letter'
       fullPath: '/cover-letter'
       preLoaderRoute: typeof CoverLetterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/career-research': {
+      id: '/career-research'
+      path: '/career-research'
+      fullPath: '/career-research'
+      preLoaderRoute: typeof CareerResearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/career-plan': {
@@ -301,8 +341,10 @@ const rootRouteChildren: RootRouteChildren = {
   AssessmentRoute: AssessmentRoute,
   CareerExplorationRoute: CareerExplorationRoute,
   CareerPlanRoute: CareerPlanRoute,
+  CareerResearchRoute: CareerResearchRoute,
   CoverLetterRoute: CoverLetterRoute,
   MockInterviewRoute: MockInterviewRoute,
+  PrepRoute: PrepRoute,
   PromptLibraryRoute: PromptLibraryRoute,
   ResourcesRoute: ResourcesRoute,
   ResumeRoute: ResumeRoute,

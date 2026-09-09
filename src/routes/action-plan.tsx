@@ -11,7 +11,9 @@ import { loadAssessment, loadResume } from "@/lib/resume-store";
 import { loadPrep, loadActionPlan, saveActionPlan } from "@/lib/prep-store";
 import { TieredResults, type ResearchOption } from "@/components/TieredResults";
 import { Markdown } from "@/components/Markdown";
-import { downloadDocx, downloadTextAsPdf } from "@/lib/pdf";
+import { downloadDocx, downloadTextAsPdf, textPdfBase64 } from "@/lib/pdf";
+import { EmailArtifact } from "@/components/EmailArtifact";
+import { KioskBanner } from "@/components/KioskBanner";
 import { AlertTriangle, Check, Download, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/action-plan")({
@@ -133,6 +135,7 @@ function Page() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
       <h1 className="font-display text-4xl">Action Plan</h1>
+      <div className="mt-6"><KioskBanner /></div>
       <p className="mt-2 max-w-[68ch] text-ink-muted">
         Your 30 / 60 / 90-day plan, researched against real programs and employers and built from your assessment,
         your resume and your career exploration prep sheet.
@@ -220,6 +223,11 @@ function Page() {
             <button onClick={() => downloadTextAsPdf("action-plan.pdf", "Action Plan", plan)} className="inline-flex items-center gap-2 bg-primary px-3 py-2 text-sm text-primary-foreground">
               <Download className="h-4 w-4" /> PDF
             </button>
+            <EmailArtifact
+              filename="action-plan.pdf"
+              subject="Your Concordance action plan"
+              buildPdfBase64={() => textPdfBase64("Action Plan", plan)}
+            />
             <button onClick={() => downloadDocx("action-plan.doc", "Action Plan", plan)} className="inline-flex items-center gap-2 bg-primary px-3 py-2 text-sm text-primary-foreground">
               <Download className="h-4 w-4" /> Word
             </button>

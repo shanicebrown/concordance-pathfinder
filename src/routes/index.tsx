@@ -8,9 +8,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Concordance Career Navigator AI" },
-      { name: "description", content: "Your career journey starts here. AI-powered resumes, interviews, and fair-chance opportunities." },
+      { name: "description", content: "Career exploration, resumes, cover letters, and interview practice — the Concordance Career Navigator." },
       { property: "og:title", content: "Concordance Career Navigator AI" },
-      { property: "og:description", content: "Resumes, cover letters, interview practice, and fair-chance opportunities." },
+      { property: "og:description", content: "Career exploration, resumes, cover letters, and interview practice." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -19,12 +19,11 @@ export const Route = createFileRoute("/")({
 });
 
 const FEATURES = [
-  { to: "/assessment", icon: ClipboardList, title: "Career Assessment", desc: "Discover careers that fit your strengths, interests, and goals." },
-  { to: "/resume", icon: FileText, title: "Resume Builder", desc: "Upload or build a powerful, ATS-ready resume using the APR method." },
-  
-  { to: "/mock-interview", icon: Mic, title: "Mock Interview Practice", desc: "Voice-ready practice with coaching feedback and a final scorecard." },
-  { to: "/resources", icon: BookOpen, title: "Fair-Chance Employers & Resources", desc: "Fair-chance employers, apprenticeships, unions, and trades." },
-  { to: "/action-plan", icon: Target, title: "Career Action Plan", desc: "Personalized 30/60/90-day plan to keep you moving forward." },
+  { to: "/career-exploration", icon: ClipboardList, title: "Career Exploration", desc: "Five 45-minute sessions in one week — what a career is and what fits you." },
+  { to: "/career-research", icon: BookOpen, title: "Career Research", desc: "Look up a job: what it is, what training it takes, where to check the pay." },
+  { to: "/resume", icon: FileText, title: "Resume", desc: "Learn how a resume works, then build yours using the APR method." },
+  { to: "/mock-interview", icon: Mic, title: "Mock Interview Practice", desc: "Practice out loud and get honest coaching, with a final scorecard." },
+  { to: "/action-plan", icon: Target, title: "Career Action Plan", desc: "A 30/60/90-day plan to keep you moving forward." },
 ] as const;
 
 function Home() {
@@ -37,8 +36,8 @@ function Home() {
             <div className="t-label text-primary-foreground/80">Healing · Equity · Hope</div>
             <h1 className="t-display mt-6">Your Career Journey Starts Here</h1>
             <p className="t-body-lg mt-6 measure text-primary-foreground/90">
-              Build your resume, create cover letters, prepare for interviews, search live job openings, and connect with
-              employers who hire fair.
+              Explore careers, research what a job really takes, build your resume and cover letter, and practice
+              interviewing out loud.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
               <Link to="/assessment" className="bg-cta">Start My Action Plan</Link>
@@ -60,10 +59,11 @@ function Home() {
       <section className="max-w-[1200px] mx-auto px-6 section-rhythm">
         <h2 className="t-h2">Where to begin</h2>
         <p className="text-muted-foreground mt-4 measure">
-          Follow the path one stop at a time. Your current stop is lit up — finished stops sink into the road behind you.
+          Here's the whole road, in the order the program runs. Nothing is locked — start wherever you are. Hover a stop
+          to see what happens there.
         </p>
         <hr className="border-0 border-t border-border mt-6 mb-10" />
-        <WindingPath done={new Set<number>()} current={1} />
+        <WindingPath />
         <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {FEATURES.map((f) => (
             <Link
@@ -85,10 +85,10 @@ function Home() {
       <section className="max-w-[1200px] mx-auto px-6 pb-24">
         <hr className="border-0 border-t border-border" />
         <div className="mt-10 grid md:grid-cols-[auto_1fr] gap-10 items-start">
-          <div className="t-stat">10</div>
+          <div className="t-stat">8</div>
           <p className="t-body-lg measure text-foreground">
-            Ten guided tools — assessment through action plan — each one building on the last, so nothing you write has
-            to be written twice.
+            Eight stops — career exploration through action plan — each one building on the last, so nothing you write
+            has to be written twice.
           </p>
         </div>
       </section>

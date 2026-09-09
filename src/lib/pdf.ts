@@ -1,6 +1,21 @@
 import jsPDF from "jspdf";
 
+/** Strips the data-URI wrapper jsPDF puts in front of the base64 payload. */
+export function pdfToBase64(doc: jsPDF): string {
+  const uri = doc.output("datauristring");
+  return uri.slice(uri.indexOf("base64,") + 7);
+}
+
+/** The exact document the download button produces, as base64 — used for email. */
+export function textPdfBase64(title: string, content: string): string {
+  return pdfToBase64(buildTextPdf(title, content));
+}
+
 export function downloadTextAsPdf(filename: string, title: string, content: string) {
+  buildTextPdf(title, content).save(filename);
+}
+
+function buildTextPdf(title: string, content: string): jsPDF {
   const doc = new jsPDF({ unit: "pt", format: "letter" });
   const margin = 54;
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -37,7 +52,7 @@ export function downloadTextAsPdf(filename: string, title: string, content: stri
       y += isHeading ? 18 : 15;
     }
   }
-  doc.save(filename);
+  return doc;
 }
 
 export function downloadTextFile(filename: string, content: string) {

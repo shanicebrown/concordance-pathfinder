@@ -1,4 +1,5 @@
 import jsPDF from "jspdf";
+import { pdfToBase64 } from "@/lib/pdf";
 import {
   BUILDING_BLOCKS,
   EDU_PROMPT,
@@ -166,10 +167,19 @@ function render(doc: jsPDF, title: string, nodes: Node[], blank: boolean) {
   }
 }
 
-export function downloadWorkbookPdf(d: WorkbookProgress) {
+function workbookDoc(d: WorkbookProgress) {
   const doc = new jsPDF({ unit: "pt", format: "letter" });
   render(doc, "My Career Exploration Workbook", buildOutline(d), false);
-  doc.save("career-exploration-workbook.pdf");
+  return doc;
+}
+
+export function downloadWorkbookPdf(d: WorkbookProgress) {
+  workbookDoc(d).save("career-exploration-workbook.pdf");
+}
+
+/** The same filled-in workbook, as base64 — used by "Email this to me". */
+export function workbookPdfBase64(d: WorkbookProgress): string {
+  return pdfToBase64(workbookDoc(d));
 }
 
 export function downloadBlankWorkbookPdf() {

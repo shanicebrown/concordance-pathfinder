@@ -54,3 +54,11 @@ export function loadLetterDraft(): string | null {
 export function saveLetterDraft(v: string) {
   letterDraft = v;
 }
+
+/** Wipes the prep sheet, action plan, job target and letter draft for this session. */
+export function clearPrepStore() {
+  prep = null;
+  actionPlan = null;
+  jobTarget = null;
+  letterDraft = null;
+}

@@ -8,7 +8,9 @@ import { sessionId } from "@/lib/ai-session";
 import { AiErrorNotice } from "@/components/AiErrorNotice";
 import { saveAssessment } from "@/lib/resume-store";
 import { CareerMatchResults } from "@/components/CareerMatchResults";
-import { downloadTextAsPdf, downloadDocx } from "@/lib/pdf";
+import { downloadTextAsPdf, downloadDocx, textPdfBase64 } from "@/lib/pdf";
+import { EmailArtifact } from "@/components/EmailArtifact";
+import { KioskBanner } from "@/components/KioskBanner";
 import { Download, Loader2 } from "lucide-react";
 import { PATHWAY_OPTIONS, RELATED_FIELD_IDS, RELATED_Q_FUTURE, RELATED_Q_INVEST, RELATED_Q_PATHWAY } from "@/data/curriculum";
 import { useWorkbook } from "@/lib/workbookStore";
@@ -94,6 +96,7 @@ function Page() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold">Career Assessment</h1>
+      <div className="mt-6"><KioskBanner /></div>
       <p className="text-muted-foreground mt-2">
         Answer a few questions. Concordance AI will recommend careers, certifications, apprenticeships, and pathways.
       </p>
@@ -174,6 +177,11 @@ function Page() {
             <button onClick={() => downloadTextAsPdf("career-assessment.pdf", "Career Assessment Report", report)} className={btn}>
               <Download className="w-4 h-4" /> PDF
             </button>
+            <EmailArtifact
+              filename="career-assessment.pdf"
+              subject="Your Concordance career assessment"
+              buildPdfBase64={() => textPdfBase64("Career Assessment Report", report)}
+            />
             <button onClick={() => downloadDocx("career-assessment.doc", "Career Assessment", report)} className={btn}>
               <Download className="w-4 h-4" /> Word
             </button>
