@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, Target, Compass, ListChecks, GraduationCap } from "lucide-react";
-import { CoachConversationPrep } from "@/components/CoachConversationPrep";
+import { Link } from "@tanstack/react-router";
 import { SCHEDULE } from "@/data/curriculum";
 
 export const Route = createFileRoute("/career-exploration")({
@@ -124,7 +124,15 @@ function Page() {
         </div>
       </section>
 
-      <CoachConversationPrep />
+      <section className="mt-16 border border-border bg-card p-6">
+        <h2 className="font-display text-2xl">Next: prepare for your one-on-one</h2>
+        <p className="measure mt-3">
+          Write down the career you're exploring and the questions you want to ask, then bring it to your coach.
+        </p>
+        <Link to="/prep" className="mt-4 inline-flex min-h-[48px] items-center bg-cta px-6 font-medium">
+          Go to 1:1 Prep
+        </Link>
+      </section>
 
       {/* CTA */}
       <section className="mt-10 grid sm:grid-cols-2 gap-4">
