@@ -287,3 +287,35 @@
     margin: 14mm;
   }
 }
+
+/* ---- Print: any region marked with printScope() ----
+   Kiosk machines block copy and paste, so every phone number, script and
+   date sheet has to come off the printer on its own clean page. */
+@media print {
+  body.printing-scoped * {
+    visibility: hidden !important;
+  }
+  body.printing-scoped .print-me,
+  body.printing-scoped .print-me * {
+    visibility: visible !important;
+  }
+  body.printing-scoped .print-me {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    color: #000;
+    font-size: 12pt;
+    line-height: 1.45;
+  }
+  body.printing-scoped .print-me .no-print,
+  body.printing-scoped .print-me .no-print * {
+    display: none !important;
+  }
+  body:not(.printing-scoped) .no-print {
+    display: none !important;
+  }
+}
