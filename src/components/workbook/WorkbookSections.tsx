@@ -41,7 +41,8 @@ import {
   WERE_BUILDERS,
   type Story,
 } from "@/data/curriculum";
-import { EntryList, RowList, TextQ, inputClass } from "./fields";
+import { EntryList, RowList, TextQ } from "./fields";
+import { inputClasses as inputClass } from "@/components/ui/input";
 import type { WorkbookProgress } from "@/lib/workbookStore";
 
 type Ctx = {
