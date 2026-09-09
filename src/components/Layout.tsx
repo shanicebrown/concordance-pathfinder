@@ -29,6 +29,7 @@ const NAV_GROUPS = [
       { to: "/action-plan", label: "Action Plan" },
       { to: "/prompt-library", label: "Prompt Library" },
       { to: "/resources", label: "Resources" },
+      { to: "/know-your-rights", label: "Know Your Rights" },
     ],
   },
 ] as const;
