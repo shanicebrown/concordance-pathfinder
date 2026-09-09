@@ -59,7 +59,7 @@ export function EmailArtifact({
   }
 
   return (
-    <Card asChild={false} pad="sm" className="w-full">
+    <Card pad="sm" className="w-full">
       <form onSubmit={go}>
         <div className="flex flex-wrap items-end gap-2">
           <TextField
@@ -68,7 +68,7 @@ export function EmailArtifact({
             type="email"
             required
             value={to}
-            className="min-w-[220px] flex-1"
+            className="min-w-56 flex-1"
             onChange={(e) => {
               setTo(e.target.value);
               if (state !== "idle") setState("idle");
