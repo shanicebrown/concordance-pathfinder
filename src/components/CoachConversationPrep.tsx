@@ -7,6 +7,11 @@ import { Download, Loader2, Printer } from "lucide-react";
 import { downloadTextAsPdf, textPdfBase64 } from "@/lib/pdf";
 import { EmailArtifact } from "@/components/EmailArtifact";
 import { getCoachQuestions } from "@/lib/workbookStore";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Callout } from "@/components/ui/callout";
+import { Heading } from "@/components/ui/heading";
+import { TextAreaField, TextField } from "@/components/ui/field";
 
 const BLANK: CoachPrep = {
   career: "",
@@ -81,69 +86,87 @@ export function CoachConversationPrep() {
     ].join("\n");
   }
 
-
   return (
     <section className="mt-16">
-      <div className="text-xs font-semibold uppercase tracking-wider text-primary">Finish here</div>
-      <h2 className="mt-1 font-display text-3xl">Prepare for your one-on-one</h2>
-      <p className="mt-3 measure border-l-2 border-primary pl-4 text-ink-muted">
+      <div className="t-label text-xs text-primary">Finish here</div>
+      <Heading level={2} className="mt-1">
+        Prepare for your one-on-one
+      </Heading>
+      <p className="measure mt-3 border-l-2 border-primary pl-4 text-ink-muted">
         This is not the finish line. Bring this to your one-on-one — it is the starting point for that conversation.
       </p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="space-y-4 border border-border bg-card p-5">
-          <Field label="The career I'm exploring" v={p.career} on={(v) => set("career", v)} ph="e.g., Forklift operator at a distribution center" />
-          <Area label="Why this one" v={p.why} on={(v) => set("why", v)} ph="What drew you to it?" />
-          <Area label="What I already have" v={p.have} on={(v) => set("have", v)} ph="Experience, skills, certifications that transfer." />
-          <Area label="What I don't have yet" v={p.gaps} on={(v) => set("gaps", v)} ph="Training, certification, license, hours." />
-          <Field
+        <Card className="space-y-4">
+          <TextField
+            label="The career I'm exploring"
+            value={p.career}
+            onChange={(e) => set("career", e.target.value)}
+            placeholder="e.g., Forklift operator at a distribution center"
+          />
+          <TextAreaField label="Why this one" value={p.why} onChange={(e) => set("why", e.target.value)} placeholder="What drew you to it?" />
+          <TextAreaField
+            label="What I already have"
+            value={p.have}
+            onChange={(e) => set("have", e.target.value)}
+            placeholder="Experience, skills, certifications that transfer."
+          />
+          <TextAreaField
+            label="What I don't have yet"
+            value={p.gaps}
+            onChange={(e) => set("gaps", e.target.value)}
+            placeholder="Training, certification, license, hours."
+          />
+          <TextField
             label="What I want to leave this meeting with"
-            v={p.wantToLeaveWith}
-            on={(v) => set("wantToLeaveWith", v)}
-            ph="One line, in your words."
+            value={p.wantToLeaveWith}
+            onChange={(e) => set("wantToLeaveWith", e.target.value)}
+            placeholder="One line, in your words."
           />
           {fromWorkbook.length > 0 && (
-            <div className="border-l-4 border-primary bg-secondary p-4">
+            <Callout variant="info">
               <p className="text-sm font-medium">Questions you already wrote in your workbook (p. 13)</p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
                 {fromWorkbook.map((q) => (
                   <li key={q}>{q}</li>
                 ))}
               </ul>
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3"
                 onClick={() => {
                   const add = fromWorkbook.filter((q) => !p.questions.includes(q));
                   set("questions", [...add, ...p.questions]);
                   setFromWorkbook([]);
                 }}
-                className="mt-3 inline-flex min-h-11 items-center border border-border bg-background px-4 text-sm font-medium"
               >
                 Add them to my prep sheet
-              </button>
-            </div>
+              </Button>
+            </Callout>
           )}
 
-          <button onClick={build} disabled={busy || !p.career.trim()} className="inline-flex items-center gap-2 bg-cta disabled:opacity-50">
+          <Button onClick={build} disabled={busy || !p.career.trim()}>
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
             {busy ? "Writing your questions…" : ready ? "Redo my questions" : "Build my prep sheet"}
-          </button>
-          <p className="text-xs text-ink-muted">
+          </Button>
+          <p className="text-sm text-ink-muted">
             Nothing here is saved. Download your prep sheet or email it to yourself before you leave this computer.
           </p>
-        </div>
+        </Card>
 
-        <div id="prep-sheet" className="border border-border bg-card p-6">
+        <Card id="prep-sheet">
           <div className="no-print mb-4 flex flex-wrap justify-end gap-2">
-            <button onClick={() => window.print()} className="inline-flex items-center gap-2 bg-primary px-3 py-2 text-sm text-primary-foreground">
+            <Button variant="solid" size="sm" onClick={() => window.print()}>
               <Printer className="h-4 w-4" /> Print
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => downloadTextAsPdf("coach-prep.pdf", "Coach Conversation Prep", sheetText())}
-              className="inline-flex items-center gap-2 border border-border px-3 py-2 text-sm"
             >
               <Download className="h-4 w-4" /> Download PDF
-            </button>
+            </Button>
             <EmailArtifact
               filename="coach-prep.pdf"
               subject="Your Concordance coach conversation prep sheet"
@@ -151,7 +174,9 @@ export function CoachConversationPrep() {
             />
           </div>
 
-          <h2 className="font-display text-2xl">Coach Conversation Prep</h2>
+          <Heading level={3} size="h2">
+            Coach Conversation Prep
+          </Heading>
           <p className="mt-1 text-sm text-ink-muted">
             Bring this to your one-on-one. It is the starting point for that conversation.
           </p>
@@ -161,7 +186,7 @@ export function CoachConversationPrep() {
           <Block title="What I already have" body={p.have} />
           <Block title="What I don't have yet" body={p.gaps} />
 
-          <h3 className="mt-5 text-xs font-semibold uppercase tracking-wider text-ink-muted">Questions for my coach</h3>
+          <h4 className="mt-5 text-xs font-semibold uppercase tracking-wider text-ink-muted">Questions for my coach</h4>
           {p.questions.length ? (
             <ol className="mt-1 list-decimal space-y-2 pl-5">
               {p.questions.map((q, i) => (
@@ -173,7 +198,7 @@ export function CoachConversationPrep() {
           )}
 
           <Block title="What I want to leave this meeting with" body={p.wantToLeaveWith} />
-        </div>
+        </Card>
       </div>
     </section>
   );
@@ -182,27 +207,8 @@ export function CoachConversationPrep() {
 function Block({ title, body }: { title: string; body: string }) {
   return (
     <div className="mt-5">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{title}</h3>
+      <h4 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{title}</h4>
       <p className="mt-1 whitespace-pre-line">{body || "—"}</p>
-    </div>
-  );
-}
-
-const inp = "w-full border border-input bg-background px-3 py-2 text-sm";
-
-function Field({ label, v, on, ph }: { label: string; v: string; on: (v: string) => void; ph?: string }) {
-  return (
-    <div>
-      <label className="mb-1 block text-sm font-medium">{label}</label>
-      <input className={inp} value={v} onChange={(e) => on(e.target.value)} placeholder={ph} />
-    </div>
-  );
-}
-function Area({ label, v, on, ph }: { label: string; v: string; on: (v: string) => void; ph?: string }) {
-  return (
-    <div>
-      <label className="mb-1 block text-sm font-medium">{label}</label>
-      <textarea rows={3} className={inp} value={v} onChange={(e) => on(e.target.value)} placeholder={ph} />
     </div>
   );
 }

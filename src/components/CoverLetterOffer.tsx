@@ -9,6 +9,11 @@ import { loadJobTarget, loadLetterDraft, saveLetterDraft, type JobTarget } from 
 import { downloadDocx, downloadTextAsPdf, textPdfBase64 } from "@/lib/pdf";
 import { EmailArtifact } from "@/components/EmailArtifact";
 import { Download, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Callout } from "@/components/ui/callout";
+import { Heading } from "@/components/ui/heading";
+import { Textarea } from "@/components/ui/textarea";
 
 /**
  * Offered, never auto-fired. Nothing is generated without an explicit click,
@@ -58,9 +63,11 @@ export function CoverLetterOffer({ resume }: { resume: ResumeData }) {
   }
 
   return (
-    <section className="mt-8 border border-border bg-card p-5">
-      <h2 className="font-display text-2xl">Want a cover letter to go with this?</h2>
-      <p className="mt-2 measure text-sm text-ink-muted">
+    <Card className="mt-8">
+      <Heading level={2} size="h3">
+        Want a cover letter to go with this?
+      </Heading>
+      <p className="measure mt-2 text-sm text-ink-muted">
         It will be written from the resume above — your actual roles, skills and wording. You stay on this page, and
         nothing is generated until you click.
       </p>
@@ -70,34 +77,42 @@ export function CoverLetterOffer({ resume }: { resume: ResumeData }) {
           : "No saved job posting found, so this will be a general-purpose letter you can tailor later."}
       </p>
 
-      <button onClick={go} disabled={busy} className="mt-4 inline-flex items-center gap-2 bg-cta disabled:opacity-50">
+      <Button onClick={go} disabled={busy} className="mt-4">
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         {busy ? "Writing your draft…" : letter ? "Regenerate cover letter" : "Yes, write my cover letter"}
-      </button>
+      </Button>
 
       {error && <AiErrorNotice message={error} onRetry={go} />}
 
       {letter && (
         <div className="mt-5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-ink-muted">This is a draft — edit it freely. Changes save as you type.</p>
-            <div className="flex gap-2">
-              <button onClick={() => downloadTextAsPdf("cover-letter.pdf", resume.name || "Cover Letter", letter)} className="inline-flex items-center gap-2 bg-primary px-3 py-2 text-sm text-primary-foreground">
+            <p className="text-sm text-ink-muted">This is a draft — edit it freely.</p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => downloadTextAsPdf("cover-letter.pdf", resume.name || "Cover Letter", letter)}
+              >
                 <Download className="h-4 w-4" /> PDF
-              </button>
+              </Button>
               <EmailArtifact
                 filename="cover-letter.pdf"
                 subject="Your Concordance cover letter"
                 buildPdfBase64={() => textPdfBase64(resume.name || "Cover Letter", letter)}
               />
-              <button onClick={() => downloadDocx("cover-letter.doc", resume.name || "Cover Letter", letter)} className="inline-flex items-center gap-2 bg-primary px-3 py-2 text-sm text-primary-foreground">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => downloadDocx("cover-letter.doc", resume.name || "Cover Letter", letter)}
+              >
                 <Download className="h-4 w-4" /> Word
-              </button>
+              </Button>
             </div>
           </div>
-          <textarea
+          <Textarea
+            aria-label="Your cover letter draft"
             rows={18}
-            className="w-full border border-input bg-background p-3 text-sm"
             value={letter}
             onChange={(e) => {
               setLetter(e.target.value);
@@ -106,14 +121,14 @@ export function CoverLetterOffer({ resume }: { resume: ResumeData }) {
           />
 
           {extras && extras.personalizeBeforeSending.length > 0 && (
-            <div className="mt-4 border-l-4 border-primary bg-secondary p-4 text-sm">
+            <Callout variant="info" className="mt-4 text-sm">
               <p className="font-medium">Personalize these before you send it</p>
               <ul className="mt-2 space-y-1">
                 {extras.personalizeBeforeSending.map((p, i) => (
                   <li key={i}>• {p}</li>
                 ))}
               </ul>
-            </div>
+            </Callout>
           )}
 
           {extras && extras.gaps.length > 0 && (
@@ -128,6 +143,6 @@ export function CoverLetterOffer({ resume }: { resume: ResumeData }) {
           )}
         </div>
       )}
-    </section>
+    </Card>
   );
 }
