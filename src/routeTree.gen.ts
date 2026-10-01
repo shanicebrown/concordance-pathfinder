@@ -9,86 +9,26 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WorkbookRouteImport } from './routes/workbook'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ResumeRouteImport } from './routes/resume'
-import { Route as ResourcesRouteImport } from './routes/resources'
-import { Route as PromptLibraryRouteImport } from './routes/prompt-library'
-import { Route as PrepRouteImport } from './routes/prep'
-import { Route as MockInterviewRouteImport } from './routes/mock-interview'
-import { Route as KnowYourRightsRouteImport } from './routes/know-your-rights'
-import { Route as CoverLetterRouteImport } from './routes/cover-letter'
-import { Route as CareerResearchRouteImport } from './routes/career-research'
-import { Route as CareerPlanRouteImport } from './routes/career-plan'
-import { Route as CareerExplorationRouteImport } from './routes/career-exploration'
-import { Route as AssessmentRouteImport } from './routes/assessment'
-import { Route as ActionPlanRouteImport } from './routes/action-plan'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ActionPlanRouteImport } from './routes/action-plan'
+import { Route as AssessmentRouteImport } from './routes/assessment'
+import { Route as CareerExplorationRouteImport } from './routes/career-exploration'
+import { Route as CareerPlanRouteImport } from './routes/career-plan'
+import { Route as CareerResearchRouteImport } from './routes/career-research'
+import { Route as CoverLetterRouteImport } from './routes/cover-letter'
+import { Route as KnowYourRightsRouteImport } from './routes/know-your-rights'
+import { Route as MockInterviewRouteImport } from './routes/mock-interview'
+import { Route as PrepRouteImport } from './routes/prep'
+import { Route as PromptLibraryRouteImport } from './routes/prompt-library'
+import { Route as ResourcesRouteImport } from './routes/resources'
+import { Route as ResumeRouteImport } from './routes/resume'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as WorkbookRouteImport } from './routes/workbook'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 
-const WorkbookRoute = WorkbookRouteImport.update({
-  id: '/workbook',
-  path: '/workbook',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResumeRoute = ResumeRouteImport.update({
-  id: '/resume',
-  path: '/resume',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResourcesRoute = ResourcesRouteImport.update({
-  id: '/resources',
-  path: '/resources',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PromptLibraryRoute = PromptLibraryRouteImport.update({
-  id: '/prompt-library',
-  path: '/prompt-library',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrepRoute = PrepRouteImport.update({
-  id: '/prep',
-  path: '/prep',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MockInterviewRoute = MockInterviewRouteImport.update({
-  id: '/mock-interview',
-  path: '/mock-interview',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KnowYourRightsRoute = KnowYourRightsRouteImport.update({
-  id: '/know-your-rights',
-  path: '/know-your-rights',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CoverLetterRoute = CoverLetterRouteImport.update({
-  id: '/cover-letter',
-  path: '/cover-letter',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CareerResearchRoute = CareerResearchRouteImport.update({
-  id: '/career-research',
-  path: '/career-research',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CareerPlanRoute = CareerPlanRouteImport.update({
-  id: '/career-plan',
-  path: '/career-plan',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CareerExplorationRoute = CareerExplorationRouteImport.update({
-  id: '/career-exploration',
-  path: '/career-exploration',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AssessmentRoute = AssessmentRouteImport.update({
-  id: '/assessment',
-  path: '/assessment',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ActionPlanRoute = ActionPlanRouteImport.update({
@@ -96,9 +36,69 @@ const ActionPlanRoute = ActionPlanRouteImport.update({
   path: '/action-plan',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AssessmentRoute = AssessmentRouteImport.update({
+  id: '/assessment',
+  path: '/assessment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareerExplorationRoute = CareerExplorationRouteImport.update({
+  id: '/career-exploration',
+  path: '/career-exploration',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareerPlanRoute = CareerPlanRouteImport.update({
+  id: '/career-plan',
+  path: '/career-plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareerResearchRoute = CareerResearchRouteImport.update({
+  id: '/career-research',
+  path: '/career-research',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoverLetterRoute = CoverLetterRouteImport.update({
+  id: '/cover-letter',
+  path: '/cover-letter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KnowYourRightsRoute = KnowYourRightsRouteImport.update({
+  id: '/know-your-rights',
+  path: '/know-your-rights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MockInterviewRoute = MockInterviewRouteImport.update({
+  id: '/mock-interview',
+  path: '/mock-interview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrepRoute = PrepRouteImport.update({
+  id: '/prep',
+  path: '/prep',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PromptLibraryRoute = PromptLibraryRouteImport.update({
+  id: '/prompt-library',
+  path: '/prompt-library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResourcesRoute = ResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResumeRoute = ResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkbookRoute = WorkbookRouteImport.update({
+  id: '/workbook',
+  path: '/workbook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
@@ -240,95 +240,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/workbook': {
-      id: '/workbook'
-      path: '/workbook'
-      fullPath: '/workbook'
-      preLoaderRoute: typeof WorkbookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/resume': {
-      id: '/resume'
-      path: '/resume'
-      fullPath: '/resume'
-      preLoaderRoute: typeof ResumeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/resources': {
-      id: '/resources'
-      path: '/resources'
-      fullPath: '/resources'
-      preLoaderRoute: typeof ResourcesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/prompt-library': {
-      id: '/prompt-library'
-      path: '/prompt-library'
-      fullPath: '/prompt-library'
-      preLoaderRoute: typeof PromptLibraryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/prep': {
-      id: '/prep'
-      path: '/prep'
-      fullPath: '/prep'
-      preLoaderRoute: typeof PrepRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mock-interview': {
-      id: '/mock-interview'
-      path: '/mock-interview'
-      fullPath: '/mock-interview'
-      preLoaderRoute: typeof MockInterviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/know-your-rights': {
-      id: '/know-your-rights'
-      path: '/know-your-rights'
-      fullPath: '/know-your-rights'
-      preLoaderRoute: typeof KnowYourRightsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cover-letter': {
-      id: '/cover-letter'
-      path: '/cover-letter'
-      fullPath: '/cover-letter'
-      preLoaderRoute: typeof CoverLetterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/career-research': {
-      id: '/career-research'
-      path: '/career-research'
-      fullPath: '/career-research'
-      preLoaderRoute: typeof CareerResearchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/career-plan': {
-      id: '/career-plan'
-      path: '/career-plan'
-      fullPath: '/career-plan'
-      preLoaderRoute: typeof CareerPlanRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/career-exploration': {
-      id: '/career-exploration'
-      path: '/career-exploration'
-      fullPath: '/career-exploration'
-      preLoaderRoute: typeof CareerExplorationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/assessment': {
-      id: '/assessment'
-      path: '/assessment'
-      fullPath: '/assessment'
-      preLoaderRoute: typeof AssessmentRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/action-plan': {
@@ -338,11 +254,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ActionPlanRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/assessment': {
+      id: '/assessment'
+      path: '/assessment'
+      fullPath: '/assessment'
+      preLoaderRoute: typeof AssessmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/career-exploration': {
+      id: '/career-exploration'
+      path: '/career-exploration'
+      fullPath: '/career-exploration'
+      preLoaderRoute: typeof CareerExplorationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/career-plan': {
+      id: '/career-plan'
+      path: '/career-plan'
+      fullPath: '/career-plan'
+      preLoaderRoute: typeof CareerPlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/career-research': {
+      id: '/career-research'
+      path: '/career-research'
+      fullPath: '/career-research'
+      preLoaderRoute: typeof CareerResearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cover-letter': {
+      id: '/cover-letter'
+      path: '/cover-letter'
+      fullPath: '/cover-letter'
+      preLoaderRoute: typeof CoverLetterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/know-your-rights': {
+      id: '/know-your-rights'
+      path: '/know-your-rights'
+      fullPath: '/know-your-rights'
+      preLoaderRoute: typeof KnowYourRightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mock-interview': {
+      id: '/mock-interview'
+      path: '/mock-interview'
+      fullPath: '/mock-interview'
+      preLoaderRoute: typeof MockInterviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prep': {
+      id: '/prep'
+      path: '/prep'
+      fullPath: '/prep'
+      preLoaderRoute: typeof PrepRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prompt-library': {
+      id: '/prompt-library'
+      path: '/prompt-library'
+      fullPath: '/prompt-library'
+      preLoaderRoute: typeof PromptLibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources': {
+      id: '/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof ResourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resume': {
+      id: '/resume'
+      path: '/resume'
+      fullPath: '/resume'
+      preLoaderRoute: typeof ResumeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workbook': {
+      id: '/workbook'
+      path: '/workbook'
+      fullPath: '/workbook'
+      preLoaderRoute: typeof WorkbookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/chat': {
